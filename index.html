@@ -39,6 +39,7 @@
 </main>
 
 <p class="error" id="error" hidden></p>
+<p class="hint" id="hint" hidden></p>
 
 <nav class="bar">
   <button class="glass btn round" id="regen" type="button" aria-label="Regenerate text only" disabled>
@@ -58,19 +59,34 @@
 <div class="scrim" id="scrim" hidden></div>
 <form class="sheet glass" id="sheet" hidden>
   <h2>Settings</h2>
-  <label>Anthropic API key
+  <label>Writer
+    <select id="mode">
+      <option value="chat">Claude chat (free): copy prompt, paste reply</option>
+      <option value="api">API key: one-tap Generate (paid)</option>
+    </select>
+  </label>
+  <label class="api-only">Anthropic API key
     <input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…">
   </label>
-  <label>Model
+  <label class="api-only">Model
     <select id="model">
       <option value="claude-opus-5-5">Claude Opus 5.5 (best)</option>
       <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (cheaper)</option>
     </select>
   </label>
-  <p class="note">Your key is saved only on this phone and sent only to Anthropic. Use a key with a spending limit.</p>
+  <p class="note api-only">Your key is saved only on this phone and sent only to Anthropic. Use a key with a spending limit.</p>
   <div class="sheet-actions">
     <button class="glass btn small" id="clearHistory" type="button">Clear topic history</button>
     <button class="glass btn small strong" type="submit">Done</button>
+  </div>
+</form>
+
+<form class="sheet glass" id="pasteSheet" hidden>
+  <h2>Paste Claude's reply</h2>
+  <textarea id="pasteBox" rows="7" placeholder="Press and hold here, then tap Paste" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+  <div class="sheet-actions">
+    <button class="glass btn small" id="pasteCancel" type="button">Cancel</button>
+    <button class="glass btn small strong" type="submit">Make slides</button>
   </div>
 </form>
 

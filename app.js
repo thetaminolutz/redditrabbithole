@@ -1,4 +1,7 @@
-import { settings, generatePost, regenerateText, buildDescription, normalise, clearHistory } from './lib/generate.js';
+import {
+  settings, generatePost, regenerateText, buildDescription, normalise, clearHistory,
+  newThreadPrompt, sameQuestionPrompt, parsePasted,
+} from './lib/generate.js';
 import { renderPost, loadAssets } from './lib/render.js';
 import { makeZip } from './lib/zip.js';
 
@@ -8,7 +11,8 @@ const els = {
   caption: $('caption'), desc: $('desc'), copy: $('copy'), zip: $('zip'), error: $('error'),
   generate: $('generate'), regen: $('regen'), rerender: $('rerender'), save: $('save'),
   openSettings: $('openSettings'), sheet: $('sheet'), scrim: $('scrim'),
-  key: $('key'), model: $('model'), clearHistory: $('clearHistory'),
+  key: $('key'), model: $('model'), mode: $('mode'), clearHistory: $('clearHistory'),
+  hint: $('hint'), pasteSheet: $('pasteSheet'), pasteBox: $('pasteBox'), pasteCancel: $('pasteCancel'),
 };
 const label = els.generate.querySelector('.label');
 
@@ -16,20 +20,34 @@ let post = null;   // current thread (text)
 let files = [];    // [{ name, blob }]
 let urls = [];     // object URLs for the preview
 let busy = false;
+let awaiting = null; // free mode: null, 'new' or 'same' (a prompt was copied, waiting for the reply)
 
 // ---------- state ----------
 
 function setBusy(on, text) {
   busy = on;
   document.body.classList.toggle('loading', on);
-  label.textContent = on ? text : 'Generate';
+  label.textContent = on ? text : primaryLabel();
+  els.empty.textContent = settings.mode === 'chat' ? 'Tap Copy prompt to start' : 'Press Generate';
   els.generate.disabled = on;
   for (const b of [els.regen, els.rerender, els.save]) b.disabled = on || !post;
+}
+
+function primaryLabel() {
+  if (settings.mode === 'api') return 'Generate';
+  return awaiting ? 'Paste reply' : 'Copy prompt';
 }
 
 function showError(msg) {
   els.error.textContent = msg || '';
   els.error.hidden = !msg;
+  if (msg) els.hint.hidden = true;
+}
+
+function showHint(html) {
+  els.hint.innerHTML = html || '';
+  els.hint.hidden = !html;
+  if (html) els.error.hidden = true;
 }
 
 async function show(newPost) {
@@ -71,10 +89,59 @@ async function run(text, task) {
 // ---------- buttons ----------
 
 els.generate.onclick = () => {
+  if (settings.mode === 'chat') return awaiting ? pasteReply() : copyPrompt('new');
   if (!settings.key) return openSettings();
   run('Generating…', generatePost);
 };
-els.regen.onclick = () => post && run('Rewriting…', () => regenerateText(post));
+els.regen.onclick = () => {
+  if (!post) return;
+  if (settings.mode === 'chat') return copyPrompt('same');
+  run('Rewriting…', () => regenerateText(post));
+};
+
+// ---------- free mode: Claude chat ----------
+
+async function copyPrompt(kind) {
+  const prompt = kind === 'same' ? sameQuestionPrompt(post) : newThreadPrompt();
+  if (!(await copyText(prompt))) return showError('Could not copy. Try again.');
+  awaiting = kind;
+  setBusy(false);
+  showHint(
+    'Prompt copied. Paste it into Claude, copy the whole reply, then tap <b>Paste reply</b>.<br>' +
+      '<a href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude</a> · ' +
+      '<button type="button" id="startOver">Start over</button>'
+  );
+  $('startOver').onclick = () => { awaiting = null; showHint(''); setBusy(false); };
+}
+
+function finishPaste(text) {
+  const kind = awaiting;
+  return run('Rendering…', async () => {
+    const p = parsePasted(text, kind === 'same' ? post.question : null);
+    awaiting = null;
+    showHint('');
+    return p;
+  });
+}
+
+// Reads the clipboard if Safari allows it, otherwise shows a box to paste into.
+async function pasteReply() {
+  let text = '';
+  try {
+    text = await navigator.clipboard.readText();
+  } catch {}
+  if (text && text.includes('{')) return finishPaste(text);
+  els.pasteBox.value = text;
+  els.scrim.hidden = false;
+  els.pasteSheet.hidden = false;
+  setTimeout(() => els.pasteBox.focus(), 300);
+}
+els.pasteSheet.onsubmit = (e) => {
+  e.preventDefault();
+  closeSheets();
+  finishPaste(els.pasteBox.value);
+};
+els.pasteCancel.onclick = closeSheets;
 els.rerender.onclick = () => post && run('Rendering…', async () => post);
 
 // Save to Photos through the iOS share sheet; zip as a fallback.
@@ -105,8 +172,7 @@ async function downloadZip() {
 }
 els.zip.onclick = downloadZip;
 
-els.copy.onclick = async () => {
-  const text = els.desc.textContent;
+async function copyText(text) {
   let ok = false;
   try {
     await navigator.clipboard.writeText(text);
@@ -122,31 +188,47 @@ els.copy.onclick = async () => {
     ok = document.execCommand('copy');
     ta.remove();
   }
+  return ok;
+}
+
+els.copy.onclick = async () => {
+  const ok = await copyText(els.desc.textContent);
   els.copy.textContent = ok ? 'Copied' : 'Select and copy';
   setTimeout(() => (els.copy.textContent = 'Copy'), 1600);
 };
 
 // ---------- settings ----------
 
+function syncSheet() {
+  els.sheet.classList.toggle('chat', els.mode.value === 'chat');
+}
+els.mode.onchange = syncSheet;
+
 function openSettings() {
   els.key.value = settings.key;
   els.model.value = settings.model;
+  els.mode.value = settings.mode;
+  syncSheet();
   els.scrim.hidden = false;
   els.sheet.hidden = false;
   window.lensAll && requestAnimationFrame(window.lensAll);
-  if (!settings.key) setTimeout(() => els.key.focus(), 350);
 }
-function closeSettings() {
+function closeSheets() {
   els.scrim.hidden = true;
   els.sheet.hidden = true;
+  els.pasteSheet.hidden = true;
 }
 els.openSettings.onclick = openSettings;
-els.scrim.onclick = closeSettings;
+els.scrim.onclick = closeSheets;
 els.sheet.onsubmit = (e) => {
   e.preventDefault();
+  settings.mode = els.mode.value;
   settings.key = els.key.value;
   settings.model = els.model.value;
-  closeSettings();
+  awaiting = null;
+  showHint('');
+  closeSheets();
+  setBusy(false);
 };
 els.clearHistory.onclick = () => {
   clearHistory();
@@ -194,7 +276,6 @@ try {
   const last = JSON.parse(localStorage.getItem('lastPost'));
   if (last && last.question) run('Loading…', async () => normalise(last));
 } catch {}
-if (!settings.key) openSettings();
 
 // Demo mode for checking the layout without an API key: open the page with #demo
 if (location.hash === '#demo') {
