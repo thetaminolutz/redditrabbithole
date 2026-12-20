@@ -11,7 +11,7 @@ const els = {
   caption: $('caption'), title: $('title'), desc: $('desc'), zip: $('zip'), error: $('error'),
   generate: $('generate'), regen: $('regen'), rerender: $('rerender'), save: $('save'),
   openSettings: $('openSettings'), sheet: $('sheet'), scrim: $('scrim'),
-  key: $('key'), model: $('model'), mode: $('mode'), clearHistory: $('clearHistory'),
+  key: $('key'), model: $('model'), chatUrl: $('chatUrl'), mode: $('mode'), clearHistory: $('clearHistory'),
   hint: $('hint'), pasteSheet: $('pasteSheet'), pasteBox: $('pasteBox'), pasteCancel: $('pasteCancel'),
 };
 const label = els.generate.querySelector('.label');
@@ -103,14 +103,22 @@ els.regen.onclick = () => {
 
 // ---------- free mode: Claude chat ----------
 
+function chatLink() {
+  const u = settings.chatUrl.trim();
+  return /^https:\/\/[^\s]+$/i.test(u) ? u : 'https://claude.ai/new';
+}
+
 async function copyPrompt(kind) {
   const prompt = kind === 'same' ? sameQuestionPrompt(post) : newThreadPrompt();
-  if (!(await copyText(prompt))) return showError('Could not copy. Try again.');
+  const copying = copyText(prompt);
+  // Open the chat in the same tap, or Safari blocks it as a pop-up.
+  window.open(chatLink(), '_blank', 'noopener');
+  if (!(await copying)) return showError('Could not copy. Try again.');
   awaiting = kind;
   setBusy(false);
   showHint(
-    'Prompt copied. Paste it into Claude, copy the whole reply, then tap <b>Paste reply</b>.<br>' +
-      '<a href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude</a> · ' +
+    'Prompt copied. Paste it into Claude, copy the whole reply, then come back and tap <b>Paste reply</b>.<br>' +
+      `<a href="${chatLink().replace(/"/g, '&quot;')}" target="_blank" rel="noopener">Open chat again</a> · ` +
       '<button type="button" id="startOver">Start over</button>'
   );
   $('startOver').onclick = () => { awaiting = null; showHint(''); setBusy(false); };
@@ -212,6 +220,7 @@ function openSettings() {
   els.key.value = settings.key;
   els.model.value = settings.model;
   els.mode.value = settings.mode;
+  els.chatUrl.value = settings.chatUrl;
   syncSheet();
   els.scrim.hidden = false;
   els.sheet.hidden = false;
@@ -229,6 +238,7 @@ els.sheet.onsubmit = (e) => {
   settings.mode = els.mode.value;
   settings.key = els.key.value;
   settings.model = els.model.value;
+  settings.chatUrl = els.chatUrl.value.trim();
   awaiting = null;
   showHint('');
   closeSheets();
