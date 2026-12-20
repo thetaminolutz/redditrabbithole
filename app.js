@@ -1,20 +1,18 @@
 import {
-  settings, generatePost, buildCaption, normalise, clearHistory,
+  buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, parsePasted,
-} from './lib/generate.js?v=9';
-import { renderPost, loadAssets } from './lib/render.js?v=9';
-import { makeZip } from './lib/zip.js?v=9';
+} from './lib/generate.js?v=10';
+import { renderPost, loadAssets } from './lib/render.js?v=10';
+import { makeZip } from './lib/zip.js?v=10';
 
 const $ = (id) => document.getElementById(id);
 const els = {
   track: $('track'), empty: $('empty'), counter: $('counter'),
   caption: $('caption'), title: $('title'), desc: $('desc'), zip: $('zip'), error: $('error'),
   generate: $('generate'), clear: $('clear'), save: $('save'),
-  openSettings: $('openSettings'), sheet: $('sheet'), scrim: $('scrim'),
-  key: $('key'), model: $('model'), chatUrl: $('chatUrl'), mode: $('mode'), clearHistory: $('clearHistory'),
+  scrim: $('scrim'),
   hint: $('hint'), pasteSheet: $('pasteSheet'), pasteBox: $('pasteBox'), pasteCancel: $('pasteCancel'),
 };
-const label = els.generate.querySelector('.label');
 
 let post = null;   // current thread (text)
 let files = [];    // [{ name, blob }]
@@ -27,17 +25,13 @@ let awaiting = null; // free mode: null, 'new' or 'same' (a prompt was copied, w
 function setBusy(on, text) {
   busy = on;
   document.body.classList.toggle('loading', on);
-  label.textContent = on ? text : primaryLabel();
-  els.empty.textContent = settings.mode === 'chat' ? 'Tap Copy prompt to start' : 'Press Generate';
+  els.generate.classList.toggle('waiting', !!awaiting);
+  els.generate.setAttribute('aria-label', on ? text : awaiting ? 'Paste reply' : 'Copy prompt');
   els.generate.disabled = on;
   els.save.disabled = on || !post;
   els.clear.disabled = on || (!post && !awaiting);
 }
 
-function primaryLabel() {
-  if (settings.mode === 'api') return 'Generate';
-  return awaiting ? 'Paste reply' : 'Copy prompt';
-}
 
 function showError(msg) {
   els.error.textContent = msg || '';
@@ -92,11 +86,9 @@ async function run(text, task) {
 // ---------- buttons ----------
 
 els.generate.onclick = () => {
-  if (settings.mode === 'chat') return awaiting ? pasteReply() : copyPrompt('new');
-  if (!settings.key) return openSettings();
-  run('Generating…', generatePost);
+  awaiting ? pasteReply() : copyPrompt('new');
 };
-// Back to a blank start: no slides, no caption, no prompt waiting. Topic history and settings stay.
+// Back to a blank start: no slides, no caption, no prompt waiting. Topic history stays.
 els.clear.onclick = () => {
   if (busy) return;
   post = null;
@@ -120,10 +112,7 @@ els.clear.onclick = () => {
 // The REDDITRABBITHOLE chat on claude.ai, opened after Copy prompt unless Settings has another link.
 const DEFAULT_CHAT = 'https://claude.ai/chat/2e3128e5-ba92-3a6a-a567-c654dd99a944';
 
-function chatLink() {
-  const u = settings.chatUrl.trim();
-  return /^https:\/\/[^\s]+$/i.test(u) ? u : DEFAULT_CHAT;
-}
+const chatLink = () => DEFAULT_CHAT;
 
 async function copyPrompt(kind) {
   const prompt = kind === 'same' ? sameQuestionPrompt(post) : newThreadPrompt();
@@ -135,14 +124,12 @@ async function copyPrompt(kind) {
   awaiting = kind;
   setBusy(false);
   showHint(
-    'Prompt copied. Paste it into Claude, copy the whole reply, then come back and tap <b>Paste reply</b>.<br>' +
+    'Prompt copied. Paste it into Claude, copy the whole reply, then come back and tap the paste button.<br>' +
       `<a href="${chatLink().replace(/"/g, '&quot;')}" target="_blank" rel="noopener">Open REDDITRABBITHOLE</a> · ` +
       
       '<button type="button" id="startOver">Start over</button>'
   );
   $('startOver').onclick = () => { awaiting = null; showHint(''); setBusy(false); };
-  const setChat = $('setChat');
-  if (setChat) setChat.onclick = () => { openSettings(); setTimeout(() => els.chatUrl.focus(), 300); };
 }
 
 function finishPaste(text) {
@@ -256,46 +243,11 @@ for (const btn of document.querySelectorAll('[data-copy]')) {
   };
 }
 
-// ---------- settings ----------
-
-function syncSheet() {
-  els.sheet.classList.toggle('chat', els.mode.value === 'chat');
-}
-els.mode.onchange = syncSheet;
-
-function openSettings() {
-  els.key.value = settings.key;
-  els.model.value = settings.model;
-  els.mode.value = settings.mode;
-  els.chatUrl.value = settings.chatUrl;
-  syncSheet();
-  els.scrim.hidden = false;
-  els.sheet.hidden = false;
-  window.lensAll && requestAnimationFrame(window.lensAll);
-}
 function closeSheets() {
   els.scrim.hidden = true;
-  els.sheet.hidden = true;
   els.pasteSheet.hidden = true;
 }
-els.openSettings.onclick = openSettings;
 els.scrim.onclick = closeSheets;
-els.sheet.onsubmit = (e) => {
-  e.preventDefault();
-  settings.mode = els.mode.value;
-  settings.key = els.key.value;
-  settings.model = els.model.value;
-  settings.chatUrl = els.chatUrl.value.trim();
-  awaiting = null;
-  showHint('');
-  closeSheets();
-  setBusy(false);
-};
-els.clearHistory.onclick = () => {
-  clearHistory();
-  els.clearHistory.textContent = 'Cleared';
-  setTimeout(() => (els.clearHistory.textContent = 'Clear topic history'), 1400);
-};
 
 // ---------- slide viewer ----------
 

@@ -4,28 +4,26 @@ A web app for iPhone that makes fictional "ask a question, read the answers" pho
 
 Everything runs on the phone. There is no server: the page is static files on GitHub Pages and the slides are drawn in the browser.
 
-There are two ways to get the text (choose under Settings → **Writer**):
+How it gets the text:
 
-- **Claude chat (free, the default):** tap **Copy prompt**: it copies the prompt and opens the REDDITRABBITHOLE Claude chat (or the chat whose link you put under **Chat link** in Settings), paste it there, copy Claude's whole reply, then tap **Paste reply**. Safari asks to paste: tap **Paste**. If you dismiss that, a box opens to paste into instead.
+- **Claude chat (free):** tap the middle button (two squares): it copies the prompt and opens the REDDITRABBITHOLE Claude chat. Paste it there, copy Claude's whole reply, come back and tap the middle button again (now a clipboard). Safari asks to paste: tap **Paste**. If you dismiss that, a box opens to paste into instead.
 - **API key (paid, one tap):** Claude is called directly from the phone with your own API key and **Generate** does everything.
 
 ## Install on your iPhone
 
 1. Open the app's address in **Safari** (`https://<your-username>.github.io/<repo-name>/`).
 2. Tap **Share** → **Add to Home Screen** → **Add**. It now opens full screen like an app.
-3. Open it from the Home Screen and tap **Copy prompt** (free mode).
-4. Optional, for one-tap Generate: in Settings choose **Writer → API key**, then paste a key from https://platform.claude.com (API Keys; add credit under Billing and set a spending limit). Opus 5.5 writes best; Sonnet 5.5 costs about half as much. A post takes about 20–60 seconds, so keep the app open while it works.
+3. Open it from the Home Screen and tap the middle button.
 
 ## The buttons
 
 | Button | What it does |
 |---|---|
-| **Copy prompt** → **Paste reply** (free mode) or **Generate** (API mode) | New question, new answers, new slides. |
-| **Clear** (far left) | Resets the screen: removes the slides, title and description, and any prompt waiting for a reply. Your topic history and settings stay, so old questions are still avoided. |
+| Middle button: two squares → clipboard | Copy prompt and open Claude, then paste Claude's reply: new question, new answers, new slides. |
+| ✕ (far left) | Resets the screen: removes the slides, title and description, and any prompt waiting for a reply. Your topic history stays, so old questions are still avoided. |
 | Down arrow | **Save all slides**: opens the share sheet. Choose **Save N Images** to put them in Photos in order. |
 | **Zip** | Downloads `01.png`, `02.png`, … as one zip (goes to Files → Downloads). |
 | **Copy** (Title / Description) | Copies the title (hook line) or the description (dots, AI line, hashtags) for TikTok's two fields. |
-| Sliders (top left) | Settings: writer (free chat or API key), API key, model, clear topic history. |
 
 ## Privacy
 
