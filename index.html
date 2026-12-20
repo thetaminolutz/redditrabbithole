@@ -98,7 +98,16 @@
 </form>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="filters"></defs></svg>
+<script>
+  // If the app fails to start, show why instead of doing nothing.
+  addEventListener('error', (e) => {
+    const el = document.getElementById('error');
+    if (!el || window.appReady) return;
+    el.textContent = 'The app did not load. Close it fully and open it again. (' + (e.message || 'error') + ')';
+    el.hidden = false;
+  });
+</script>
 <script src="glass.js"></script>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=7"></script>
 </body>
 </html>

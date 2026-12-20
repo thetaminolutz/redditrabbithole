@@ -1,9 +1,9 @@
 import {
   settings, generatePost, buildCaption, normalise, clearHistory,
   newThreadPrompt, sameQuestionPrompt, parsePasted,
-} from './lib/generate.js';
-import { renderPost, loadAssets } from './lib/render.js';
-import { makeZip } from './lib/zip.js';
+} from './lib/generate.js?v=7';
+import { renderPost, loadAssets } from './lib/render.js?v=7';
+import { makeZip } from './lib/zip.js?v=7';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -332,6 +332,7 @@ document.addEventListener('keydown', (e) => {
 // ---------- start ----------
 
 setBusy(false);
+window.appReady = true;
 loadAssets().catch(() => {});
 try {
   const last = JSON.parse(localStorage.getItem('lastPost'));
