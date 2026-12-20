@@ -6,7 +6,7 @@ Everything runs on the phone. There is no server: the page is static files on Gi
 
 There are two ways to get the text (choose under Settings → **Writer**):
 
-- **Claude chat (free, the default):** tap **Copy prompt**: it copies the prompt and opens Claude (a new chat, or the chat whose claude.ai/chat/… link you put under **Chat link** in Settings), paste it there, copy Claude's whole reply, then tap **Paste reply**. Safari asks to paste: tap **Paste**. If you dismiss that, a box opens to paste into instead.
+- **Claude chat (free, the default):** tap **Copy prompt**: it copies the prompt and opens the redditrabbithole Claude session (or the chat whose link you put under **Chat link** in Settings), paste it there, copy Claude's whole reply, then tap **Paste reply**. Safari asks to paste: tap **Paste**. If you dismiss that, a box opens to paste into instead.
 - **API key (paid, one tap):** Claude is called directly from the phone with your own API key and **Generate** does everything.
 
 ## Install on your iPhone

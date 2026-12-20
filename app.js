@@ -103,9 +103,12 @@ els.regen.onclick = () => {
 
 // ---------- free mode: Claude chat ----------
 
+// The redditrabbithole session on claude.ai, opened after Copy prompt unless Settings has another link.
+const DEFAULT_CHAT = 'https://claude.ai/code/session_01TmkYFimUGUqUiyHUJsHMHn';
+
 function chatLink() {
   const u = settings.chatUrl.trim();
-  return /^https:\/\/[^\s]+$/i.test(u) ? u : 'https://claude.ai/new';
+  return /^https:\/\/[^\s]+$/i.test(u) ? u : DEFAULT_CHAT;
 }
 
 async function copyPrompt(kind) {
@@ -119,7 +122,7 @@ async function copyPrompt(kind) {
   showHint(
     'Prompt copied. Paste it into Claude, copy the whole reply, then come back and tap <b>Paste reply</b>.<br>' +
       `<a href="${chatLink().replace(/"/g, '&quot;')}" target="_blank" rel="noopener">Open chat again</a> · ` +
-      (settings.chatUrl ? '' : '<button type="button" id="setChat">Use one chat every time</button> · ') +
+      
       '<button type="button" id="startOver">Start over</button>'
   );
   $('startOver').onclick = () => { awaiting = null; showHint(''); setBusy(false); };
