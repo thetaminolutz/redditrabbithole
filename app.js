@@ -1,5 +1,5 @@
 import {
-  settings, generatePost, regenerateText, buildCaption, normalise, clearHistory,
+  settings, generatePost, buildCaption, normalise, clearHistory,
   newThreadPrompt, sameQuestionPrompt, parsePasted,
 } from './lib/generate.js';
 import { renderPost, loadAssets } from './lib/render.js';
@@ -9,7 +9,7 @@ const $ = (id) => document.getElementById(id);
 const els = {
   track: $('track'), empty: $('empty'), counter: $('counter'),
   caption: $('caption'), title: $('title'), desc: $('desc'), zip: $('zip'), error: $('error'),
-  generate: $('generate'), regen: $('regen'), rerender: $('rerender'), save: $('save'),
+  generate: $('generate'), clear: $('clear'), save: $('save'),
   openSettings: $('openSettings'), sheet: $('sheet'), scrim: $('scrim'),
   key: $('key'), model: $('model'), chatUrl: $('chatUrl'), mode: $('mode'), clearHistory: $('clearHistory'),
   hint: $('hint'), pasteSheet: $('pasteSheet'), pasteBox: $('pasteBox'), pasteCancel: $('pasteCancel'),
@@ -30,7 +30,8 @@ function setBusy(on, text) {
   label.textContent = on ? text : primaryLabel();
   els.empty.textContent = settings.mode === 'chat' ? 'Tap Copy prompt to start' : 'Press Generate';
   els.generate.disabled = on;
-  for (const b of [els.regen, els.rerender, els.save]) b.disabled = on || !post;
+  els.save.disabled = on || !post;
+  els.clear.disabled = on || (!post && !awaiting);
 }
 
 function primaryLabel() {
@@ -95,10 +96,23 @@ els.generate.onclick = () => {
   if (!settings.key) return openSettings();
   run('Generating…', generatePost);
 };
-els.regen.onclick = () => {
-  if (!post) return;
-  if (settings.mode === 'chat') return copyPrompt('same');
-  run('Rewriting…', () => regenerateText(post));
+// Back to a blank start: no slides, no caption, no prompt waiting. Topic history and settings stay.
+els.clear.onclick = () => {
+  if (busy) return;
+  post = null;
+  awaiting = null;
+  files = [];
+  urls.forEach(URL.revokeObjectURL);
+  urls = [];
+  localStorage.removeItem('lastPost');
+  els.track.innerHTML = '';
+  els.empty.hidden = false;
+  els.counter.hidden = true;
+  els.caption.hidden = true;
+  showError('');
+  showHint('');
+  setBusy(false);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 };
 
 // ---------- free mode: Claude chat ----------
@@ -158,7 +172,6 @@ els.pasteSheet.onsubmit = (e) => {
   finishPaste(els.pasteBox.value);
 };
 els.pasteCancel.onclick = closeSheets;
-els.rerender.onclick = () => post && run('Rendering…', async () => post);
 
 // Save to Photos through the iOS share sheet; zip as a fallback.
 els.save.onclick = async () => {

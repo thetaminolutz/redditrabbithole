@@ -312,3 +312,6 @@ button { font: inherit; color: inherit; }
 .caption .field-head .btn { margin-left: 0; display: inline-flex; }
 .caption .field pre { margin: 0; }
 .caption-actions { margin-top: 14px; }
+
+/* Text label on a round toolbar button */
+.bar .btn.round.text { width: auto; padding: 0 18px; font-size: 15px; font-weight: 600; color: #fff; }

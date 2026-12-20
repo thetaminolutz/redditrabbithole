@@ -21,8 +21,7 @@ There are two ways to get the text (choose under Settings → **Writer**):
 | Button | What it does |
 |---|---|
 | **Copy prompt** → **Paste reply** (free mode) or **Generate** (API mode) | New question, new answers, new slides. |
-| Lines-with-arrow (far left) | **Regenerate text only**: same question, new answers, follow-up and caption. In free mode it copies a prompt for that. |
-| Circular arrows | **Re-render slides**: same text, new avatar colours. |
+| **Clear** (far left) | Resets the screen: removes the slides, title and description, and any prompt waiting for a reply. Your topic history and settings stay, so old questions are still avoided. |
 | Down arrow | **Save all slides**: opens the share sheet. Choose **Save N Images** to put them in Photos in order. |
 | **Zip** | Downloads `01.png`, `02.png`, … as one zip (goes to Files → Downloads). |
 | **Copy** (Title / Description) | Copies the title (hook line + 👀) or the description (dots, AI line, hashtags) for TikTok's two fields. |
