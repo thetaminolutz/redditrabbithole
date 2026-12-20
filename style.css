@@ -6,7 +6,7 @@
   --text: rgba(255, 255, 255, .92);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; background: #000; color: var(--text); }
+html, body { margin: 0; background: #000; color: var(--text); touch-action: pan-x pan-y; }
 body {
   font: 15px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
