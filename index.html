@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Slides">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<title>Slides</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<button class="glass btn round small-round settings-btn" id="openSettings" type="button" aria-label="Settings">
+  <svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+</button>
+
+<main>
+  <section class="viewer">
+    <div class="empty" id="empty">Press Generate</div>
+    <div class="track" id="track"></div>
+    <div class="counter glass" id="counter" hidden>1 / 1</div>
+  </section>
+
+  <section class="caption glass" id="caption" hidden>
+    <pre id="desc"></pre>
+    <div class="caption-actions">
+      <button class="glass btn small" id="zip" type="button">Zip</button>
+      <button class="glass btn small" id="copy" type="button">Copy</button>
+    </div>
+  </section>
+</main>
+
+<p class="error" id="error" hidden></p>
+
+<nav class="bar">
+  <button class="glass btn round" id="regen" type="button" aria-label="Regenerate text only" disabled>
+    <svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h10M5 17h7"/><path d="M17 14.5a3.5 3.5 0 1 0 1 2.4"/><path d="M18.6 13v2.6H16"/></svg>
+  </button>
+  <button class="glass btn round" id="rerender" type="button" aria-label="Re-render slides" disabled>
+    <svg viewBox="0 0 24 24"><path d="M19 9.5A7.5 7.5 0 0 0 5.6 8"/><path d="M5 4.5V8.4h3.9"/><path d="M5 14.5A7.5 7.5 0 0 0 18.4 16"/><path d="M19 19.5v-3.9h-3.9"/></svg>
+  </button>
+  <button class="glass btn primary" id="generate" type="button">
+    <span class="spin" aria-hidden="true"></span><span class="label">Generate</span>
+  </button>
+  <button class="glass btn round" id="save" type="button" aria-label="Save all slides" disabled>
+    <svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 19h14"/></svg>
+  </button>
+</nav>
+
+<div class="scrim" id="scrim" hidden></div>
+<form class="sheet glass" id="sheet" hidden>
+  <h2>Settings</h2>
+  <label>Anthropic API key
+    <input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…">
+  </label>
+  <label>Model
+    <select id="model">
+      <option value="claude-opus-5-5">Claude Opus 5.5 (best)</option>
+      <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (cheaper)</option>
+    </select>
+  </label>
+  <p class="note">Your key is saved only on this phone and sent only to Anthropic. Use a key with a spending limit.</p>
+  <div class="sheet-actions">
+    <button class="glass btn small" id="clearHistory" type="button">Clear topic history</button>
+    <button class="glass btn small strong" type="submit">Done</button>
+  </div>
+</form>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="filters"></defs></svg>
+<script src="glass.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
