@@ -1,9 +1,9 @@
 import {
-  buildCaption, normalise,
+  settings, buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, parsePasted,
-} from './lib/generate.js?v=13';
-import { renderPost, loadAssets } from './lib/render.js?v=13';
-import { makeZip } from './lib/zip.js?v=13';
+} from './lib/generate.js?v=14';
+import { renderPost, loadAssets } from './lib/render.js?v=14';
+import { makeZip } from './lib/zip.js?v=14';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -85,9 +85,32 @@ async function run(text, task) {
 
 // ---------- buttons ----------
 
+let longPressed = false;
 els.generate.onclick = () => {
+  if (longPressed) { longPressed = false; return; }
   awaiting ? pasteReply() : copyPrompt('new');
 };
+
+// Hold the middle button to choose which Claude chat it opens (each phone keeps its own).
+let pressTimer = 0;
+els.generate.addEventListener('pointerdown', () => {
+  longPressed = false;
+  clearTimeout(pressTimer);
+  pressTimer = setTimeout(() => {
+    longPressed = true;
+    const current = settings.chatUrl || DEFAULT_CHAT;
+    const input = prompt('Claude chat link for this phone (open the chat on claude.ai in Safari and copy the address). Leave empty for the default chat.', current);
+    if (input === null) return;
+    const link = toChatLink(input);
+    if (input.trim() && !link) return showError("That isn't a Claude chat link. It should look like claude.ai/chat/…");
+    settings.chatUrl = link || '';
+    showError('');
+    showHint(link ? 'Chat link saved for this phone.' : 'Using the default chat.');
+    setTimeout(() => { if (!awaiting) showHint(''); }, 2500);
+  }, 650);
+});
+for (const t of ['pointerup', 'pointerleave', 'pointercancel']) els.generate.addEventListener(t, () => clearTimeout(pressTimer));
+els.generate.addEventListener('contextmenu', (e) => e.preventDefault());
 // Back to a blank start: no slides, no caption, no prompt waiting. Topic history stays.
 els.clear.onclick = () => {
   if (busy) return;
@@ -112,7 +135,24 @@ els.clear.onclick = () => {
 // The REDDITRABBITHOLE chat on claude.ai, opened after Copy prompt unless Settings has another link.
 const DEFAULT_CHAT = 'https://claude.ai/chat/2e3128e5-ba92-3a6a-a567-c654dd99a944';
 
-const chatLink = () => DEFAULT_CHAT;
+// Accepts a claude.ai chat link or just its ID; returns a full link or '' if it isn't one.
+function toChatLink(text) {
+  const t = String(text || '').trim();
+  const id = t.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
+  if (!id) return '';
+  if (/claude\.ai\/project\//i.test(t)) return `https://claude.ai/project/${id[0]}`;
+  return `https://claude.ai/chat/${id[0]}`;
+}
+const chatLink = () => toChatLink(settings.chatUrl) || DEFAULT_CHAT;
+
+// Also settable once with a link: …/redditrabbithole/?chat=<claude chat link or ID>
+{
+  const q = new URLSearchParams(location.search).get('chat');
+  if (q && toChatLink(q)) {
+    settings.chatUrl = toChatLink(q);
+    history.replaceState(null, '', location.pathname + location.hash);
+  }
+}
 
 async function copyPrompt(kind) {
   const prompt = kind === 'same' ? sameQuestionPrompt(post) : newThreadPrompt();

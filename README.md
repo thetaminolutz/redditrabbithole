@@ -7,6 +7,7 @@ Everything runs on the phone. There is no server: the page is static files on Gi
 How it gets the text:
 
 - **Claude chat (free):** tap the middle button (two squares): it copies the prompt and opens the REDDITRABBITHOLE Claude chat. Paste it there, copy Claude's whole reply, come back and tap the middle button again (now a clipboard). Safari asks to paste: tap **Paste**. If you dismiss that, a box opens to paste into instead.
+- **Another phone or Claude account:** hold the middle button for a second and paste that account's chat link (open the chat on claude.ai in Safari and copy the address). Each phone remembers its own link; leave it empty to go back to the default.
 - **API key (paid, one tap):** Claude is called directly from the phone with your own API key and **Generate** does everything.
 
 ## Install on your iPhone
