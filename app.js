@@ -117,8 +117,8 @@ els.clear.onclick = () => {
 
 // ---------- free mode: Claude chat ----------
 
-// The redditrabbithole session on claude.ai, opened after Copy prompt unless Settings has another link.
-const DEFAULT_CHAT = 'https://claude.ai/code/session_01TmkYFimUGUqUiyHUJsHMHn';
+// The REDDITRABBITHOLE chat on claude.ai, opened after Copy prompt unless Settings has another link.
+const DEFAULT_CHAT = 'https://claude.ai/chat/2e3128e5-ba92-3a6a-a567-c654dd99a944';
 
 function chatLink() {
   const u = settings.chatUrl.trim();
@@ -127,15 +127,16 @@ function chatLink() {
 
 async function copyPrompt(kind) {
   const prompt = kind === 'same' ? sameQuestionPrompt(post) : newThreadPrompt();
-  const copying = copyText(prompt);
-  // Open the chat in the same tap, or Safari blocks it as a pop-up.
-  window.open(chatLink(), '_blank', 'noopener');
-  if (!(await copying)) return showError('Could not copy. Try again.');
+  // Copy synchronously first: once the chat opens, this page loses focus and iOS refuses a late copy.
+  const copied = copySync(prompt) || (await copyText(prompt));
+  if (!copied) return showError('Could not copy. Try again.');
+  // Still inside the same tap, so Safari doesn't block it as a pop-up.
+  openLink(chatLink());
   awaiting = kind;
   setBusy(false);
   showHint(
     'Prompt copied. Paste it into Claude, copy the whole reply, then come back and tap <b>Paste reply</b>.<br>' +
-      `<a href="${chatLink().replace(/"/g, '&quot;')}" target="_blank" rel="noopener">Open chat again</a> · ` +
+      `<a href="${chatLink().replace(/"/g, '&quot;')}" target="_blank" rel="noopener">Open REDDITRABBITHOLE</a> · ` +
       
       '<button type="button" id="startOver">Start over</button>'
   );
@@ -200,6 +201,33 @@ async function downloadZip() {
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
 els.zip.onclick = downloadZip;
+
+// Copies right away with a hidden text box (works on iOS while the tap is still active).
+function copySync(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+  document.body.appendChild(ta);
+  ta.select();
+  ta.setSelectionRange(0, text.length);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch {}
+  ta.remove();
+  window.getSelection()?.removeAllRanges();
+  return ok;
+}
+
+// Opens a link in a new tab (or the Claude app) the way a tapped link would.
+function openLink(url) {
+  const a = document.createElement('a');
+  a.href = url;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
 
 async function copyText(text) {
   let ok = false;
