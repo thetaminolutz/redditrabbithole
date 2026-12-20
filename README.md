@@ -1,6 +1,6 @@
 # Slides
 
-A web app for iPhone that makes fictional "ask a question, read the answers" photo slideshows for TikTok. Press **Generate**: Claude writes a new thread, and the phone draws 12–16 slides (1080×1920 PNG) plus a caption you can copy.
+A web app for iPhone that makes fictional "ask a question, read the answers" photo slideshows for TikTok. Press **Generate**: Claude writes a new thread, and the phone draws 12–16 slides (1080×1920 PNG) plus a title and a description you can copy separately.
 
 Everything runs on the phone. There is no server: the page is static files on GitHub Pages and the slides are drawn in the browser.
 
@@ -25,7 +25,7 @@ There are two ways to get the text (choose under Settings → **Writer**):
 | Circular arrows | **Re-render slides**: same text, new avatar colours. |
 | Down arrow | **Save all slides**: opens the share sheet. Choose **Save N Images** to put them in Photos in order. |
 | **Zip** | Downloads `01.png`, `02.png`, … as one zip (goes to Files → Downloads). |
-| **Copy** | Copies the caption, ready to paste into TikTok. |
+| **Copy** (Title / Description) | Copies the title (hook line + 👀) or the description (dots, AI line, hashtags) for TikTok's two fields. |
 | Sliders (top left) | Settings: writer (free chat or API key), API key, model, clear topic history. |
 
 ## Privacy

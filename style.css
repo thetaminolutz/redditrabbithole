@@ -303,3 +303,11 @@ button { font: inherit; color: inherit; }
   resize: none;
 }
 .sheet.chat .api-only { display: none; }
+
+/* Title + description fields */
+.field + .field { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .08); }
+.field-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.field-head span { font-size: 12px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; color: rgba(255, 255, 255, .45); }
+.caption .field-head .btn { margin-left: 0; display: inline-flex; }
+.caption .field pre { margin: 0; }
+.caption-actions { margin-top: 14px; }

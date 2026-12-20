@@ -1,5 +1,5 @@
 import {
-  settings, generatePost, regenerateText, buildDescription, normalise, clearHistory,
+  settings, generatePost, regenerateText, buildCaption, normalise, clearHistory,
   newThreadPrompt, sameQuestionPrompt, parsePasted,
 } from './lib/generate.js';
 import { renderPost, loadAssets } from './lib/render.js';
@@ -8,7 +8,7 @@ import { makeZip } from './lib/zip.js';
 const $ = (id) => document.getElementById(id);
 const els = {
   track: $('track'), empty: $('empty'), counter: $('counter'),
-  caption: $('caption'), desc: $('desc'), copy: $('copy'), zip: $('zip'), error: $('error'),
+  caption: $('caption'), title: $('title'), desc: $('desc'), zip: $('zip'), error: $('error'),
   generate: $('generate'), regen: $('regen'), rerender: $('rerender'), save: $('save'),
   openSettings: $('openSettings'), sheet: $('sheet'), scrim: $('scrim'),
   key: $('key'), model: $('model'), mode: $('mode'), clearHistory: $('clearHistory'),
@@ -67,7 +67,9 @@ async function show(newPost) {
   const ready = () => { layout(); els.track.scrollLeft = 0; updateCounter(); };
   first.complete ? ready() : first.addEventListener('load', ready, { once: true });
 
-  els.desc.textContent = buildDescription(post);
+  const cap = buildCaption(post);
+  els.title.textContent = cap.title;
+  els.desc.textContent = cap.description;
   els.caption.hidden = false;
   window.lensAll && requestAnimationFrame(window.lensAll);
 }
@@ -191,11 +193,13 @@ async function copyText(text) {
   return ok;
 }
 
-els.copy.onclick = async () => {
-  const ok = await copyText(els.desc.textContent);
-  els.copy.textContent = ok ? 'Copied' : 'Select and copy';
-  setTimeout(() => (els.copy.textContent = 'Copy'), 1600);
-};
+for (const btn of document.querySelectorAll('[data-copy]')) {
+  btn.onclick = async () => {
+    const ok = await copyText(els[btn.dataset.copy].textContent);
+    btn.textContent = ok ? 'Copied' : 'Select and copy';
+    setTimeout(() => (btn.textContent = 'Copy'), 1600);
+  };
+}
 
 // ---------- settings ----------
 
