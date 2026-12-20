@@ -2,7 +2,6 @@
   "name": "Slides",
   "short_name": "Slides",
   "description": "Generates fictional question-and-answer photo slideshows.",
-  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

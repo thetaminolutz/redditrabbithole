@@ -1,9 +1,9 @@
 import {
   settings, buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, parsePasted,
-} from './lib/generate.js?v=14';
-import { renderPost, loadAssets } from './lib/render.js?v=14';
-import { makeZip } from './lib/zip.js?v=14';
+} from './lib/generate.js?v=15';
+import { renderPost, loadAssets } from './lib/render.js?v=15';
+import { makeZip } from './lib/zip.js?v=15';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -145,13 +145,11 @@ function toChatLink(text) {
 }
 const chatLink = () => toChatLink(settings.chatUrl) || DEFAULT_CHAT;
 
-// Also settable once with a link: …/redditrabbithole/?chat=<claude chat link or ID>
+// Per-person install: open …/redditrabbithole/?chat=<claude chat ID> in Safari and Add to Home Screen.
+// The Home Screen app keeps that address, so it opens that person's chat every time.
 {
   const q = new URLSearchParams(location.search).get('chat');
-  if (q && toChatLink(q)) {
-    settings.chatUrl = toChatLink(q);
-    history.replaceState(null, '', location.pathname + location.hash);
-  }
+  if (q && toChatLink(q)) settings.chatUrl = toChatLink(q);
 }
 
 async function copyPrompt(kind) {
