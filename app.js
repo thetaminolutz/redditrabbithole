@@ -119,9 +119,12 @@ async function copyPrompt(kind) {
   showHint(
     'Prompt copied. Paste it into Claude, copy the whole reply, then come back and tap <b>Paste reply</b>.<br>' +
       `<a href="${chatLink().replace(/"/g, '&quot;')}" target="_blank" rel="noopener">Open chat again</a> · ` +
+      (settings.chatUrl ? '' : '<button type="button" id="setChat">Use one chat every time</button> · ') +
       '<button type="button" id="startOver">Start over</button>'
   );
   $('startOver').onclick = () => { awaiting = null; showHint(''); setBusy(false); };
+  const setChat = $('setChat');
+  if (setChat) setChat.onclick = () => { openSettings(); setTimeout(() => els.chatUrl.focus(), 300); };
 }
 
 function finishPaste(text) {
