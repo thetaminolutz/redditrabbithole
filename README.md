@@ -24,7 +24,7 @@ How it gets the text:
 | ✕ (far left) | Resets the screen: removes the slides, title and description, and any prompt waiting for a reply. Your topic history stays, so old questions are still avoided. |
 | Down arrow | **Save all slides**: opens the share sheet. Choose **Save N Images** to put them in Photos in order. |
 | **Zip** | Downloads `01.png`, `02.png`, … as one zip (goes to Files → Downloads). |
-| **Copy** (Title / Description) | Copies the title (hook line) or the description (AI line and hashtags) for TikTok's two fields. |
+| **Copy** (Title / Description) | Copies the title (hook line) or the description (the hashtags) for TikTok's two fields. |
 
 ## Privacy
 
