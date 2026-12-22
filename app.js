@@ -1,14 +1,14 @@
 import {
   settings, buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, parsePasted,
-} from './lib/generate.js?v=18';
-import { renderPost, loadAssets } from './lib/render.js?v=18';
-import { makeZip } from './lib/zip.js?v=18';
+} from './lib/generate.js?v=19';
+import { renderPost, loadAssets } from './lib/render.js?v=19';
+import { makeZip } from './lib/zip.js?v=19';
 
 const $ = (id) => document.getElementById(id);
 const els = {
   track: $('track'), empty: $('empty'), counter: $('counter'),
-  caption: $('caption'), title: $('title'), desc: $('desc'), zip: $('zip'), error: $('error'),
+  caption: $('caption'), title: $('title'), desc: $('desc'), error: $('error'),
   generate: $('generate'), clear: $('clear'), save: $('save'),
   scrim: $('scrim'),
   hint: $('hint'), pasteSheet: $('pasteSheet'), pasteBox: $('pasteBox'), pasteCancel: $('pasteCancel'),
@@ -225,7 +225,6 @@ async function downloadZip() {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
-els.zip.onclick = downloadZip;
 
 // Copies right away with a hidden text box (works on iOS while the tap is still active).
 function copySync(text) {
