@@ -1,9 +1,9 @@
 import {
-  settings, buildCaption, normalise,
+  buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, parsePasted,
-} from './lib/generate.js?v=30';
-import { renderPost, loadAssets } from './lib/render.js?v=30';
-import { makeZip } from './lib/zip.js?v=30';
+} from './lib/generate.js?v=31';
+import { renderPost, loadAssets } from './lib/render.js?v=31';
+import { makeZip } from './lib/zip.js?v=31';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -86,32 +86,9 @@ async function run(text, task) {
 
 // ---------- buttons ----------
 
-let longPressed = false;
-els.generate.onclick = () => {
-  if (longPressed) { longPressed = false; return; }
-  awaiting ? pasteReply() : copyPrompt('new');
-};
-
-// Hold the middle button to choose which Claude chat it opens (each phone keeps its own).
-let pressTimer = 0;
-els.generate.addEventListener('pointerdown', () => {
-  longPressed = false;
-  clearTimeout(pressTimer);
-  pressTimer = setTimeout(() => {
-    longPressed = true;
-    const current = settings.chatUrl || DEFAULT_CHAT;
-    const input = prompt('Claude chat link for this phone (open the chat on claude.ai in Safari and copy the address). Leave empty for the default chat.', current);
-    if (input === null) return;
-    const link = toChatLink(input);
-    if (input.trim() && !link) return showError("That isn't a Claude chat link. It should look like claude.ai/chat/…");
-    settings.chatUrl = link || '';
-    showError('');
-    showHint(link ? 'Chat link saved for this phone.' : 'Using the default chat.');
-    setTimeout(() => { if (!awaiting) showHint(''); }, 2500);
-  }, 650);
-});
-for (const t of ['pointerup', 'pointerleave', 'pointercancel']) els.generate.addEventListener(t, () => clearTimeout(pressTimer));
+els.generate.onclick = () => (awaiting ? pasteReply() : copyPrompt('new'));
 els.generate.addEventListener('contextmenu', (e) => e.preventDefault());
+
 // Back to a blank start: no slides, no caption, no prompt waiting. Topic history stays.
 els.clear.onclick = () => {
   if (busy) return;
@@ -133,25 +110,10 @@ els.clear.onclick = () => {
 
 // ---------- free mode: Claude chat ----------
 
-// The REDDITRABBITHOLE chat on claude.ai, opened after Copy prompt unless Settings has another link.
-const DEFAULT_CHAT = 'https://claude.ai/chat/2e3128e5-ba92-3a6a-a567-c654dd99a944';
-
-// Accepts a claude.ai chat link or just its ID; returns a full link or '' if it isn't one.
-function toChatLink(text) {
-  const t = String(text || '').trim();
-  const id = t.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
-  if (!id) return '';
-  if (/claude\.ai\/project\//i.test(t)) return `https://claude.ai/project/${id[0]}`;
-  return `https://claude.ai/chat/${id[0]}`;
-}
-const chatLink = () => toChatLink(settings.chatUrl) || DEFAULT_CHAT;
-
-// Per-person install: open …/redditrabbithole/?chat=<claude chat ID> in Safari and Add to Home Screen.
-// The Home Screen app keeps that address, so it opens that person's chat every time.
-{
-  const q = new URLSearchParams(location.search).get('chat');
-  if (q && toChatLink(q)) settings.chatUrl = toChatLink(q);
-}
+// The chat opened after Copy prompt: ears on = REDDITRABBITHOLE, ears off = reddifox.
+const RABBIT_CHAT = 'https://claude.ai/chat/2e3128e5-ba92-3a6a-a567-c654dd99a944';
+const FOX_CHAT = 'https://claude.ai/chat/64821517-3a42-3ab1-926c-3bf6eae6f86e';
+const chatLink = () => (logoOn() ? RABBIT_CHAT : FOX_CHAT);
 
 async function copyPrompt(kind) {
   const prompt = kind === 'same' ? sameQuestionPrompt(post) : newThreadPrompt();
@@ -164,8 +126,7 @@ async function copyPrompt(kind) {
   setBusy(false);
   showHint(
     'Prompt copied. Paste it into Claude, copy the whole reply, then come back and tap the paste button.<br>' +
-      `<a href="${chatLink().replace(/"/g, '&quot;')}" target="_blank" rel="noopener">Open REDDITRABBITHOLE</a> · ` +
-      
+      `<a href="${chatLink()}" target="_blank" rel="noopener">Open ${logoOn() ? 'REDDITRABBITHOLE' : 'Claude chat'}</a> · ` +
       '<button type="button" id="startOver">Start over</button>'
   );
   $('startOver').onclick = () => { awaiting = null; showHint(''); setBusy(false); };
