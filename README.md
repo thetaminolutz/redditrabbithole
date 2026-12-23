@@ -38,7 +38,7 @@ How it gets the text:
 |---|---|
 | `index.html`, `style.css` | The app. Plain black background with Liquid Glass controls. |
 | `glass.js` | Liquid Glass effects: refraction in Chrome and Edge, and a highlight that follows your finger. Safari can't do the refraction, so on iPhone you get blur, tint, edge highlights and the press animation. |
-| `splash.js` | The opening animation: the rabbit leaps at you and swallows the screen. A tap skips it. |
+| `splash.js` | The opening animation: the hole opens, the rabbit pops up, blinks and slips back in. A tap skips it. |
 | `app.js` | Buttons, preview, saving and settings. |
 | `lib/generate.js` | The prompt and the Claude API call. Edit the prompt here to change the writing style. The last 50 questions are sent with each request so topics don't repeat. |
 | `lib/render.js` | Draws the slides on a canvas. Long answers shrink until they fit, and text stays clear of the right 150 px and bottom 420 px where TikTok's buttons and caption sit. |

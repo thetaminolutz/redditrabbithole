@@ -352,7 +352,12 @@ button { font: inherit; color: inherit; }
 .ears svg { width: 20px; height: 20px; }
 .ears[aria-pressed="true"] { color: #FF5F1F; box-shadow: 0 0 16px rgba(255, 95, 31, .45); }
 
-/* Opening animation (splash.js) */
-.splash { position: fixed; inset: 0; z-index: 100; background: #000; overflow: hidden; transition: opacity .3s; }
+/* Opening animation (splash.js), then the home screen bounces in */
+.splash { position: fixed; inset: 0; z-index: 100; background: #000; overflow: hidden; transition: opacity .2s; }
 .splash svg { display: block; }
 .splash.done { opacity: 0; pointer-events: none; }
+.arriving :is(.times, .ears, .bar, .viewer, .caption) { animation: arrive .75s cubic-bezier(.3, 1.6, .5, 1) both; }
+.arriving .ears { animation-delay: .07s; }
+.arriving :is(.viewer, .caption) { animation-delay: .1s; }
+.arriving .bar { animation-delay: .16s; }
+@keyframes arrive { from { scale: .8; opacity: 0; } 45% { opacity: 1; } to { scale: 1; opacity: 1; } }
