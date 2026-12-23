@@ -1,9 +1,9 @@
 import {
   buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, parsePasted,
-} from './lib/generate.js?v=32';
-import { renderPost, loadAssets } from './lib/render.js?v=32';
-import { makeZip } from './lib/zip.js?v=32';
+} from './lib/generate.js?v=33';
+import { renderPost, loadAssets } from './lib/render.js?v=33';
+import { makeZip } from './lib/zip.js?v=33';
 
 const $ = (id) => document.getElementById(id);
 const els = {
