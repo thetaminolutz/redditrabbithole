@@ -351,3 +351,8 @@ button { font: inherit; color: inherit; }
 }
 .ears svg { width: 20px; height: 20px; }
 .ears[aria-pressed="true"] { color: #FF5F1F; box-shadow: 0 0 16px rgba(255, 95, 31, .45); }
+
+/* Opening animation (splash.js) */
+.splash { position: fixed; inset: 0; z-index: 100; background: #000; overflow: hidden; transition: opacity .3s; }
+.splash svg { display: block; }
+.splash.done { opacity: 0; pointer-events: none; }
