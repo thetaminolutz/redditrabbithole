@@ -1,9 +1,9 @@
 import {
   buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, parsePasted,
-} from './lib/generate.js?v=47';
-import { renderPost, loadAssets } from './lib/render.js?v=47';
-import { makeZip } from './lib/zip.js?v=47';
+} from './lib/generate.js?v=48';
+import { renderPost, loadAssets } from './lib/render.js?v=48';
+import { makeZip } from './lib/zip.js?v=48';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -293,7 +293,7 @@ showEars();
 $('mark').innerHTML = `<svg viewBox="-243 -46 486 60">${window.WORDMARK || ''}</svg>`;
 
 // Five daily slots in German time.
-const POST_TIMES = ['16:00', '19:00', '21:30', '00:30', '03:30'];
+const POST_TIMES = ['00:30', '03:30', '16:00', '19:00', '21:30'];
 $('times').innerHTML = POST_TIMES.map((t, i) => `<span style="--i:${i}">${t}</span>`).join('');
 
 // ---------- start ----------
