@@ -225,8 +225,8 @@ button { font: inherit; color: inherit; }
 }
 .small-round { width: 40px; height: 40px; }
 .small-round svg { width: 20px; height: 20px; }
-.viewer { padding-top: calc(52px + env(safe-area-inset-top, 0px)); }
-.counter { top: calc(64px + env(safe-area-inset-top, 0px)); }
+.viewer { padding-top: calc(74px + env(safe-area-inset-top, 0px)); }
+.counter { top: calc(86px + env(safe-area-inset-top, 0px)); }
 .caption-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .caption .caption-actions .btn { margin-left: 0; }
 
@@ -322,10 +322,10 @@ button { font: inherit; color: inherit; }
 .primary .i-paste, .primary.waiting .i-copy, .loading .primary svg { display: none; }
 .primary.waiting .i-paste { display: block; }
 
-/* Posting times (German time), next one highlighted */
+/* Posting times (German time), below the area iOS blurs under the status bar */
 .times {
   position: fixed;
-  top: calc(10px + env(safe-area-inset-top, 0px));
+  top: calc(30px + env(safe-area-inset-top, 0px));
   left: calc(50% - 22px);
   transform: translateX(-50%);
   z-index: 5;
@@ -337,13 +337,12 @@ button { font: inherit; color: inherit; }
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.times span { padding: 5px 9px; border-radius: 999px; color: rgba(255, 255, 255, .55); }
-.times span.next { color: #000; background: rgba(255, 255, 255, .9); }
+.times span { padding: 5px 9px; color: rgba(255, 255, 255, .85); }
 
 /* Rabbit logo on/off, beside the posting times */
 .ears {
   position: fixed;
-  top: calc(10px + env(safe-area-inset-top, 0px));
+  top: calc(30px + env(safe-area-inset-top, 0px));
   right: 12px;
   z-index: 5;
   width: 36px;

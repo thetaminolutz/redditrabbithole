@@ -1,9 +1,9 @@
 import {
   settings, buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, parsePasted,
-} from './lib/generate.js?v=29';
-import { renderPost, loadAssets } from './lib/render.js?v=29';
-import { makeZip } from './lib/zip.js?v=29';
+} from './lib/generate.js?v=30';
+import { renderPost, loadAssets } from './lib/render.js?v=30';
+import { makeZip } from './lib/zip.js?v=30';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -336,24 +336,9 @@ showEars();
 
 // ---------- posting times ----------
 
-// Five daily slots in German time (Europe/Berlin), whatever time zone the phone is in.
+// Five daily slots in German time.
 const POST_TIMES = ['16:00', '19:00', '21:30', '00:30', '03:30'];
-function berlinMinutes() {
-  const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
-    .format(new Date()).split(':').map(Number);
-  return h * 60 + m;
-}
-function renderTimes() {
-  const now = berlinMinutes();
-  const mins = POST_TIMES.map((t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; });
-  // Next slot: the first one later today, counting from 16:00 round to 03:30.
-  let next = 0, best = Infinity;
-  mins.forEach((m, i) => { const wait = (m - now + 1440) % 1440; if (wait < best) { best = wait; next = i; } });
-  $('times').innerHTML = POST_TIMES.map((t, i) => `<span class="${i === next ? 'next' : ''}">${t}</span>`).join('');
-}
-renderTimes();
-setInterval(renderTimes, 30000);
-document.addEventListener('visibilitychange', () => !document.hidden && renderTimes());
+$('times').innerHTML = POST_TIMES.map((t) => `<span>${t}</span>`).join('');
 
 // ---------- start ----------
 
