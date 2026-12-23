@@ -160,16 +160,13 @@ main {
 }
 .top { display: flex; flex-direction: column; align-items: center; flex: none; }
 
-/* The name. A tap switches the rabbit logo: his ears come up out of the "o". */
-.mark { display: block; border: 0; background: none; padding: 0 16px 6px; cursor: pointer; touch-action: manipulation; }
-.mark svg { display: block; width: 216px; height: auto; overflow: visible; stroke: none; }
-.mark .word { opacity: .62; }
-.mark .ears { transform: translateY(13px); transition: transform .5s var(--spring); }
-.mark .ear { fill: #6d6a66; transition: fill .3s ease; }
-.mark .in { fill: #3a3836; transition: fill .3s ease; }
-.mark[aria-pressed="true"] .ears { transform: none; }
-.mark[aria-pressed="true"] .ear { fill: var(--cream); }
-.mark[aria-pressed="true"] .in { fill: var(--orange); }
+.mark { padding-bottom: 8px; }
+.mark svg { display: block; width: 216px; height: auto; stroke: none; }
+
+/* Rabbit logo on (orange) or off (grey) */
+.ears { position: absolute; top: calc(18px + var(--safe-t)); right: 16px; width: 40px; height: 40px; color: rgba(255, 255, 255, .5); }
+.ears svg { width: 22px; height: 22px; }
+.ears[aria-pressed="true"] { color: var(--orange); box-shadow: 0 0 18px rgba(255, 95, 31, .4); }
 
 .times {
   display: flex;
@@ -289,15 +286,14 @@ main {
 .arriving .bar .side { animation: slide .7s .3s cubic-bezier(.3, 1.6, .5, 1) both; }
 .arriving .side.left { --from: 78px; }
 .arriving .side.right { --from: -78px; }
-.arriving .word { animation: fade .6s .2s ease-out backwards; }
-.arriving .ears { animation: ears .6s .75s cubic-bezier(.3, 1.9, .5, 1) backwards; }
+.arriving .mark { animation: fade .6s .2s ease-out backwards; }
+.arriving .ears { animation: pop .6s .75s cubic-bezier(.3, 1.9, .5, 1) backwards; }
 .arriving .times span { animation: drop .5s calc(.35s + var(--i) * .07s) cubic-bezier(.3, 1.6, .5, 1) backwards; }
 .arriving :is(.viewer, .caption) { animation: rise-in .7s .3s cubic-bezier(.3, 1.4, .5, 1) backwards; }
 @keyframes pop { from { scale: 0; } }
 @keyframes ring { from { scale: 1; opacity: .9; } to { scale: 3; opacity: 0; } }
 @keyframes slide { from { translate: var(--from) 0; scale: .4; opacity: 0; } }
 @keyframes fade { from { opacity: 0; } }
-@keyframes ears { from { transform: translateY(48px); } }
 @keyframes drop { from { translate: 0 -10px; opacity: 0; } }
 @keyframes rise-in { from { translate: 0 24px; opacity: 0; } }
 

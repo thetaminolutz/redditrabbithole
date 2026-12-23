@@ -1,9 +1,9 @@
 import {
   buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, parsePasted,
-} from './lib/generate.js?v=43';
-import { renderPost, loadAssets } from './lib/render.js?v=43';
-import { makeZip } from './lib/zip.js?v=43';
+} from './lib/generate.js?v=44';
+import { renderPost, loadAssets } from './lib/render.js?v=44';
+import { makeZip } from './lib/zip.js?v=44';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -285,11 +285,6 @@ document.addEventListener('keydown', (e) => {
 function logoOn() {
   return localStorage.getItem('slideStyle') === 'rabbit';
 }
-// The name at the top, with the ears coming out of its "o" (at x = O_X).
-const O_X = 172.6;
-const ear = (side) => `<g transform="translate(${O_X + side * 8} -24) rotate(${side * 9})"><rect class="ear" x="-6.5" y="-48" width="13" height="58" rx="6.5"/><rect class="in" x="-3" y="-42" width="6" height="40" rx="3"/></g>`;
-$('ears').innerHTML = `<svg viewBox="-243 -78 486 92"><clipPath id="hole-o"><rect x="-243" y="-90" width="486" height="${90 - 31}"/></clipPath>
-  <g clip-path="url(#hole-o)"><g class="ears">${ear(-1)}${ear(1)}</g></g><g class="word">${window.WORDMARK || ''}</g></svg>`;
 function showEars() {
   $('ears').setAttribute('aria-pressed', String(logoOn()));
   els.chat.href = chatLink();
@@ -302,7 +297,9 @@ $('ears').onclick = () => {
 };
 showEars();
 
-// ---------- posting times ----------
+// ---------- name and posting times ----------
+
+$('mark').innerHTML = `<svg viewBox="-243 -46 486 60">${window.WORDMARK || ''}</svg>`;
 
 // Five daily slots in German time.
 const POST_TIMES = ['16:00', '19:00', '21:30', '00:30', '03:30'];

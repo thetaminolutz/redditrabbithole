@@ -14,15 +14,18 @@
 <link rel="icon" href="icons/icon-192.png?v=6">
 <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <title>Slides</title>
-<link rel="stylesheet" href="style.css?v=43">
+<link rel="stylesheet" href="style.css?v=44">
 </head>
 <body>
-<script src="splash.js?v=43"></script>
+<script src="splash.js?v=44"></script>
 
 <main>
   <header class="top">
-    <button class="mark" id="ears" type="button" aria-label="Rabbit logo on slides" aria-pressed="false"></button>
+    <div class="mark" id="mark" role="img" aria-label="redditrabbithole"></div>
     <div class="times" id="times" aria-label="Posting times (German time)"></div>
+    <button class="glass btn ears" id="ears" type="button" aria-label="Rabbit logo on slides" aria-pressed="false">
+      <svg viewBox="0 0 24 24"><path d="M7.5 20 5.2 6.2a2.1 2.1 0 0 1 4.2-.6L11 20M16.5 20l2.3-13.8a2.1 2.1 0 0 0-4.2-.6L13 20"/></svg>
+    </button>
   </header>
 
   <section class="viewer">
@@ -86,6 +89,6 @@
   });
 </script>
 <script src="glass.js"></script>
-<script type="module" src="app.js?v=43"></script>
+<script type="module" src="app.js?v=44"></script>
 </body>
 </html>
