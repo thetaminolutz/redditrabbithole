@@ -1,9 +1,9 @@
 import {
   buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, parsePasted,
-} from './lib/generate.js?v=46';
-import { renderPost, loadAssets } from './lib/render.js?v=46';
-import { makeZip } from './lib/zip.js?v=46';
+} from './lib/generate.js?v=47';
+import { renderPost, loadAssets } from './lib/render.js?v=47';
+import { makeZip } from './lib/zip.js?v=47';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -11,7 +11,7 @@ const els = {
   caption: $('caption'), title: $('title'), desc: $('desc'), error: $('error'),
   generate: $('generate'), clear: $('clear'), save: $('save'),
   scrim: $('scrim'),
-  hint: $('hint'), pasteSheet: $('pasteSheet'), pasteBox: $('pasteBox'), pasteCancel: $('pasteCancel'),
+  pasteSheet: $('pasteSheet'), pasteBox: $('pasteBox'), pasteCancel: $('pasteCancel'),
 };
 
 let post = null;   // current thread (text)
@@ -40,13 +40,6 @@ function setBusy(on, text) {
 function showError(msg) {
   els.error.textContent = msg || '';
   els.error.hidden = !msg;
-  if (msg) els.hint.hidden = true;
-}
-
-function showHint(text) {
-  els.hint.textContent = text || '';
-  els.hint.hidden = !text;
-  if (text) els.error.hidden = true;
 }
 
 async function show(newPost) {
@@ -95,7 +88,6 @@ els.generate.addEventListener('contextmenu', (e) => e.preventDefault());
 els.clear.onclick = () => {
   if (busy) return;
   showError('');
-  showHint('');
   if (awaiting) {
     awaiting = null;
     return setBusy(false);
@@ -126,8 +118,8 @@ async function copyPrompt(kind) {
   // Still inside the same tap, so Safari doesn't block it as a pop-up.
   openLink(chatLink());
   awaiting = kind;
+  showError('');
   setBusy(false);
-  showHint("Paste it in Claude, then copy the reply");
 }
 
 function finishPaste(text) {
@@ -135,7 +127,6 @@ function finishPaste(text) {
   return run('Rendering…', async () => {
     const p = parsePasted(text, kind === 'same' ? post.question : null);
     awaiting = null;
-    showHint('');
     return p;
   });
 }
