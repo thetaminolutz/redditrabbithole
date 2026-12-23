@@ -321,3 +321,21 @@ button { font: inherit; color: inherit; }
 .primary svg { width: 26px; height: 26px; }
 .primary .i-paste, .primary.waiting .i-copy, .loading .primary svg { display: none; }
 .primary.waiting .i-paste { display: block; }
+
+/* Posting times (German time), next one highlighted */
+.times {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.times span { padding: 5px 9px; border-radius: 999px; color: rgba(255, 255, 255, .55); }
+.times span.next { color: #000; background: rgba(255, 255, 255, .9); }
