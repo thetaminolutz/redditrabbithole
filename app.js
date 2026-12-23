@@ -1,9 +1,9 @@
 import {
   settings, buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, parsePasted,
-} from './lib/generate.js?v=20';
-import { renderPost, loadAssets } from './lib/render.js?v=20';
-import { makeZip } from './lib/zip.js?v=20';
+} from './lib/generate.js?v=21';
+import { renderPost, loadAssets } from './lib/render.js?v=21';
+import { makeZip } from './lib/zip.js?v=21';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -29,6 +29,7 @@ function setBusy(on, text) {
   els.generate.setAttribute('aria-label', on ? text : awaiting ? 'Paste reply' : 'Copy prompt');
   els.generate.disabled = on;
   els.save.disabled = on || !post;
+  $('ears').disabled = on;
   els.clear.disabled = on || (!post && !awaiting);
 }
 
@@ -46,7 +47,7 @@ function showHint(html) {
 }
 
 async function show(newPost) {
-  const blobs = await renderPost(newPost);
+  const blobs = await renderPost(newPost, slideStyle());
   post = newPost;
   localStorage.setItem('lastPost', JSON.stringify(post));
   urls.forEach(URL.revokeObjectURL);
@@ -317,6 +318,21 @@ document.addEventListener('keydown', (e) => {
   const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
   if (dir) els.track.scrollBy({ left: dir * (img.offsetWidth + 14), behavior: 'smooth' });
 });
+
+// ---------- slide style ----------
+
+// Off by default; each phone remembers its own choice.
+function slideStyle() {
+  return localStorage.getItem('slideStyle') === 'rabbit' ? 'rabbit' : 'classic';
+}
+const showStyle = () => $('ears').setAttribute('aria-pressed', String(slideStyle() === 'rabbit'));
+$('ears').onclick = () => {
+  if (busy) return;
+  localStorage.setItem('slideStyle', slideStyle() === 'rabbit' ? 'classic' : 'rabbit');
+  showStyle();
+  if (post) run('Rendering…', async () => post);
+};
+showStyle();
 
 // ---------- posting times ----------
 

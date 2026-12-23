@@ -326,11 +326,11 @@ button { font: inherit; color: inherit; }
 .times {
   position: fixed;
   top: calc(10px + env(safe-area-inset-top, 0px));
-  left: 50%;
+  left: calc(50% - 22px);
   transform: translateX(-50%);
   z-index: 5;
   display: flex;
-  gap: 2px;
+  gap: 0;
   padding: 4px;
   border-radius: 999px;
   font-size: 13px;
@@ -339,3 +339,16 @@ button { font: inherit; color: inherit; }
 }
 .times span { padding: 5px 9px; border-radius: 999px; color: rgba(255, 255, 255, .55); }
 .times span.next { color: #000; background: rgba(255, 255, 255, .9); }
+
+/* Rabbit style on/off, beside the posting times */
+.ears {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top, 0px));
+  right: 12px;
+  z-index: 5;
+  width: 36px;
+  height: 36px;
+  color: rgba(255, 255, 255, .55);
+}
+.ears svg { width: 20px; height: 20px; }
+.ears[aria-pressed="true"] { color: #FF5F1F; box-shadow: 0 0 16px rgba(255, 95, 31, .45); }
