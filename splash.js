@@ -16,7 +16,10 @@
   el.innerHTML = `<svg width="100%" height="100%"><defs><clipPath id="hole"><path d="M-900 -2000H900V4H122A122 34 0 0 1 -122 4H-900Z"/></clipPath></defs>
     <g id="stage"><ellipse rx="176" ry="58" fill="${C}"/><ellipse cy="1" rx="153" ry="46" fill="${O}"/><ellipse cy="4" rx="122" ry="34" fill="${K}"/>
     <g clip-path="url(#hole)"><g id="bunny"><g id="earL">${ear}</g><g id="earR">${ear}</g>
-      <path d="M-90 220V24C-90-32-50-62 0-62S90-32 90 24V220Z" fill="${C}"/><g id="eyeL">${eye}</g><g id="eyeR">${eye}</g></g>
+      <path d="M-90 220V24C-90-32-50-62 0-62S90-32 90 24V220Z" fill="${C}"/><g id="eyeL">${eye}</g><g id="eyeR">${eye}</g>
+      <path d="M-7 31H7L0 38Z" fill="${O}" stroke="${O}" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M-18 46H18C18 57 10 64 0 64S-18 57-18 46Z" fill="${K}" stroke="${K}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M-10 45H-1V54Q-1 56-3 56H-8Q-10 56-10 54ZM1 45H10V54Q10 56 8 56H3Q1 56 1 54Z" fill="${C}"/></g>
       <g id="pawsIn"></g></g><g id="pawsOut"><g id="pawL">${paw}</g><g id="pawR">${paw}</g></g></g></svg>`;
   document.body.append(el);
   const N = Object.fromEntries(['stage', 'bunny', 'earL', 'earR', 'eyeL', 'eyeR', 'pawsIn', 'pawsOut', 'pawL', 'pawR'].map((id) => [id, el.querySelector('#' + id)]));
@@ -33,7 +36,7 @@
   const REST = 7, HIDDEN = 330;
 
   const headY = (t) => {
-    if (t < DOWN) return REST + (HIDDEN - REST) * spring(t - POP, 6.4, 11);
+    if (t < DOWN) return REST + (HIDDEN - REST) * spring(t - POP, 8.3, 10); // nose and teeth only show at the top of the jump
     const hop = seg(t, DOWN, DOWN + 0.14), drop = seg(t, DOWN + 0.14, GONE);
     return REST - 20 * ease(hop) + (HIDDEN - REST + 20) * drop ** 2;
   };
