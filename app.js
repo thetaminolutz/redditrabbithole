@@ -1,9 +1,9 @@
 import {
   buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, parsePasted,
-} from './lib/generate.js?v=45';
-import { renderPost, loadAssets } from './lib/render.js?v=45';
-import { makeZip } from './lib/zip.js?v=45';
+} from './lib/generate.js?v=46';
+import { renderPost, loadAssets } from './lib/render.js?v=46';
+import { makeZip } from './lib/zip.js?v=46';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -127,7 +127,7 @@ async function copyPrompt(kind) {
   openLink(chatLink());
   awaiting = kind;
   setBusy(false);
-  showHint("Paste it into Claude, copy the reply, then tap here.");
+  showHint("Paste it in Claude, then copy the reply");
 }
 
 function finishPaste(text) {
