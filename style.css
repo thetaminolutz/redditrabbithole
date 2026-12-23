@@ -1,19 +1,22 @@
-/* Plain black app with Liquid Glass controls. */
+/* Plain black app with Liquid Glass controls and orange accents. One screen, no scrolling. */
 :root {
-  --bar-h: 64px;
+  --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
   --spring: cubic-bezier(.34, 1.56, .64, 1);
   --text: rgba(255, 255, 255, .92);
+  --cream: #F4EFE6;
+  --orange: #FF5F1F;
+  --mid: 72px;   /* main button */
+  --home-y: 46dvh; /* its height above the bottom on the start screen: where the splash hole closes */
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; background: #000; color: var(--text); touch-action: pan-x pan-y; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: var(--text); touch-action: pan-x; }
 body {
   font: 15px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
-  padding-bottom: calc(var(--bar-h) + 40px + var(--safe-b));
-  min-height: 100dvh;
 }
 button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
 
 /* ---------- Liquid Glass ---------- */
 .glass {
@@ -32,7 +35,7 @@ button { font: inherit; color: inherit; }
   box-shadow:
     0 12px 32px rgba(0, 0, 0, .5),
     0 2px 6px rgba(0, 0, 0, .35);
-  transition: transform .5s var(--spring), background-color .3s ease, box-shadow .3s ease;
+  transition: transform .5s var(--spring), scale .6s var(--spring), translate .6s var(--spring), opacity .3s ease, background-color .3s ease;
 }
 /* Specular rim: a thin bright edge, strongest top-left and bottom-right. */
 .glass::before {
@@ -72,84 +75,123 @@ button { font: inherit; color: inherit; }
   transition: opacity .3s ease;
 }
 
-/* ---------- Buttons ---------- */
+/* ---------- Buttons: symbols only ---------- */
 .btn {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  height: 52px;
-  padding: 0 22px;
+  flex: none;
+  padding: 0;
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-  text-decoration: none;
-  font-weight: 600;
-  letter-spacing: -.2px;
   touch-action: manipulation;
 }
 /* Glass swells and brightens under the finger, then springs back. */
-.btn:active:not(:disabled):not([aria-disabled="true"]) {
-  transform: scale(1.09);
-  background: rgba(255, 255, 255, .14);
+.btn:active:not(:disabled) {
+  transform: scale(1.1);
+  background-color: rgba(255, 255, 255, .14);
   transition-duration: .18s;
 }
-.btn:disabled, .btn[aria-disabled="true"] { opacity: .38; cursor: default; pointer-events: none; }
-.btn svg {
-  width: 22px; height: 22px;
-  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+.btn:disabled { cursor: default; pointer-events: none; }
+svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.side { width: 52px; height: 52px; }
+.side svg { width: 22px; height: 22px; }
+.side:disabled { opacity: .35; }
+.primary { width: var(--mid); height: var(--mid); color: #fff; }
+.primary svg { width: 28px; height: 28px; }
+.primary, .orange {
+  color: #fff;
+  background: linear-gradient(180deg, rgba(255, 128, 72, .92), rgba(255, 84, 20, .86));
+  box-shadow: 0 6px 30px rgba(255, 95, 31, .38), 0 2px 6px rgba(0, 0, 0, .35);
 }
-.round { width: 52px; padding: 0; }
-.small { height: 34px; padding: 0 16px; font-size: 14px; }
-
-.primary { flex: 1; max-width: 240px; font-size: 17px; }
-.primary .spin {
+.primary .i-paste, .waiting .primary .i-copy, .loading .primary svg { display: none; }
+.waiting:not(.loading) .primary .i-paste { display: block; }
+.spin {
   display: none;
-  width: 17px; height: 17px;
+  width: 24px; height: 24px;
   border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, .25);
-  border-top-color: rgba(255, 255, 255, .95);
+  border: 2.5px solid rgba(255, 255, 255, .3);
+  border-top-color: #fff;
   animation: spin .8s linear infinite;
 }
-.loading .primary .spin { display: block; }
+.loading .spin { display: block; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* Floating toolbar */
+/* The three buttons: in the middle on the start screen, at the bottom once there are slides. */
 .bar {
   position: fixed;
   left: 50%;
-  bottom: calc(16px + var(--safe-b));
+  bottom: calc(14px + var(--safe-b));
   transform: translateX(-50%);
-  width: min(460px, calc(100vw - 24px));
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
+  gap: 26px;
   z-index: 10;
+  transition: transform .75s cubic-bezier(.3, 1.3, .5, 1);
 }
-
-/* ---------- Slide viewer ---------- */
-.viewer {
-  position: relative;
-  height: calc(100dvh - var(--bar-h) - 48px - var(--safe-b));
-  min-height: 360px;
-  padding-top: env(safe-area-inset-top, 0px);
-}
-.empty {
+.home .bar { transform: translate(-50%, calc(14px + var(--safe-b) + var(--mid) / 2 - var(--home-y))); }
+.mid { position: relative; z-index: 1; }
+.home .primary { scale: 1.22; }
+/* Nothing to clear or save yet: the side buttons stay hidden behind the main one. */
+.home:not(.waiting) .side.left { translate: 78px 0; }
+.home:not(.waiting) .side.right { translate: -78px 0; }
+.home:not(.waiting) .bar .side { scale: .4; opacity: 0; pointer-events: none; }
+.ring {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
-  color: rgba(255, 255, 255, .28);
-  font-size: 15px;
+  border-radius: 50%;
+  border: 2px solid var(--orange);
+  opacity: 0;
+  pointer-events: none;
 }
-.track {
-  height: 100%;
+
+/* ---------- Page ---------- */
+main {
+  position: fixed;
+  inset: 0;
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  /* top: below the area iOS blurs under the status bar */
+  padding: calc(24px + var(--safe-t)) 0 calc(14px + var(--mid) + 16px + var(--safe-b));
+}
+.top { display: flex; flex-direction: column; align-items: center; flex: none; }
+
+/* The name. A tap switches the rabbit logo: his ears come up out of the "o". */
+.mark { display: block; border: 0; background: none; padding: 0 16px 6px; cursor: pointer; touch-action: manipulation; }
+.mark svg { display: block; width: 216px; height: auto; overflow: visible; stroke: none; }
+.mark .word { opacity: .62; }
+.mark .ears { transform: translateY(13px); transition: transform .5s var(--spring); }
+.mark .ear { fill: #6d6a66; transition: fill .3s ease; }
+.mark .in { fill: #3a3836; transition: fill .3s ease; }
+.mark[aria-pressed="true"] .ears { transform: none; }
+.mark[aria-pressed="true"] .ear { fill: var(--cream); }
+.mark[aria-pressed="true"] .in { fill: var(--orange); }
+
+.times {
+  display: flex;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, .6);
+}
+.times span + span::before { content: "\00b7"; margin: 0 7px; font-weight: 800; color: var(--orange); }
+
+/* ---------- Slides ---------- */
+.viewer { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; gap: 12px; }
+.home .viewer { visibility: hidden; }
+.track {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
   gap: 14px;
-  padding: 18px 18px;
+  padding: 1px 18px;
   overflow-x: auto;
+  overflow-y: hidden;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   overscroll-behavior-x: contain;
@@ -161,203 +203,105 @@ button { font: inherit; color: inherit; }
   aspect-ratio: 9 / 16;
   max-width: calc(100vw - 36px);
   object-fit: contain;
-  border-radius: 16px;
+  border-radius: 18px;
   scroll-snap-align: center;
   background: #000;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, .08);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .1);
   transition: opacity .3s ease;
 }
 .loading .track img { opacity: .35; }
-.counter {
-  position: absolute;
-  top: calc(30px + env(safe-area-inset-top, 0px));
-  right: 30px;
-  z-index: 2;
-  padding: 5px 12px;
-  font-size: 13px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
+.dots { flex: none; height: 6px; display: flex; justify-content: center; gap: 6px; }
+.dots i { width: 6px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .22); transition: width .3s ease, background-color .3s ease; }
+.dots i.on { width: 18px; background: var(--orange); }
 
-/* ---------- Caption ---------- */
-.caption {
-  --r: 26px;
-  display: block;
-  width: min(460px, calc(100vw - 24px));
-  margin: 8px auto 0;
-  padding: 18px 18px 14px;
+/* ---------- Title and description: one line each, a tap copies all of it ---------- */
+.caption { --r: 24px; flex: none; width: min(440px, calc(100vw - 32px)); }
+.waiting .caption { display: none; }
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 46px;
+  padding: 0 16px 0 18px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
-.caption pre {
-  margin: 0 0 12px;
-  white-space: pre-wrap;
-  word-break: break-word;
-  font: inherit;
-  color: rgba(255, 255, 255, .85);
-  user-select: text;
-  -webkit-user-select: text;
-}
-.caption .btn { margin-left: auto; display: flex; }
+.row + .row { box-shadow: 0 -1px 0 rgba(255, 255, 255, .08); }
+.row:active { opacity: .6; }
+.row span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.row:first-child span { font-weight: 600; }
+.row:last-child span { color: rgba(255, 255, 255, .6); }
+.row svg { flex: none; width: 20px; height: 20px; color: var(--orange); }
+.row .i-done, .row.copied .i-copy { display: none; }
+.row.copied .i-done { display: block; stroke-width: 2.4; animation: tick .4s var(--spring); }
+@keyframes tick { from { scale: .3; } }
 
-.error {
-  position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: calc(var(--bar-h) + 30px + var(--safe-b));
-  margin: 0;
-  width: min(460px, calc(100vw - 24px));
-  text-align: center;
-  color: #ff8a80;
-  font-size: 13px;
-  z-index: 10;
-}
-[hidden] { display: none !important; }
+.msg { flex: none; margin: 0; width: min(340px, calc(100vw - 40px)); text-align: center; font-size: 14px; color: rgba(255, 255, 255, .6); }
+.error { color: #ff8a80; }
+.home .msg { position: fixed; left: 50%; bottom: calc(var(--home-y) - 76px); transform: translate(-50%, 100%); }
 
-@media (prefers-reduced-motion: reduce) {
-  .glass, .btn:active { transition: none !important; transform: none !important; }
-}
-
-/* ---------- Web app additions ---------- */
-.settings-btn {
-  position: fixed;
-  top: calc(12px + env(safe-area-inset-top, 0px));
-  left: 14px;
-  z-index: 5;
-}
-.small-round { width: 40px; height: 40px; }
-.small-round svg { width: 20px; height: 20px; }
-.viewer { padding-top: calc(74px + env(safe-area-inset-top, 0px)); }
-.counter { top: calc(86px + env(safe-area-inset-top, 0px)); }
-.caption-actions { display: flex; justify-content: flex-end; gap: 8px; }
-.caption .caption-actions .btn { margin-left: 0; }
-
-.scrim {
-  position: fixed; inset: 0; z-index: 20;
-  background: rgba(0, 0, 0, .55);
-}
+/* ---------- Paste box, when the clipboard can't be read ---------- */
+.scrim { position: fixed; inset: 0; z-index: 20; background: rgba(0, 0, 0, .6); }
 .sheet {
-  --r: 30px;
+  --r: 32px;
   position: fixed;
   left: 50%;
   bottom: calc(14px + var(--safe-b));
   transform: translateX(-50%);
   width: min(440px, calc(100vw - 20px));
   z-index: 21;
-  padding: 22px 20px 18px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  background: rgba(40, 40, 42, .55);
+  background: rgba(24, 24, 26, .94);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   backdrop-filter: blur(24px) saturate(180%);
   animation: rise .45s var(--spring);
 }
 @keyframes rise { from { transform: translate(-50%, 30px) scale(.96); opacity: 0; } }
-.sheet h2 { margin: 0 0 2px; font-size: 20px; letter-spacing: -.3px; }
-.sheet label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: rgba(255, 255, 255, .6); }
-.sheet input, .sheet select {
-  font: 16px/1.2 inherit;
-  font-family: inherit;
-  color: #fff;
-  background: rgba(255, 255, 255, .08);
-  border: 1px solid rgba(255, 255, 255, .12);
-  border-radius: 14px;
-  padding: 12px 14px;
-  outline: none;
-  -webkit-appearance: none;
-  appearance: none;
-}
-.sheet input:focus, .sheet select:focus { border-color: rgba(255, 255, 255, .35); }
-.note { margin: 0; font-size: 12.5px; color: rgba(255, 255, 255, .5); }
-.sheet-actions { display: flex; justify-content: space-between; gap: 8px; }
-.strong { background: rgba(255, 255, 255, .2); }
-
-/* Free mode */
-.hint {
-  position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: calc(var(--bar-h) + 30px + var(--safe-b));
-  margin: 0;
-  width: min(460px, calc(100vw - 24px));
-  text-align: center;
-  color: rgba(255, 255, 255, .62);
-  font-size: 13px;
-  z-index: 10;
-}
-.hint a, .hint button {
-  color: #fff;
-  font-weight: 600;
-  text-decoration: none;
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-}
 .sheet textarea {
-  font: 14px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace;
+  font: 16px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace;
   color: #fff;
   background: rgba(255, 255, 255, .08);
   border: 1px solid rgba(255, 255, 255, .12);
-  border-radius: 14px;
+  border-radius: 20px;
   padding: 12px 14px;
   outline: none;
   resize: none;
 }
-.sheet.chat .api-only { display: none; }
-.sheet:not(.chat) .chat-only { display: none; }
+.sheet textarea:focus { border-color: rgba(255, 95, 31, .7); }
+.sheet-actions { display: flex; justify-content: center; gap: 26px; }
 
-/* Title + description fields */
-.field + .field { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .08); }
-.field-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
-.field-head span { font-size: 12px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; color: rgba(255, 255, 255, .45); }
-.caption .field-head .btn { margin-left: 0; display: inline-flex; }
-.caption .field pre { margin: 0; }
-.caption-actions { margin-top: 14px; }
-
-/* Text label on a round toolbar button */
-.bar .btn.round.text { width: auto; padding: 0 18px; font-size: 15px; font-weight: 600; color: #fff; }
-
-/* Icon-only primary button: copy prompt, or paste reply while waiting */
-.primary svg { width: 26px; height: 26px; }
-.primary .i-paste, .primary.waiting .i-copy, .loading .primary svg { display: none; }
-.primary.waiting .i-paste { display: block; }
-
-/* Posting times (German time), below the area iOS blurs under the status bar */
-.times {
-  position: fixed;
-  top: calc(30px + env(safe-area-inset-top, 0px));
-  left: calc(50% - 22px);
-  transform: translateX(-50%);
-  z-index: 5;
-  display: flex;
-  gap: 0;
-  padding: 4px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.times span { padding: 5px 9px; color: rgba(255, 255, 255, .85); }
-
-/* Rabbit logo on/off, beside the posting times */
-.ears {
-  position: fixed;
-  top: calc(30px + env(safe-area-inset-top, 0px));
-  right: 12px;
-  z-index: 5;
-  width: 36px;
-  height: 36px;
-  color: rgba(255, 255, 255, .55);
-}
-.ears svg { width: 20px; height: 20px; }
-.ears[aria-pressed="true"] { color: #FF5F1F; box-shadow: 0 0 16px rgba(255, 95, 31, .45); }
-
-/* Opening animation (splash.js), then the home screen bounces in */
+/* ---------- Opening animation (splash.js) ---------- */
 .splash { position: fixed; inset: 0; z-index: 100; background: #000; overflow: hidden; transition: opacity .2s; }
-.splash svg { display: block; }
+.splash svg { display: block; stroke: none; }
 .splash.done { opacity: 0; pointer-events: none; }
-.arriving :is(.times, .ears, .bar, .viewer, .caption) { animation: arrive .75s cubic-bezier(.3, 1.6, .5, 1) both; }
-.arriving .ears { animation-delay: .07s; }
-.arriving :is(.viewer, .caption) { animation-delay: .1s; }
-.arriving .bar { animation-delay: .16s; }
-@keyframes arrive { from { scale: .8; opacity: 0; } 45% { opacity: 1; } to { scale: 1; opacity: 1; } }
+/* Then the main button pops out where the hole closed, sends out a ring, and the others slide out from behind it. */
+.arriving .primary { animation: pop .7s cubic-bezier(.3, 1.9, .5, 1) both; }
+.arriving .ring { animation: ring .9s .16s ease-out; }
+.arriving .bar .side { animation: slide .7s .3s cubic-bezier(.3, 1.6, .5, 1) both; }
+.arriving .side.left { --from: 78px; }
+.arriving .side.right { --from: -78px; }
+.arriving .word { animation: fade .6s .2s ease-out backwards; }
+.arriving .ears { animation: ears .6s .75s cubic-bezier(.3, 1.9, .5, 1) backwards; }
+.arriving .times span { animation: drop .5s calc(.35s + var(--i) * .07s) cubic-bezier(.3, 1.6, .5, 1) backwards; }
+.arriving :is(.viewer, .caption) { animation: rise-in .7s .3s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+@keyframes pop { from { scale: 0; } }
+@keyframes ring { from { scale: 1; opacity: .9; } to { scale: 3; opacity: 0; } }
+@keyframes slide { from { translate: var(--from) 0; scale: .4; opacity: 0; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes ears { from { transform: translateY(48px); } }
+@keyframes drop { from { translate: 0 -10px; opacity: 0; } }
+@keyframes rise-in { from { translate: 0 24px; opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, .btn:active { transition: none !important; }
+  .btn:active { transform: none !important; }
+}

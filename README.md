@@ -19,12 +19,13 @@ How it gets the text:
 
 | Button | What it does |
 |---|---|
-| Middle button: two squares → clipboard | Copy prompt and open Claude, then paste Claude's reply: new question, new answers, new slides. |
-| Rabbit ears (top right) | Orange = on: the logo's rabbit looks over the top of every slide except the first and the question comes from r/redditrabbithole with the logo as its picture. Grey = off: no rabbit, and the question comes from r/reddifox. Off by default; each phone remembers its own choice. |
+| Orange button: two squares → clipboard | Copy prompt and open Claude, then paste Claude's reply: new question, new answers, new slides. In the middle of the screen until there are slides. |
+| ✕ | While a prompt is waiting: cancel it. Otherwise: remove the slides and start blank. |
+| Arrow down | Save all slides to Photos. |
+| Speech bubble (while a prompt is waiting) | Open the Claude chat again. |
 | Times at the top | The five daily posting times in German time (16:00, 19:00, 21:30, 00:30, 03:30). |
-| ✕ (far left) | Resets the screen: removes the slides, title and description, and any prompt waiting for a reply. Your topic history stays, so old questions are still avoided. |
-| Down arrow | **Save all slides**: opens the share sheet. Choose **Save N Images** to put them in Photos in order. |
-| **Copy** (Title / Description) | Copies the title (hook line) or the description (the hashtags) for TikTok's two fields. |
+| Title and hashtags | Shown on one line each; a tap copies the whole text. |
+| The name at the top | Turns the rabbit logo on (his ears come up in colour) or off (ears ducked and grey). On: the logo's rabbit looks over the top of every slide except the first, the question comes from r/redditrabbithole and the REDDITRABBITHOLE chat opens. Off: no rabbit, r/reddifox and the reddifox chat. Off by default; each phone remembers its own choice. |
 
 ## Privacy
 

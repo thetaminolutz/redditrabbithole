@@ -1,13 +1,13 @@
 import {
   buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, parsePasted,
-} from './lib/generate.js?v=42';
-import { renderPost, loadAssets } from './lib/render.js?v=42';
-import { makeZip } from './lib/zip.js?v=42';
+} from './lib/generate.js?v=43';
+import { renderPost, loadAssets } from './lib/render.js?v=43';
+import { makeZip } from './lib/zip.js?v=43';
 
 const $ = (id) => document.getElementById(id);
 const els = {
-  track: $('track'), empty: $('empty'), counter: $('counter'),
+  track: $('track'), dots: $('dots'), chat: $('chat'),
   caption: $('caption'), title: $('title'), desc: $('desc'), error: $('error'),
   generate: $('generate'), clear: $('clear'), save: $('save'),
   scrim: $('scrim'),
@@ -25,7 +25,10 @@ let awaiting = null; // free mode: null, 'new' or 'same' (a prompt was copied, w
 function setBusy(on, text) {
   busy = on;
   document.body.classList.toggle('loading', on);
-  els.generate.classList.toggle('waiting', !!awaiting);
+  document.body.classList.toggle('waiting', !!awaiting);
+  document.body.classList.toggle('home', !post); // buttons in the middle until there are slides
+  els.save.hidden = !!awaiting;
+  els.chat.hidden = !awaiting;
   els.generate.setAttribute('aria-label', on ? text : awaiting ? 'Paste reply' : 'Copy prompt');
   els.generate.disabled = on;
   els.save.disabled = on || !post;
@@ -40,10 +43,10 @@ function showError(msg) {
   if (msg) els.hint.hidden = true;
 }
 
-function showHint(html) {
-  els.hint.innerHTML = html || '';
-  els.hint.hidden = !html;
-  if (html) els.error.hidden = true;
+function showHint(text) {
+  els.hint.textContent = text || '';
+  els.hint.hidden = !text;
+  if (text) els.error.hidden = true;
 }
 
 async function show(newPost) {
@@ -54,13 +57,12 @@ async function show(newPost) {
   files = blobs.map((blob, i) => ({ name: String(i + 1).padStart(2, '0') + '.png', blob }));
   urls = blobs.map((b) => URL.createObjectURL(b));
 
-  els.empty.hidden = true;
   els.track.innerHTML = urls
     .map((src, i) => `<img src="${src}" alt="Slide ${i + 1}" draggable="false">`)
     .join('');
-  els.counter.hidden = false;
+  els.dots.innerHTML = '<i></i>'.repeat(urls.length);
   const first = els.track.children[0];
-  const ready = () => { layout(); els.track.scrollLeft = 0; updateCounter(); };
+  const ready = () => { layout(); els.track.scrollLeft = 0; updateDots(); };
   first.complete ? ready() : first.addEventListener('load', ready, { once: true });
 
   const cap = buildCaption(post);
@@ -89,23 +91,24 @@ async function run(text, task) {
 els.generate.onclick = () => (awaiting ? pasteReply() : copyPrompt('new'));
 els.generate.addEventListener('contextmenu', (e) => e.preventDefault());
 
-// Back to a blank start: no slides, no caption, no prompt waiting. Topic history stays.
+// While a prompt is waiting: only cancel that. Otherwise back to a blank start. Topic history stays.
 els.clear.onclick = () => {
   if (busy) return;
+  showError('');
+  showHint('');
+  if (awaiting) {
+    awaiting = null;
+    return setBusy(false);
+  }
   post = null;
-  awaiting = null;
   files = [];
   urls.forEach(URL.revokeObjectURL);
   urls = [];
   localStorage.removeItem('lastPost');
   els.track.innerHTML = '';
-  els.empty.hidden = false;
-  els.counter.hidden = true;
+  els.dots.innerHTML = '';
   els.caption.hidden = true;
-  showError('');
-  showHint('');
   setBusy(false);
-  window.scrollTo({ top: 0, behavior: 'smooth' });
 };
 
 // ---------- free mode: Claude chat ----------
@@ -124,12 +127,7 @@ async function copyPrompt(kind) {
   openLink(chatLink());
   awaiting = kind;
   setBusy(false);
-  showHint(
-    'Prompt copied. Paste it into Claude, copy the whole reply, then come back and tap the paste button.<br>' +
-      `<a href="${chatLink()}" target="_blank" rel="noopener">Open ${logoOn() ? 'REDDITRABBITHOLE' : 'Claude chat'}</a> · ` +
-      '<button type="button" id="startOver">Start over</button>'
-  );
-  $('startOver').onclick = () => { awaiting = null; showHint(''); setBusy(false); };
+  showHint("Paste it into Claude, copy the reply, then tap here.");
 }
 
 function finishPaste(text) {
@@ -234,11 +232,13 @@ async function copyText(text) {
   return ok;
 }
 
-for (const btn of document.querySelectorAll('[data-copy]')) {
-  btn.onclick = async () => {
-    const ok = await copyText(els[btn.dataset.copy].textContent);
-    btn.textContent = ok ? 'Copied' : 'Select and copy';
-    setTimeout(() => (btn.textContent = 'Copy'), 1600);
+for (const row of document.querySelectorAll('[data-copy]')) {
+  let timer;
+  row.onclick = async () => {
+    if (!(await copyText(els[row.dataset.copy].textContent))) return showError('Could not copy. Try again.');
+    row.classList.add('copied');
+    clearTimeout(timer);
+    timer = setTimeout(() => row.classList.remove('copied'), 1600);
   };
 }
 
@@ -255,11 +255,10 @@ function layout() {
   if (!img) return;
   const side = Math.max(18, (els.track.clientWidth - img.offsetWidth) / 2);
   els.track.style.paddingLeft = els.track.style.paddingRight = side + 'px';
-  els.counter.style.right = side + 12 + 'px';
 }
-window.addEventListener('resize', layout);
+new ResizeObserver(layout).observe(els.track);
 
-function updateCounter() {
+function updateDots() {
   const imgs = els.track.children;
   if (!imgs.length) return;
   const mid = els.track.scrollLeft + els.track.clientWidth / 2;
@@ -268,9 +267,9 @@ function updateCounter() {
     const c = imgs[i].offsetLeft + imgs[i].offsetWidth / 2;
     if (Math.abs(c - mid) < best) { best = Math.abs(c - mid); idx = i; }
   }
-  els.counter.textContent = `${idx + 1} / ${imgs.length}`;
+  for (let i = 0; i < imgs.length; i++) els.dots.children[i]?.classList.toggle('on', i === idx);
 }
-els.track.addEventListener('scroll', () => requestAnimationFrame(updateCounter), { passive: true });
+els.track.addEventListener('scroll', () => requestAnimationFrame(updateDots), { passive: true });
 
 document.addEventListener('keydown', (e) => {
   if (e.target.closest('input, select')) return;
@@ -286,7 +285,15 @@ document.addEventListener('keydown', (e) => {
 function logoOn() {
   return localStorage.getItem('slideStyle') === 'rabbit';
 }
-const showEars = () => $('ears').setAttribute('aria-pressed', String(logoOn()));
+// The name at the top, with the ears coming out of its "o" (at x = O_X).
+const O_X = 172.6;
+const ear = (side) => `<g transform="translate(${O_X + side * 8} -24) rotate(${side * 9})"><rect class="ear" x="-6.5" y="-48" width="13" height="58" rx="6.5"/><rect class="in" x="-3" y="-42" width="6" height="40" rx="3"/></g>`;
+$('ears').innerHTML = `<svg viewBox="-243 -78 486 92"><clipPath id="hole-o"><rect x="-243" y="-90" width="486" height="${90 - 31}"/></clipPath>
+  <g clip-path="url(#hole-o)"><g class="ears">${ear(-1)}${ear(1)}</g></g><g class="word">${window.WORDMARK || ''}</g></svg>`;
+function showEars() {
+  $('ears').setAttribute('aria-pressed', String(logoOn()));
+  els.chat.href = chatLink();
+}
 $('ears').onclick = () => {
   if (busy) return;
   localStorage.setItem('slideStyle', logoOn() ? 'classic' : 'rabbit');
@@ -299,7 +306,7 @@ showEars();
 
 // Five daily slots in German time.
 const POST_TIMES = ['16:00', '19:00', '21:30', '00:30', '03:30'];
-$('times').innerHTML = POST_TIMES.map((t) => `<span>${t}</span>`).join('');
+$('times').innerHTML = POST_TIMES.map((t, i) => `<span style="--i:${i}">${t}</span>`).join('');
 
 // ---------- start ----------
 
