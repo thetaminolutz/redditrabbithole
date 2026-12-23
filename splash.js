@@ -1,4 +1,4 @@
-// Opening animation: the hole bounces open, the logo's rabbit pops up, blinks and slips back in, the hole
+// Opening animation: the hole bounces open, the logo's rabbit pops up like in the TikTok banner and slips back in, the hole
 // closes and the home screen bounces in. Plays once per app start; a tap skips it.
 (() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -9,16 +9,14 @@
   const ear = `<rect x="-25" y="-198" width="50" height="218" rx="25" fill="${C}"/><rect x="-12" y="-173" width="24" height="148" rx="12" fill="${O}"/>`;
   const eye = `<ellipse rx="15" ry="19" fill="${K}"/><circle cx="4.5" cy="-7.6" r="4.8" fill="${C}"/>`;
 
-  // Units of icons/logo.svg, with the middle of the hole at 0,0.
+  // Same coordinates as icons/logo.svg: the middle of the hole is at 256,372.
   const el = document.createElement('div');
   el.className = 'splash';
   el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = `<svg width="100%" height="100%"><defs><clipPath id="hole"><path d="M-900 -2000H900V4H122A122 34 0 0 1 -122 4H-900Z"/></clipPath></defs>
-    <g id="stage"><ellipse rx="176" ry="58" fill="${C}"/><ellipse cy="1" rx="153" ry="46" fill="${O}"/><ellipse cy="4" rx="122" ry="34" fill="${K}"/>
+  el.innerHTML = `<svg width="100%" height="100%"><defs><clipPath id="hole"><path d="M-900 -2000H1400V376H378A122 34 0 0 1 134 376H-900Z"/></clipPath></defs>
+    <g id="stage"><ellipse cx="256" cy="372" rx="176" ry="58" fill="${C}"/><ellipse cx="256" cy="373" rx="153" ry="46" fill="${O}"/><ellipse cx="256" cy="376" rx="122" ry="34" fill="${K}"/>
     <g clip-path="url(#hole)"><g id="bunny"><g id="earL">${ear}</g><g id="earR">${ear}</g>
-      <path d="M-90 220V24C-90-32-50-62 0-62S90-32 90 24V220Z" fill="${C}"/><g id="eyeL">${eye}</g><g id="eyeR">${eye}</g>
-      <path transform="translate(0 -4)" d="M-18 46H18C18 57 10 64 0 64S-18 57-18 46Z" fill="${K}" stroke="${K}" stroke-width="3" stroke-linejoin="round"/>
-      <path transform="translate(0 -4)" d="M-10 45H-1V54Q-1 56-3 56H-8Q-10 56-10 54ZM1 45H10V54Q10 56 8 56H3Q1 56 1 54Z" fill="${C}"/></g>
+      <path d="M166 500V354C166 298 206 268 256 268S346 298 346 354V500Z" fill="${C}"/><g id="eyeL">${eye}</g><g id="eyeR">${eye}</g></g>
       <g id="pawsIn"></g></g><g id="pawsOut"><g id="pawL">${paw}</g><g id="pawR">${paw}</g></g></g></svg>`;
   document.body.append(el);
   const N = Object.fromEntries(['stage', 'bunny', 'earL', 'earR', 'eyeL', 'eyeR', 'pawsIn', 'pawsOut', 'pawL', 'pawR'].map((id) => [id, el.querySelector('#' + id)]));
@@ -26,50 +24,58 @@
   const clamp = (x) => Math.max(0, Math.min(1, x));
   const seg = (t, a, b) => clamp((t - a) / (b - a));
   const ease = (x) => x * x * (3 - 2 * x);
-  const mix = (a, b, x) => a + (b - a) * x;
-  const spring = (u, k, w) => (u <= 0 ? 1 : Math.exp(-k * u) * Math.cos(w * u)); // 1 -> 0 with a bounce
   const set = (n, tr) => n.setAttribute('transform', tr);
 
-  // Seconds: the hole opens, he pops up, blinks, slips back in, the hole closes.
-  const POP = 0.7, BLINK = 1.5, DOWN = 1.95, GONE = 2.35, CLOSE = 2.38, END = 2.8;
-  const REST = 7, HIDDEN = 330;
-
+  // The rabbit moves exactly like in the TikTok banner. t = banner time: up at IN, down at OUT, gone at 3.35.
+  const HIDDEN = 300, IN = 0.35, OUT = 2.8;
   const headY = (t) => {
-    if (t < DOWN) return REST + (HIDDEN - REST) * spring(t - POP, 10.5, 10); // the teeth only show at the top of the jump
-    const hop = seg(t, DOWN, DOWN + 0.14), drop = seg(t, DOWN + 0.14, GONE);
-    return REST - 6 * ease(hop) + (HIDDEN - REST + 6) * drop ** 2;
+    if (t < IN) return HIDDEN;
+    if (t < OUT) return HIDDEN * Math.exp(-7.2 * (t - IN)) * Math.cos(10 * (t - IN));
+    const hop = seg(t, OUT, OUT + 0.2);
+    return hop < 1 ? -20 * ease(hop) : -20 + (HIDDEN + 20) * seg(t, OUT + 0.2, OUT + 0.55) ** 2;
+  };
+  // Paws: [height, squash]. They come up inside the hole, land on the edge, let go at the end.
+  const pawAt = (t) => {
+    if (t < 0.8) return [70 - 108 * ease(seg(t, 0.62, 0.8)), 0];
+    if (t < 0.92) return [-38 + 38 * seg(t, 0.8, 0.92) ** 2, 0];
+    if (t < 1.25) return [0, 0.28 * Math.exp(-11 * (t - 0.92)) * Math.cos(20 * (t - 0.92))];
+    if (t < OUT + 0.2) return [-38 * ease(seg(t, OUT + 0.06, OUT + 0.2)), 0];
+    return [-38 + 108 * seg(t, OUT + 0.2, OUT + 0.36) ** 2, 0];
   };
 
-  function draw(t) {
-    const k = Math.min(innerWidth, 430) / 560;
-    // Opens slowly and wobbles like jelly; swells a little before it closes.
-    const shut = seg(t, CLOSE, END - 0.02);
-    const close = shut < 0.3 ? 1 + 0.09 * ease(shut / 0.3) : 1.09 * (1 - ((shut - 0.3) / 0.7) ** 2);
-    const wide = (1 - spring(t, 5, 11)) * close, tall = (1 - spring(t - 0.05, 5, 11)) * close;
-    const plop = 0.12 * spring(t - GONE, 10, 26) * (t >= GONE ? 1 : 0);
-    set(N.stage, `translate(${innerWidth / 2} ${innerHeight * 0.54}) scale(${Math.max(0, k * wide * (1 + plop / 2))} ${Math.max(0, k * tall * (1 - plop))})`);
-
+  function drawRabbit(t) {
     const y = headY(t);
     const speed = (headY(t + 0.012) - headY(t - 0.012)) / 0.024;
     const long = Math.min(0.12, Math.abs(speed) / 9000);
-    set(N.bunny, `translate(0 ${y}) translate(0 130) scale(${1 - 0.6 * long} ${1 + long}) translate(0 -130)`);
-    const flop = t < POP + 0.05 ? 0 : Math.max(-13, Math.min(13, ((headY(t - 0.05) - headY(t - 0.09)) / 0.04) * 0.013));
-    set(N.earL, `translate(-37 -26) rotate(${-9 + flop})`);
-    set(N.earR, `translate(37 -26) rotate(${9 - flop})`);
-    const blink = 1 - 0.92 * Math.max(0, 1 - Math.abs(t - BLINK) / 0.09);
-    set(N.eyeL, `translate(-37 -2) scale(1 ${blink})`);
-    set(N.eyeR, `translate(37 -2) scale(1 ${blink})`);
-
-    // Paws come up inside the hole, land on the edge, let go at the end.
-    const up = seg(t, POP + 0.2, POP + 0.36), land = seg(t, POP + 0.36, POP + 0.47);
-    const lift = seg(t, DOWN + 0.04, DOWN + 0.17), sink = seg(t, DOWN + 0.17, DOWN + 0.32);
-    const py = t < DOWN ? mix(95, -22, ease(up)) + 40 * land ** 2 : 18 - 38 * ease(lift) + 115 * sink ** 2;
-    const squash = land === 1 && t < DOWN ? 0.26 * spring(t - POP - 0.47, 9, 19) : 0;
-    const home = up < 1 || sink > 0 ? N.pawsIn : N.pawsOut; // behind the front edge, or on top of it
+    const flop = t < IN + 0.05 ? 0 : Math.max(-13, Math.min(13, ((headY(t - 0.05) - headY(t - 0.09)) / 0.04) * 0.013));
+    const look = -5 * ease(seg(t, 1.5, 1.6)) + 10 * ease(seg(t, 1.95, 2.07)) - 5 * ease(seg(t, 2.4, 2.5));
+    const lid = 1 - 0.92 * Math.max(0, 1 - Math.abs(t - 1.36) / 0.075, 1 - Math.abs(t - 2.45) / 0.075);
+    set(N.bunny, `translate(256 ${482 + y}) scale(${1 - 0.6 * long} ${1 + long}) translate(-256 -440)`);
+    set(N.earL, `translate(219 300) rotate(${-(9 - flop)})`);
+    set(N.earR, `translate(293 300) rotate(${9 - flop})`);
+    set(N.eyeL, `translate(${219 + look} 335) scale(1 ${lid})`);
+    set(N.eyeR, `translate(${293 + look} 335) scale(1 ${lid})`);
+    const [py, squash] = pawAt(t);
+    const outside = t > 0.75 && t < OUT + 0.25 && (py <= -28 || (t >= 0.8 && t < OUT + 0.2));
+    const home = outside ? N.pawsOut : N.pawsIn; // on top of the front edge, or behind it
     for (const [n, side] of [[N.pawL, -1], [N.pawR, 1]]) {
       if (n.parentNode !== home) home.append(n);
-      set(n, `translate(${side * 100} ${py}) rotate(${-side * 17}) scale(${1.15 * (1 + squash)} ${1.15 * (1 - squash)})`);
+      set(n, `translate(${256 + side * 100} ${390 + py}) rotate(${-side * 17}) scale(${1.15 * (1 + squash)} ${1.15 * (1 - squash)})`);
     }
+  }
+
+  // Around it: the hole bounces open first and closes once he is gone.
+  const BANNER = 0.3, CLOSE = 3.68, END = 4.1;
+  const wobble = (u) => (u <= 0 ? 0 : 1 - Math.exp(-5.5 * u) * Math.cos(11 * u));
+  function draw(t) {
+    const k = Math.min(innerWidth, 430) / 560;
+    const shut = seg(t, CLOSE, END - 0.02);
+    const close = shut < 0.3 ? 1 + 0.09 * ease(shut / 0.3) : 1.09 * (1 - ((shut - 0.3) / 0.7) ** 2);
+    // The wobble has faded out by the time he pops up, so the bounce is the banner's alone.
+    const calm = ease(seg(t, 0.45, BANNER + IN + 0.05));
+    const open = (u) => wobble(u) * (1 - calm) + calm;
+    set(N.stage, `translate(${innerWidth / 2} ${innerHeight * 0.54}) scale(${k * open(t) * close} ${k * open(t - 0.05) * close}) translate(-256 -372)`);
+    drawRabbit(t - BANNER);
   }
 
   let start = 0, over = false;
@@ -90,7 +96,7 @@
     requestAnimationFrame(frame);
   }
   el.addEventListener('pointerdown', finish);
-  setTimeout(finish, 5000);
+  setTimeout(finish, 6500);
   draw(0.001);
   requestAnimationFrame(frame);
 })();
