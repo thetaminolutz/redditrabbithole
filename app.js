@@ -1,9 +1,9 @@
 import {
   settings, buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, parsePasted,
-} from './lib/generate.js?v=27';
-import { renderPost, loadAssets } from './lib/render.js?v=27';
-import { makeZip } from './lib/zip.js?v=27';
+} from './lib/generate.js?v=28';
+import { renderPost, loadAssets } from './lib/render.js?v=28';
+import { makeZip } from './lib/zip.js?v=28';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -29,7 +29,7 @@ function setBusy(on, text) {
   els.generate.setAttribute('aria-label', on ? text : awaiting ? 'Paste reply' : 'Copy prompt');
   els.generate.disabled = on;
   els.save.disabled = on || !post;
-  $('watermark').disabled = on;
+  $('ears').disabled = on;
   els.clear.disabled = on || (!post && !awaiting);
 }
 
@@ -47,7 +47,7 @@ function showHint(html) {
 }
 
 async function show(newPost) {
-  const blobs = await renderPost(newPost, $('watermark').checked);
+  const blobs = await renderPost(newPost, logoOn());
   post = newPost;
   localStorage.setItem('lastPost', JSON.stringify(post));
   urls.forEach(URL.revokeObjectURL);
@@ -319,14 +319,20 @@ document.addEventListener('keydown', (e) => {
   if (dir) els.track.scrollBy({ left: dir * (img.offsetWidth + 14), behavior: 'smooth' });
 });
 
-// ---------- watermark ----------
+// ---------- rabbit logo on the slides ----------
 
 // Off by default; each phone remembers its own choice.
-$('watermark').checked = localStorage.getItem('slideStyle') === 'rabbit';
-$('watermark').onchange = () => {
-  localStorage.setItem('slideStyle', $('watermark').checked ? 'rabbit' : 'classic');
+function logoOn() {
+  return localStorage.getItem('slideStyle') === 'rabbit';
+}
+const showEars = () => $('ears').setAttribute('aria-pressed', String(logoOn()));
+$('ears').onclick = () => {
+  if (busy) return;
+  localStorage.setItem('slideStyle', logoOn() ? 'classic' : 'rabbit');
+  showEars();
   if (post) run('Rendering…', async () => post);
 };
+showEars();
 
 // ---------- posting times ----------
 
