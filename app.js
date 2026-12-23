@@ -1,9 +1,9 @@
 import {
   settings, buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, parsePasted,
-} from './lib/generate.js?v=26';
-import { renderPost, loadAssets } from './lib/render.js?v=26';
-import { makeZip } from './lib/zip.js?v=26';
+} from './lib/generate.js?v=27';
+import { renderPost, loadAssets } from './lib/render.js?v=27';
+import { makeZip } from './lib/zip.js?v=27';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -29,7 +29,7 @@ function setBusy(on, text) {
   els.generate.setAttribute('aria-label', on ? text : awaiting ? 'Paste reply' : 'Copy prompt');
   els.generate.disabled = on;
   els.save.disabled = on || !post;
-  $('ears').disabled = on;
+  $('watermark').disabled = on;
   els.clear.disabled = on || (!post && !awaiting);
 }
 
@@ -47,7 +47,7 @@ function showHint(html) {
 }
 
 async function show(newPost) {
-  const blobs = await renderPost(newPost, slideStyle());
+  const blobs = await renderPost(newPost, $('watermark').checked);
   post = newPost;
   localStorage.setItem('lastPost', JSON.stringify(post));
   urls.forEach(URL.revokeObjectURL);
@@ -319,20 +319,14 @@ document.addEventListener('keydown', (e) => {
   if (dir) els.track.scrollBy({ left: dir * (img.offsetWidth + 14), behavior: 'smooth' });
 });
 
-// ---------- slide style ----------
+// ---------- watermark ----------
 
 // Off by default; each phone remembers its own choice.
-function slideStyle() {
-  return localStorage.getItem('slideStyle') === 'rabbit' ? 'rabbit' : 'classic';
-}
-const showStyle = () => $('ears').setAttribute('aria-pressed', String(slideStyle() === 'rabbit'));
-$('ears').onclick = () => {
-  if (busy) return;
-  localStorage.setItem('slideStyle', slideStyle() === 'rabbit' ? 'classic' : 'rabbit');
-  showStyle();
+$('watermark').checked = localStorage.getItem('slideStyle') === 'rabbit';
+$('watermark').onchange = () => {
+  localStorage.setItem('slideStyle', $('watermark').checked ? 'rabbit' : 'classic');
   if (post) run('Rendering…', async () => post);
 };
-showStyle();
 
 // ---------- posting times ----------
 

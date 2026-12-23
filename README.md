@@ -21,7 +21,7 @@ How it gets the text:
 | Button | What it does |
 |---|---|
 | Middle button: two squares → clipboard | Copy prompt and open Claude, then paste Claude's reply: new question, new answers, new slides. |
-| Rabbit ears (top right) | Turns the rabbit hole slide style on or off: the look of the Reddit app, with the logo's rabbit peeking over the top. Off by default; each phone remembers its own choice. |
+| **Watermark** checkmark (above the slides) | Ticked: the logo's rabbit looks over the top of every slide and the logo is the community picture. Off by default; each phone remembers its own choice. |
 | Times at the top | The five daily posting times in German time (16:00, 19:00, 21:30, 00:30, 03:30). The next one is highlighted. |
 | ✕ (far left) | Resets the screen: removes the slides, title and description, and any prompt waiting for a reply. Your topic history stays, so old questions are still avoided. |
 | Down arrow | **Save all slides**: opens the share sheet. Choose **Save N Images** to put them in Photos in order. |
