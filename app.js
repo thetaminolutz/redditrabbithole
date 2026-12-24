@@ -1,10 +1,10 @@
 import {
   buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, parsePasted, THEMES, getTheme, setTheme,
-} from './lib/generate.js?v=51';
-import { renderPost, loadAssets } from './lib/render.js?v=51';
-import { liquidMenu } from './lib/menu.js?v=51';
-import { makeZip } from './lib/zip.js?v=51';
+} from './lib/generate.js?v=52';
+import { renderPost, loadAssets } from './lib/render.js?v=52';
+import { liquidMenu } from './lib/menu.js?v=52';
+import { makeZip } from './lib/zip.js?v=52';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -54,7 +54,7 @@ async function show(newPost) {
   els.track.innerHTML = urls
     .map((src, i) => `<img src="${src}" alt="Slide ${i + 1}" draggable="false">`)
     .join('');
-  els.dots.innerHTML = '<i></i>'.repeat(urls.length);
+  els.dots.innerHTML = '<i></i>'.repeat(urls.length) + '<b></b>';
   const first = els.track.children[0];
   const ready = () => { layout(); els.track.scrollLeft = 0; updateDots(); };
   first.complete ? ready() : first.addEventListener('load', ready, { once: true });
@@ -259,7 +259,8 @@ function updateDots() {
     const c = imgs[i].offsetLeft + imgs[i].offsetWidth / 2;
     if (Math.abs(c - mid) < best) { best = Math.abs(c - mid); idx = i; }
   }
-  for (let i = 0; i < imgs.length; i++) els.dots.children[i]?.classList.toggle('on', i === idx);
+  const dot = els.dots.querySelector('b');
+  if (dot) dot.style.translate = `${(idx - (imgs.length - 1) / 2) * 12}px 0`;
 }
 els.track.addEventListener('scroll', () => requestAnimationFrame(updateDots), { passive: true });
 
@@ -298,10 +299,11 @@ function showTheme() {
     `<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>${name.replace('&', '&amp;')}</button>`;
   $('menuList').innerHTML = row('', 'Random') + '<hr>' + THEMES.map((t) => row(t.id, t.name)).join('');
   $('topic').classList.toggle('on', !!now);      // orange dots for a chosen theme
-  $('menu').classList.toggle('on-theme', !!now);
 }
 const openMenu = liquidMenu({ menu: $('menu'), button: $('topic'), back: $('menuBack') });
 $('topic').onclick = () => openMenu(true);
+addEventListener('resize', () => openMenu(false));
+document.addEventListener('visibilitychange', () => document.hidden && openMenu(false));
 $('menuBack').onclick = () => openMenu(false);
 $('menuList').onclick = (e) => {
   const row = e.target.closest('[data-theme]');

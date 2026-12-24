@@ -1,6 +1,37 @@
 // Opening animation: the hole bounces open, the logo's rabbit pops up like in the TikTok banner and slips back in, the hole
 // closes and the home screen bounces in. Plays once per app start; a tap skips it.
 (() => {
+  // iPhones run page scripts at 60 frames a second at most. A canvas drawn by a worker with its own timer is not held
+  // back by that and reaches 120. engine(canvas, post, nextFrame) returns its message handler. It is sent to the worker
+  // as text, so it can only use what is inside it. Without worker canvases it runs right here instead.
+  function pacer() {
+    const STEP = 1000 / 120, soon = new MessageChannel();
+    let run = null, due = 0;
+    const check = () => {
+      const now = performance.now();
+      if (!run) return;
+      if (now >= due - .2) { const f = run; run = null; return f(now); }
+      if (due - now > 6) setTimeout(check, due - now - 2); // timers wait 4 ms at least; the rest is counted down
+      else soon.port2.postMessage(0);
+    };
+    soon.port1.onmessage = check;
+    return (f) => { const now = performance.now(); due += STEP; if (due < now - STEP) due = now; run = f; check(); };
+  }
+  window.offMain = (engine, canvas, onmessage, here) => {
+    try {
+      if (here) throw 0;
+      const code = `const nextFrame = (${pacer})(), engine = ${engine}; let on;
+        onmessage = (e) => on ? on(e.data) : (on = engine(e.data, (m) => postMessage(m), nextFrame));`;
+      const worker = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
+      const off = canvas.transferControlToOffscreen();
+      worker.onmessage = (e) => onmessage(e.data);
+      worker.postMessage(off, [off]);
+      return { post: (m, move = []) => worker.postMessage(m, move), stop: () => worker.terminate() };
+    } catch {
+      return { post: engine(canvas, onmessage, (f) => requestAnimationFrame(f)), stop() {} };
+    }
+  };
+
   const C = '#F4EFE6', O = '#FF5F1F', K = '#0B0B0C';
   // "redditrabbithole" as in the banner (Space Grotesk Bold), as outlines so no font has to load. Middle at 0,0.
   const REDDIT = 'M-237.7 0V-29.8H-230.3V-26.4H-229.2Q-228.5 -28.2 -227 -29Q-225.5 -29.9 -223.4 -29.9H-219.8V-23.2H-223.5Q-226.4 -23.2 -228.3 -21.6Q-230.1 -20.1 -230.1 -16.9V0ZM-200.2 0.8Q-204.6 0.8 -208 -1.1Q-211.4 -2.9 -213.3 -6.4Q-215.2 -9.8 -215.2 -14.5V-15.2Q-215.2 -19.9 -213.3 -23.4Q-211.5 -26.8 -208.1 -28.7Q-204.7 -30.6 -200.3 -30.6Q-195.9 -30.6 -192.7 -28.6Q-189.4 -26.7 -187.6 -23.2Q-185.8 -19.8 -185.8 -15.2V-12.7H-207.5Q-207.4 -9.6 -205.2 -7.7Q-203.1 -5.8 -199.9 -5.8Q-196.8 -5.8 -195.3 -7.1Q-193.8 -8.5 -193 -10.2L-186.8 -7Q-187.6 -5.4 -189.2 -3.6Q-190.8 -1.7 -193.5 -0.5Q-196.1 0.8 -200.2 0.8ZM-207.4 -18.3H-193.5Q-193.8 -20.9 -195.6 -22.4Q-197.4 -24 -200.4 -24Q-203.4 -24 -205.2 -22.4Q-207 -20.9 -207.4 -18.3ZM-166.9 0.8Q-170.5 0.8 -173.6 -0.9Q-176.6 -2.7 -178.5 -6.1Q-180.4 -9.5 -180.4 -14.4V-15.4Q-180.4 -20.2 -178.5 -23.6Q-176.6 -27.1 -173.6 -28.8Q-170.5 -30.6 -166.9 -30.6Q-164.2 -30.6 -162.4 -30Q-160.6 -29.3 -159.4 -28.4Q-158.3 -27.4 -157.7 -26.3H-156.6V-42H-149V0H-156.5V-3.6H-157.6Q-158.6 -1.9 -160.7 -0.5Q-162.8 0.8 -166.9 0.8ZM-164.6 -5.8Q-161.2 -5.8 -158.8 -8Q-156.5 -10.3 -156.5 -14.6V-15.2Q-156.5 -19.5 -158.8 -21.8Q-161.1 -24 -164.6 -24Q-168.1 -24 -170.5 -21.8Q-172.8 -19.5 -172.8 -15.2V-14.6Q-172.8 -10.3 -170.5 -8Q-168.1 -5.8 -164.6 -5.8ZM-128.4 0.8Q-132 0.8 -135.1 -0.9Q-138.2 -2.7 -140 -6.1Q-141.9 -9.5 -141.9 -14.4V-15.4Q-141.9 -20.2 -140 -23.6Q-138.2 -27.1 -135.1 -28.8Q-132 -30.6 -128.4 -30.6Q-125.7 -30.6 -123.9 -30Q-122.1 -29.3 -120.9 -28.4Q-119.8 -27.4 -119.2 -26.3H-118.1V-42H-110.6V0H-118V-3.6H-119.1Q-120.1 -1.9 -122.2 -0.5Q-124.4 0.8 -128.4 0.8ZM-126.2 -5.8Q-122.7 -5.8 -120.3 -8Q-118 -10.3 -118 -14.6V-15.2Q-118 -19.5 -120.3 -21.8Q-122.6 -24 -126.2 -24Q-129.6 -24 -132 -21.8Q-134.3 -19.5 -134.3 -15.2V-14.6Q-134.3 -10.3 -132 -8Q-129.6 -5.8 -126.2 -5.8ZM-102 0V-29.8H-94.4V0ZM-98.2 -33.2Q-100.2 -33.2 -101.6 -34.6Q-103.1 -35.9 -103.1 -38Q-103.1 -40.2 -101.6 -41.5Q-100.2 -42.8 -98.2 -42.8Q-96.1 -42.8 -94.7 -41.5Q-93.3 -40.2 -93.3 -38Q-93.3 -35.9 -94.7 -34.6Q-96.1 -33.2 -98.2 -33.2ZM-74.4 0Q-77.4 0 -79.2 -1.8Q-81 -3.7 -81 -6.7V-23.5H-88.5V-29.8H-81V-39H-73.5V-29.8H-65.3V-23.5H-73.5V-8Q-73.5 -6.2 -71.8 -6.2H-66V0Z';
@@ -9,24 +40,20 @@
   const NAME = (window.WORDMARK = `<path d="${REDDIT}" fill="${C}"/><path d="${RABBITHOLE}" fill="${O}"/>`);
 
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const PAW = 'M-26 4C-26-14-15-23 0-23S26-14 26 4A9.5 10 0 0 1 8.5 11A9 9 0 0 1-8.5 11A9.5 10 0 0 1-26 4Z';
-  const TOES = 'M8.5 11Q9.5 5 7.5 0M-8.5 11Q-9.5 5-7.5 0';
-  const paw = `<path d="${PAW}" fill="${C}" stroke="${O}" stroke-width="10" paint-order="stroke" stroke-linejoin="round"/><path d="${TOES}" fill="none" stroke="${O}" stroke-width="4" stroke-linecap="round"/>`;
-  const ear = `<rect x="-25" y="-198" width="50" height="218" rx="25" fill="${C}"/><rect x="-12" y="-173" width="24" height="148" rx="12" fill="${O}"/>`;
-  const eye = `<ellipse rx="15" ry="19" fill="${K}"/><circle cx="4.5" cy="-7.6" r="4.8" fill="${C}"/>`;
 
   // Same coordinates as icons/logo.svg: the middle of the hole is at 256,372.
-  const el = document.createElement('div');
-  el.className = 'splash';
-  el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = `<svg width="100%" height="100%"><defs><clipPath id="hole"><path d="M-900 -2000H1400V376H378A122 34 0 0 1 134 376H-900Z"/></clipPath><clipPath id="edge"><path id="over" d="M-900 -2000H1400V376H378A122 34 0 0 1 134 376H-900Z"/></clipPath></defs>
-    <g id="stage"><ellipse cx="256" cy="372" rx="176" ry="58" fill="${C}"/><ellipse cx="256" cy="373" rx="153" ry="46" fill="${O}"/><ellipse cx="256" cy="376" rx="122" ry="34" fill="${K}"/>
-    <g clip-path="url(#hole)"><g id="bunny"><g id="earL">${ear}</g><g id="earR">${ear}</g>
-      <path d="M166 500V354C166 298 206 268 256 268S346 298 346 354V500Z" fill="${C}"/><g id="eyeL">${eye}</g><g id="eyeR">${eye}</g></g></g>
-    <g clip-path="url(#edge)"><g id="pawL">${paw}</g><g id="pawR">${paw}</g></g></g>
-    <g id="name">${NAME}</g></svg>`;
-  document.body.append(el);
-  const N = Object.fromEntries(['stage', 'bunny', 'earL', 'earR', 'eyeL', 'eyeR', 'over', 'pawL', 'pawR', 'name'].map((id) => [id, el.querySelector('#' + id)]));
+  function scene(canvas, post, nextFrame) {
+  const C = '#F4EFE6', O = '#FF5F1F', K = '#0B0B0C';
+  const ctx = canvas.getContext('2d');
+  const PAW = new Path2D('M-26 4C-26-14-15-23 0-23S26-14 26 4A9.5 10 0 0 1 8.5 11A9 9 0 0 1-8.5 11A9.5 10 0 0 1-26 4Z');
+  const TOES = new Path2D('M8.5 11Q9.5 5 7.5 0M-8.5 11Q-9.5 5-7.5 0');
+  const HEAD = new Path2D('M166 500V354C166 298 206 268 256 268S346 298 346 354V500Z');
+  const HOLE = new Path2D('M-900 -2000H1400V376H379.2A123.2 35.2 0 0 1 132.8 376H-900Z');
+  const EAR = new Path2D('M-25 -173A25 25 0 0 1 25 -173V-5A25 25 0 0 1-25 -5Z');
+  const EAR_IN = new Path2D('M-12 -161A12 12 0 0 1 12 -161V-37A12 12 0 0 1-12 -37Z');
+  const fill = (path, color) => { ctx.fillStyle = color; ctx.fill(path); };
+  const oval = (x, y, rx, ry, color) => { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.fillStyle = color; ctx.fill(); };
+  const group = (paint) => { ctx.save(); paint(); ctx.restore(); };
 
   const clamp = (x) => Math.max(0, Math.min(1, x));
   const seg = (t, a, b) => clamp((t - a) / (b - a));
@@ -53,62 +80,101 @@
     return [-LIFT + (70 + LIFT) * seg(t, OUT + 0.2, OUT + 0.36) ** 2, 0, over];
   };
 
+
   function drawRabbit(t) {
     const y = headY(t);
     const speed = (headY(t + 0.012) - headY(t - 0.012)) / 0.024;
     const long = Math.min(0.12, Math.abs(speed) / 9000);
     const flop = t < IN + 0.05 ? 0 : Math.max(-13, Math.min(13, ((headY(t - 0.05) - headY(t - 0.09)) / 0.04) * 0.013));
     const lid = 1 - 0.92 * Math.max(0, 1 - Math.abs(t - 1.36) / 0.075);
-    set(N.bunny, `translate(256 ${482 + y}) scale(${1 - 0.6 * long} ${1 + long}) translate(-256 -440)`);
-    set(N.earL, `translate(219 300) rotate(${-(9 - flop)})`);
-    set(N.earR, `translate(293 300) rotate(${9 - flop})`);
-    set(N.eyeL, `translate(219 335) scale(1 ${lid})`);
-    set(N.eyeR, `translate(293 335) scale(1 ${lid})`);
+    group(() => {
+      ctx.clip(HOLE);
+      ctx.translate(256, 482 + y); ctx.scale(1 - 0.6 * long, 1 + long); ctx.translate(-256, -440);
+      for (const [x, a] of [[219, flop - 9], [293, 9 - flop]]) group(() => {
+        ctx.translate(x, 300); ctx.rotate(a * Math.PI / 180);
+        fill(EAR, C); fill(EAR_IN, O);
+      });
+      fill(HEAD, C);
+      for (const x of [219, 293]) group(() => {
+        ctx.translate(x, 335); ctx.scale(1, lid);
+        oval(0, 0, 15, 19, K); oval(4.5, -7.6, 4.8, 4.8, C);
+      });
+    });
     const [py, squash, over] = pawAt(t);
-    set(N.over, `translate(0 ${60 * over})`);
-    for (const [n, side] of [[N.pawL, -1], [N.pawR, 1]]) {
-      set(n, `translate(${256 + side * 100} ${390 + py}) rotate(${-side * 17}) scale(${1.15 * (1 + squash)} ${1.15 * (1 - squash)})`);
-    }
+    group(() => {
+      ctx.translate(0, 60 * over); ctx.clip(HOLE); ctx.translate(0, -60 * over);
+      ctx.strokeStyle = O;
+      for (const side of [-1, 1]) group(() => {
+        ctx.translate(256 + side * 100, 390 + py); ctx.rotate(-side * 17 * Math.PI / 180);
+        ctx.scale(1.15 * (1 + squash), 1.15 * (1 - squash));
+        ctx.lineJoin = ctx.lineCap = 'round';
+        ctx.lineWidth = 10; ctx.stroke(PAW); fill(PAW, C);
+        ctx.lineWidth = 4; ctx.stroke(TOES);
+      });
+    });
   }
 
   // Around it: the hole bounces open first and closes once he is gone.
   const START = 0.3, CLOSE = START + GONE + 0.03, END = CLOSE + 0.42;
   const wobble = (u) => (u <= 0 ? 0 : 1 - Math.exp(-5.5 * u) * Math.cos(11 * u));
+  let k, dpr, midX, midY, name; // sizes, see 'size' below
   function draw(t) {
-    const k = Math.min(innerWidth, 430) / 560;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     const shut = seg(t, CLOSE, END - 0.02);
     const close = shut < 0.3 ? 1 + 0.09 * ease(shut / 0.3) : 1.09 * (1 - ((shut - 0.3) / 0.7) ** 2);
     // The wobble has faded out by the time he pops up, so it does not disturb his bounce.
     const calm = ease(seg(t, 0.45, START + IN + 0.05));
     const open = (u) => wobble(u) * (1 - calm) + calm;
-    set(N.stage, `translate(${innerWidth / 2} ${innerHeight * 0.54}) scale(${k * open(t) * close} ${k * open(t - 0.05) * close}) translate(-256 -372)`);
-    drawRabbit(t - START);
-
+    group(() => {
+      ctx.translate(midX, midY); ctx.scale(k * open(t) * close, k * open(t - 0.05) * close); ctx.translate(-256, -372);
+      oval(256, 372, 176, 58, C); oval(256, 373, 153, 46, O); oval(256, 376, 122, 34, K);
+      drawRabbit(t - START);
+    });
     // The name fades in under the hole while he is out.
-    const seen = ease(seg(t, START + 0.6, START + 0.9)) * (1 - ease(seg(t, START + OUT + 0.1, START + OUT + 0.4)));
-    N.name.setAttribute('opacity', seen);
-    set(N.name, `translate(${innerWidth / 2} ${innerHeight * 0.54 + 125 * k}) scale(${k * 0.9})`);
+    ctx.globalAlpha = ease(seg(t, START + 0.6, START + 0.9)) * (1 - ease(seg(t, START + OUT + 0.1, START + OUT + 0.4)));
+    if (ctx.globalAlpha) group(() => {
+      ctx.translate(midX, midY + 125 * k); ctx.scale(k * 0.9, k * 0.9);
+      fill(name[0], C); fill(name[1], O);
+    });
+    ctx.globalAlpha = 1;
   }
 
-  let start = 0, over = false;
+  let start = 0;
+  function frame(now) {
+    start ||= now;
+    const t = self.splashTime ?? (now - start) / 1000;
+    if (t >= END) return post('end');
+    draw(t);
+    nextFrame(frame);
+  }
+  return (m) => {
+    ({ k, dpr, midX, midY } = m);
+    name = m.name.map((d) => new Path2D(d));
+    canvas.width = m.w * dpr; canvas.height = m.h * dpr;
+    nextFrame(frame);
+  };
+  }
+
+  const el = document.createElement('div');
+  el.className = 'splash';
+  el.setAttribute('aria-hidden', 'true');
+  const canvas = el.appendChild(document.createElement('canvas'));
+  document.body.append(el);
+  const k = Math.min(innerWidth, 430) / 560, w = Math.ceil(560 * k), up = Math.ceil(400 * k), h = up + Math.ceil(170 * k);
+  canvas.style.cssText = `position:absolute;left:${(innerWidth - w) / 2}px;top:${innerHeight * 0.54 - up}px;width:${w}px;height:${h}px`;
+
+  let over = false;
   function finish() {
     if (over) return;
     over = true;
     document.body.classList.add('arriving');
     el.classList.add('done');
-    setTimeout(() => el.remove(), 250);
+    setTimeout(() => { el.remove(); show.stop(); }, 250);
     setTimeout(() => document.body.classList.remove('arriving'), 1700);
   }
-  function frame(now) {
-    if (over) return;
-    start ||= now;
-    const t = window.splashTime ?? (now - start) / 1000;
-    if (t >= END) return finish();
-    draw(t);
-    requestAnimationFrame(frame);
-  }
+  const show = window.offMain(scene, canvas, finish);
+  show.post({ k, w, h, midX: w / 2, midY: up, dpr: Math.min(devicePixelRatio, 3), name: [REDDIT, RABBITHOLE] });
   el.addEventListener('pointerdown', finish);
   setTimeout(finish, 6500);
-  draw(0.001);
-  requestAnimationFrame(frame);
 })();

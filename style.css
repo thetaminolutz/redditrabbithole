@@ -18,61 +18,45 @@ body {
 button { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
 
-/* ---------- Liquid Glass ---------- */
+/* ---------- Liquid Glass, measured from iOS 26 ----------
+   Over black it is an even #1D1D1D; 31% of what is behind comes through, blurred by 6px. The edge light is a hairline
+   at the top and bottom that fades out around the curve and glows a few pixels into the glass. */
 .glass {
   --r: 999px;
-  --mx: 30%;
-  --my: 0%;
+  --mx: 50%;
+  --my: 50%;
   position: relative;
   isolation: isolate;
   border: 0;
   border-radius: var(--r);
   color: var(--text);
-  /* light tint so the glass reads on pure black */
-  background: rgba(255, 255, 255, .07);
-  -webkit-backdrop-filter: blur(5px) saturate(185%) brightness(1.08);
-  backdrop-filter: blur(5px) saturate(185%) brightness(1.08);
-  box-shadow:
-    0 12px 32px rgba(0, 0, 0, .5),
-    0 2px 6px rgba(0, 0, 0, .35);
-  transition: transform .5s var(--spring), scale .6s var(--spring), translate .6s var(--spring), opacity .3s ease, background-color .3s ease;
+  background: rgba(42, 42, 42, .69);
+  -webkit-backdrop-filter: blur(6px) saturate(150%);
+  backdrop-filter: blur(6px) saturate(150%);
+  /* only what the display can move by itself, so it runs at 120 frames a second */
+  transition: transform .5s var(--spring), scale .6s var(--spring), translate .6s var(--spring), opacity .3s ease;
 }
-/* Specular rim: a thin bright edge, strongest top-left and bottom-right. */
 .glass::before {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(135deg,
-    rgba(255, 255, 255, .6) 0%,
-    rgba(255, 255, 255, .14) 22%,
-    rgba(255, 255, 255, .02) 48%,
-    rgba(255, 255, 255, .12) 76%,
-    rgba(255, 255, 255, .42) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .27), rgba(255, 255, 255, .03) min(42%, 22px), rgba(255, 255, 255, .03) max(58%, 100% - 22px), rgba(255, 255, 255, .25));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   pointer-events: none;
   z-index: 1;
 }
-/* Inner body: edge thickness, a soft sheen and a highlight that follows the pointer. */
 .glass::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background:
-    radial-gradient(90px 90px at var(--mx) var(--my), rgba(255, 255, 255, .16), transparent 70%),
-    linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, 0) 45%);
-  box-shadow:
-    inset 0 1px 1.5px rgba(255, 255, 255, .35),
-    inset 0 -1px 1px rgba(255, 255, 255, .1),
-    inset 0 0 14px rgba(255, 255, 255, .06),
-    inset 0 -8px 16px -10px rgba(255, 255, 255, .12);
+  box-shadow: inset 0 3px 4px -2px rgba(255, 255, 255, .09), inset 0 -3px 4px -2px rgba(255, 255, 255, .07);
   pointer-events: none;
   z-index: -1;
-  transition: opacity .3s ease;
 }
 
 /* ---------- Buttons: symbols only ---------- */
@@ -88,12 +72,10 @@ button { font: inherit; color: inherit; }
   -webkit-touch-callout: none;
   touch-action: manipulation;
 }
-/* Glass swells and brightens under the finger, then springs back. */
-.btn:active:not(:disabled) {
-  transform: scale(1.1);
-  background-color: rgba(255, 255, 255, .14);
-  transition-duration: .18s;
-}
+/* Glass swells and lights up under the finger, then springs back. */
+.btn::after { background: radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, .3), rgba(255, 255, 255, .08) 70%) 0 0 / 0 0 no-repeat; }
+.btn:active:not(:disabled) { transform: scale(1.1); transition-duration: .18s; }
+.btn:active:not(:disabled)::after { background-size: 100% 100%; }
 .btn:disabled { cursor: default; pointer-events: none; }
 svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .side { width: 52px; height: 52px; }
@@ -171,23 +153,13 @@ main {
 #topic { left: 16px; }
 #topic svg { stroke-width: 3; }
 
-/* Topic menu: the button melts into it. lib/menu.js draws the outline for every frame. */
+/* Topic menu: the button melts into it. lib/menu.js draws the glass and, while it moves, the text. */
 #topic.melted { opacity: 0; transition: none; }
-#topic:not(.melted) { transition: opacity .12s linear, transform .5s var(--spring), scale .6s var(--spring); }
-#topic:active svg { opacity: .6; }
 .menu-back { position: fixed; inset: 0; z-index: 14; }
-.menu { position: fixed; top: calc(14px + var(--safe-t)); left: 0; z-index: 15; pointer-events: none; }
-.menu-clip { padding: 16px 28px 56px 16px; pointer-events: auto; }
-.menu-glass, .menu-rim { position: absolute; inset: 0; width: 100%; height: 100%; }
-.menu-glass {
-  background: linear-gradient(180deg, rgba(58, 58, 61, .84), rgba(34, 34, 36, .86) 120px);
-  -webkit-backdrop-filter: blur(14px) saturate(180%);
-  backdrop-filter: blur(14px) saturate(180%);
-}
-.menu-rim { stroke: url(#rim); stroke-width: 1.2; pointer-events: none; }
-.menu-dots { position: absolute; left: 25px; top: 25px; width: 22px; height: 22px; stroke-width: 3; color: rgba(255, 255, 255, .5); }
-.on-theme .menu-dots { color: var(--orange); }
+.menu { position: fixed; top: calc(14px + var(--safe-t)); left: 0; z-index: 15; padding: 16px; pointer-events: none; }
+.menu canvas { position: absolute; left: 0; top: 0; }
 .menu-list {
+  position: relative;
   width: 250px;
   max-height: calc(100dvh - 60px - var(--safe-t) - var(--safe-b));
   padding: 8px 0;
@@ -195,7 +167,14 @@ main {
   overscroll-behavior: contain;
   scrollbar-width: none;
   touch-action: pan-y;
+  border-radius: 34px;
+  opacity: 0;
+  pointer-events: auto;
 }
+.menu-list.real, .menu-list.measure, .flat .menu-list { opacity: 1; }
+/* Without WebGL: a plain glass menu */
+.flat canvas { display: none; }
+.flat .menu-list { background: rgba(42, 42, 42, .69); -webkit-backdrop-filter: blur(6px) saturate(150%); backdrop-filter: blur(6px) saturate(150%); }
 .menu-list::-webkit-scrollbar { display: none; }
 .menu-list button {
   display: flex;
@@ -258,8 +237,10 @@ main {
 }
 .loading .track img { opacity: .35; }
 .dots { flex: none; height: 6px; display: flex; justify-content: center; gap: 6px; }
-.dots i { width: 6px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .22); transition: width .3s ease, background-color .3s ease; }
-.dots i.on { width: 18px; background: var(--orange); }
+.dots { position: relative; }
+.dots i { width: 6px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .22); }
+/* the orange one slides along on top */
+.dots b { position: absolute; left: 50%; top: 0; width: 16px; height: 6px; margin-left: -8px; border-radius: 3px; background: var(--orange); transition: translate .35s cubic-bezier(.3, 1.4, .5, 1); }
 
 /* ---------- Title and description: one line each, a tap copies all of it ---------- */
 .caption { --r: 24px; flex: none; width: min(440px, calc(100vw - 32px)); }
@@ -308,9 +289,6 @@ main {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  background: rgba(24, 24, 26, .94);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
   animation: rise .45s var(--spring);
 }
 @keyframes rise { from { transform: translate(-50%, 30px) scale(.96); opacity: 0; } }
@@ -329,7 +307,6 @@ main {
 
 /* ---------- Opening animation (splash.js) ---------- */
 .splash { position: fixed; inset: 0; z-index: 100; background: #000; overflow: hidden; transition: opacity .2s; }
-.splash svg { display: block; stroke: none; }
 .splash.done { opacity: 0; pointer-events: none; }
 /* Then the main button pops out where the hole closed, sends out a ring, and the others slide out from behind it. */
 .arriving .primary { animation: pop .7s cubic-bezier(.3, 1.9, .5, 1) both; }
