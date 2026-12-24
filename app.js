@@ -1,9 +1,10 @@
 import {
   buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, parsePasted, THEMES, getTheme, setTheme,
-} from './lib/generate.js?v=50';
-import { renderPost, loadAssets } from './lib/render.js?v=50';
-import { makeZip } from './lib/zip.js?v=50';
+} from './lib/generate.js?v=51';
+import { renderPost, loadAssets } from './lib/render.js?v=51';
+import { liquidMenu } from './lib/menu.js?v=51';
+import { makeZip } from './lib/zip.js?v=51';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -291,20 +292,15 @@ showEars();
 // ---------- topic menu ----------
 
 // The chosen theme goes into the next copied prompt. Each phone remembers its own choice.
-const menu = $('menu');
 function showTheme() {
   const now = getTheme()?.id || '';
   const row = (id, name) => `<button type="button" role="menuitemradio" data-theme="${id}" aria-checked="${id === now}">` +
     `<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>${name.replace('&', '&amp;')}</button>`;
   $('menuList').innerHTML = row('', 'Random') + '<hr>' + THEMES.map((t) => row(t.id, t.name)).join('');
-  $('topic').classList.toggle('on', !!now);
+  $('topic').classList.toggle('on', !!now);      // orange dots for a chosen theme
+  $('menu').classList.toggle('on-theme', !!now);
 }
-function openMenu(open) {
-  menu.classList.toggle('open', open);
-  menu.inert = !open;
-  $('menuBack').hidden = !open;
-  $('topic').setAttribute('aria-expanded', String(open));
-}
+const openMenu = liquidMenu({ menu: $('menu'), button: $('topic'), back: $('menuBack') });
 $('topic').onclick = () => openMenu(true);
 $('menuBack').onclick = () => openMenu(false);
 $('menuList').onclick = (e) => {

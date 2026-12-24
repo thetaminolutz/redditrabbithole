@@ -171,32 +171,24 @@ main {
 #topic { left: 16px; }
 #topic svg { stroke-width: 3; }
 
-/* Topic menu: grows out of the button at the top left, like an iOS menu */
+/* Topic menu: the button melts into it. lib/menu.js draws the outline for every frame. */
+#topic.melted { opacity: 0; transition: none; }
+#topic:not(.melted) { transition: opacity .12s linear, transform .5s var(--spring), scale .6s var(--spring); }
+#topic:active svg { opacity: .6; }
 .menu-back { position: fixed; inset: 0; z-index: 14; }
-.menu {
-  --r: 28px;
-  position: fixed;
-  top: calc(30px + var(--safe-t));
-  left: 16px;
-  z-index: 15;
-  width: 250px;
-  overflow: hidden;
-  background: rgba(30, 30, 32, .9);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
-  transform-origin: 20px 20px;
-  transform: scale(.16);
-  opacity: 0;
-  visibility: hidden;
-  transition: transform .28s ease-in, opacity .2s .06s ease-in, visibility 0s .28s;
+.menu { position: fixed; top: calc(14px + var(--safe-t)); left: 0; z-index: 15; pointer-events: none; }
+.menu-clip { padding: 16px 28px 56px 16px; pointer-events: auto; }
+.menu-glass, .menu-rim { position: absolute; inset: 0; width: 100%; height: 100%; }
+.menu-glass {
+  background: linear-gradient(180deg, rgba(58, 58, 61, .84), rgba(34, 34, 36, .86) 120px);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  backdrop-filter: blur(14px) saturate(180%);
 }
-.menu.open {
-  transform: none;
-  opacity: 1;
-  visibility: visible;
-  transition: transform .45s cubic-bezier(.3, 1.35, .5, 1), opacity .14s ease-out, visibility 0s;
-}
+.menu-rim { stroke: url(#rim); stroke-width: 1.2; pointer-events: none; }
+.menu-dots { position: absolute; left: 25px; top: 25px; width: 22px; height: 22px; stroke-width: 3; color: rgba(255, 255, 255, .5); }
+.on-theme .menu-dots { color: var(--orange); }
 .menu-list {
+  width: 250px;
   max-height: calc(100dvh - 60px - var(--safe-t) - var(--safe-b));
   padding: 8px 0;
   overflow-y: auto;

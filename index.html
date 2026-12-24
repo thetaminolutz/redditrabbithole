@@ -14,10 +14,10 @@
 <link rel="icon" href="icons/icon-192.png?v=6">
 <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <title>Slides</title>
-<link rel="stylesheet" href="style.css?v=50">
+<link rel="stylesheet" href="style.css?v=51">
 </head>
 <body>
-<script src="splash.js?v=50"></script>
+<script src="splash.js?v=51"></script>
 
 <main>
   <header class="top">
@@ -67,7 +67,12 @@
 </nav>
 
 <div class="menu-back" id="menuBack" hidden></div>
-<div class="menu glass" id="menu" role="menu" aria-label="Story topic" inert><div class="menu-list" id="menuList"></div></div>
+<div class="menu" id="menu" role="menu" aria-label="Story topic" hidden inert>
+  <div class="menu-glass"></div>
+  <div class="menu-clip"><div class="menu-list" id="menuList"></div></div>
+  <svg class="menu-rim" aria-hidden="true"><defs><linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".3" stop-color="#fff" stop-opacity=".16"/><stop offset=".7" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity=".34"/></linearGradient></defs><path/></svg>
+  <svg class="menu-dots" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h.01M12 12h.01M18.5 12h.01"/></svg>
+</div>
 
 <div class="scrim" id="scrim" hidden></div>
 <form class="sheet glass" id="pasteSheet" hidden>
@@ -94,6 +99,6 @@
   });
 </script>
 <script src="glass.js"></script>
-<script type="module" src="app.js?v=50"></script>
+<script type="module" src="app.js?v=51"></script>
 </body>
 </html>
