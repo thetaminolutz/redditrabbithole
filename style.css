@@ -163,10 +163,68 @@ main {
 .mark { padding-bottom: 8px; }
 .mark svg { display: block; width: 216px; height: auto; stroke: none; }
 
-/* Rabbit logo on (orange) or off (grey) */
-.ears { position: absolute; top: calc(30px + var(--safe-t)); right: 16px; width: 40px; height: 40px; color: rgba(255, 255, 255, .5); }
-.ears svg { width: 22px; height: 22px; }
-.ears[aria-pressed="true"] { color: var(--orange); box-shadow: 0 0 18px rgba(255, 95, 31, .4); }
+/* The two corner buttons: orange = on */
+.corner { position: absolute; top: calc(30px + var(--safe-t)); width: 40px; height: 40px; color: rgba(255, 255, 255, .5); }
+.corner svg { width: 22px; height: 22px; }
+.corner.on, .corner[aria-pressed="true"] { color: var(--orange); box-shadow: 0 0 18px rgba(255, 95, 31, .4); }
+.ears { right: 16px; }
+#topic { left: 16px; }
+#topic svg { stroke-width: 3; }
+
+/* Topic menu: grows out of the button at the top left, like an iOS menu */
+.menu-back { position: fixed; inset: 0; z-index: 14; }
+.menu {
+  --r: 28px;
+  position: fixed;
+  top: calc(30px + var(--safe-t));
+  left: 16px;
+  z-index: 15;
+  width: 250px;
+  overflow: hidden;
+  background: rgba(30, 30, 32, .9);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  transform-origin: 20px 20px;
+  transform: scale(.16);
+  opacity: 0;
+  visibility: hidden;
+  transition: transform .28s ease-in, opacity .2s .06s ease-in, visibility 0s .28s;
+}
+.menu.open {
+  transform: none;
+  opacity: 1;
+  visibility: visible;
+  transition: transform .45s cubic-bezier(.3, 1.35, .5, 1), opacity .14s ease-out, visibility 0s;
+}
+.menu-list {
+  max-height: calc(100dvh - 60px - var(--safe-t) - var(--safe-b));
+  padding: 8px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+.menu-list::-webkit-scrollbar { display: none; }
+.menu-list button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 43px;
+  padding: 0 18px 0 14px;
+  border: 0;
+  background: none;
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.menu-list button:active { background: rgba(255, 255, 255, .1); }
+.menu-list svg { flex: none; width: 18px; height: 18px; stroke-width: 2.4; color: var(--orange); visibility: hidden; }
+.menu-list [aria-checked="true"] { font-weight: 600; }
+.menu-list [aria-checked="true"] svg { visibility: visible; }
+.menu-list hr { height: 1px; margin: 6px 18px; border: 0; background: rgba(255, 255, 255, .12); }
 
 .times {
   display: flex;
@@ -288,7 +346,7 @@ main {
 .arriving .side.left { --from: 78px; }
 .arriving .side.right { --from: -78px; }
 .arriving .mark { animation: fade .6s .2s ease-out backwards; }
-.arriving .ears { animation: pop .6s .75s cubic-bezier(.3, 1.9, .5, 1) backwards; }
+.arriving .corner { animation: pop .6s .75s cubic-bezier(.3, 1.9, .5, 1) backwards; }
 .arriving .times span { animation: drop .5s calc(.35s + var(--i) * .07s) cubic-bezier(.3, 1.6, .5, 1) backwards; }
 .arriving :is(.viewer, .caption) { animation: rise-in .7s .3s cubic-bezier(.3, 1.4, .5, 1) backwards; }
 @keyframes pop { from { scale: 0; } }

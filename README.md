@@ -25,6 +25,7 @@ How it gets the text:
 | Speech bubble (while a prompt is waiting) | Open the Claude chat again. |
 | Times at the top | The five daily posting times in German time (00:30, 03:30, 16:00, 19:00, 21:30). |
 | Title and hashtags | Shown on one line each; a tap copies the whole text. |
+| ⋯ (top left) | Topic menu: Random (grey button) or one fixed theme (orange button) for the next prompts. Each phone remembers its own choice. |
 | Rabbit ears (top right) | Orange = on, grey = off. On: the logo's rabbit looks over the top of every slide except the first, the question comes from r/redditrabbithole and the REDDITRABBITHOLE chat opens. Off: no rabbit, r/reddifox and the reddifox chat. Off by default; each phone remembers its own choice. |
 
 ## Privacy

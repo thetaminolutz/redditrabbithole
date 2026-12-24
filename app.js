@@ -1,9 +1,9 @@
 import {
   buildCaption, normalise,
-  newThreadPrompt, sameQuestionPrompt, parsePasted,
-} from './lib/generate.js?v=49';
-import { renderPost, loadAssets } from './lib/render.js?v=49';
-import { makeZip } from './lib/zip.js?v=49';
+  newThreadPrompt, sameQuestionPrompt, parsePasted, THEMES, getTheme, setTheme,
+} from './lib/generate.js?v=50';
+import { renderPost, loadAssets } from './lib/render.js?v=50';
+import { makeZip } from './lib/zip.js?v=50';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -287,6 +287,35 @@ $('ears').onclick = () => {
   if (post) run('Rendering…', async () => post);
 };
 showEars();
+
+// ---------- topic menu ----------
+
+// The chosen theme goes into the next copied prompt. Each phone remembers its own choice.
+const menu = $('menu');
+function showTheme() {
+  const now = getTheme()?.id || '';
+  const row = (id, name) => `<button type="button" role="menuitemradio" data-theme="${id}" aria-checked="${id === now}">` +
+    `<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>${name.replace('&', '&amp;')}</button>`;
+  $('menuList').innerHTML = row('', 'Random') + '<hr>' + THEMES.map((t) => row(t.id, t.name)).join('');
+  $('topic').classList.toggle('on', !!now);
+}
+function openMenu(open) {
+  menu.classList.toggle('open', open);
+  menu.inert = !open;
+  $('menuBack').hidden = !open;
+  $('topic').setAttribute('aria-expanded', String(open));
+}
+$('topic').onclick = () => openMenu(true);
+$('menuBack').onclick = () => openMenu(false);
+$('menuList').onclick = (e) => {
+  const row = e.target.closest('[data-theme]');
+  if (!row) return;
+  setTheme(row.dataset.theme);
+  showTheme();
+  setTimeout(() => openMenu(false), 160); // long enough to see the check move
+};
+document.addEventListener('keydown', (e) => e.key === 'Escape' && openMenu(false));
+showTheme();
 
 // ---------- name and posting times ----------
 
