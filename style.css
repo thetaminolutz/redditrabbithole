@@ -88,8 +88,13 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
   background: linear-gradient(180deg, rgba(255, 128, 72, .92), rgba(255, 84, 20, .86));
   box-shadow: 0 6px 30px rgba(255, 95, 31, .38), 0 2px 6px rgba(0, 0, 0, .35);
 }
-.primary .i-paste, .waiting .primary .i-copy, .loading .primary svg { display: none; }
-.waiting:not(.loading) .primary .i-paste { display: block; }
+/* One symbol at a time: copy, copy for a queue, paste, next, finish */
+.primary svg { display: none; }
+body:not(.loading, .waiting, .queued):is(.home, :not(.queue-on)) .primary .i-copy,
+.queue-on:not(.loading, .waiting, .queued, .home) .primary .i-queue,
+.waiting:not(.loading) .primary .i-paste,
+.queued:not(.loading, .waiting, .last) .primary .i-next,
+.queued.last:not(.loading, .waiting) .primary .i-end { display: block; }
 .spin {
   display: none;
   width: 24px; height: 24px;
@@ -120,6 +125,20 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .home:not(.waiting) .side.left { translate: 78px 0; }
 .home:not(.waiting) .side.right { translate: -78px 0; }
 .home:not(.waiting) .bar .side { scale: .4; opacity: 0; pointer-events: none; }
+/* Queue on or off: under the main button on the start screen, gone once a prompt is copied */
+#queue {
+  position: fixed;
+  left: calc(50% - 22px);
+  bottom: calc(var(--home-y) - 118px);
+  width: 44px;
+  height: 44px;
+  z-index: 10;
+  color: rgba(255, 255, 255, .5);
+}
+#queue svg { width: 21px; height: 21px; }
+#queue[aria-pressed="true"] { color: var(--orange); box-shadow: 0 0 18px rgba(255, 95, 31, .4); }
+body:not(.home) #queue, .waiting #queue { scale: .4; opacity: 0; pointer-events: none; }
+.i-queue { stroke-linecap: butt; }
 .ring {
   position: absolute;
   inset: 0;
@@ -204,6 +223,10 @@ main {
   font-variant-numeric: tabular-nums;
   color: rgba(255, 255, 255, .6);
 }
+/* While a queue runs */
+.queued .times span { cursor: pointer; }
+.times .now { color: var(--orange); font-weight: 700; }
+.times .past { color: rgba(255, 255, 255, .28); }
 .times span + span::before { content: "\00b7"; margin: 0 7px; font-weight: 800; color: var(--orange); }
 
 /* ---------- Slides ---------- */
@@ -315,6 +338,7 @@ main {
 .arriving .side.left { --from: 78px; }
 .arriving .side.right { --from: -78px; }
 .arriving .mark { animation: fade .6s .2s ease-out backwards; }
+.arriving.home #queue { animation: pop .6s .55s cubic-bezier(.3, 1.9, .5, 1) backwards; }
 .arriving .corner { animation: pop .6s .75s cubic-bezier(.3, 1.9, .5, 1) backwards; }
 .arriving .times span { animation: drop .5s calc(.35s + var(--i) * .07s) cubic-bezier(.3, 1.6, .5, 1) backwards; }
 .arriving :is(.viewer, .caption) { animation: rise-in .7s .3s cubic-bezier(.3, 1.4, .5, 1) backwards; }

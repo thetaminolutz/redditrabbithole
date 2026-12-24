@@ -1,10 +1,10 @@
 import {
   buildCaption, normalise,
-  newThreadPrompt, sameQuestionPrompt, parsePasted, THEMES, getTheme, setTheme,
-} from './lib/generate.js?v=52';
-import { renderPost, loadAssets } from './lib/render.js?v=52';
-import { liquidMenu } from './lib/menu.js?v=52';
-import { makeZip } from './lib/zip.js?v=52';
+  newThreadPrompt, sameQuestionPrompt, queuePrompt, parsePasted, parseQueue, THEMES, getTheme, setTheme,
+} from './lib/generate.js?v=53';
+import { renderPost, loadAssets } from './lib/render.js?v=53';
+import { liquidMenu } from './lib/menu.js?v=53';
+import { makeZip } from './lib/zip.js?v=53';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -19,6 +19,7 @@ let post = null;   // current thread (text)
 let files = [];    // [{ name, blob }]
 let urls = [];     // object URLs for the preview
 let busy = false;
+let queue = null;  // { posts, at }: several slideshows, shown one at a time
 let awaiting = null; // free mode: null, 'new' or 'same' (a prompt was copied, waiting for the reply)
 
 // ---------- state ----------
@@ -30,10 +31,13 @@ function setBusy(on, text) {
   document.body.classList.toggle('home', !post); // buttons in the middle until there are slides
   els.save.hidden = !!awaiting;
   els.chat.hidden = !awaiting;
-  els.generate.setAttribute('aria-label', on ? text : awaiting ? 'Paste reply' : 'Copy prompt');
+  els.generate.setAttribute('aria-label', on ? text : awaiting ? 'Paste reply' : !queue ? 'Copy prompt' : isLast() ? 'Finish' : 'Next slideshow');
+  document.body.classList.toggle('queued', !!queue);
+  document.body.classList.toggle('last', !!queue && isLast());
+  showTimes();
   els.generate.disabled = on;
   els.save.disabled = on || !post;
-  $('ears').disabled = on;
+  $('ears').disabled = $('queue').disabled = on;
   els.clear.disabled = on || (!post && !awaiting);
 }
 
@@ -82,7 +86,7 @@ async function run(text, task) {
 
 // ---------- buttons ----------
 
-els.generate.onclick = () => (awaiting ? pasteReply() : copyPrompt('new'));
+els.generate.onclick = () => (awaiting ? pasteReply() : !queue ? copyPrompt('new') : isLast() ? reset() : goTo(queue.at + 1));
 els.generate.addEventListener('contextmenu', (e) => e.preventDefault());
 
 // While a prompt is waiting: only cancel that. Otherwise back to a blank start. Topic history stays.
@@ -93,6 +97,14 @@ els.clear.onclick = () => {
     awaiting = null;
     return setBusy(false);
   }
+  const left = queue ? queue.posts.length - queue.at : 1;
+  if (left > 1 && !confirm(`Delete all ${left} slideshows that are left?`)) return;
+  reset();
+};
+
+function reset() {
+  showError('');
+  setQueue(null);
   post = null;
   files = [];
   urls.forEach(URL.revokeObjectURL);
@@ -102,7 +114,49 @@ els.clear.onclick = () => {
   els.dots.innerHTML = '';
   els.caption.hidden = true;
   setBusy(false);
+}
+
+// ---------- queue: one reply, a slideshow for every posting time ----------
+
+const POST_TIMES = ['00:30', '03:30', '16:00', '19:00', '21:30']; // five daily slots in German time
+
+const queueOn = () => localStorage.getItem('queueOn') === '1';
+const isLast = () => queue.at >= queue.posts.length - 1;
+function setQueue(q) {
+  queue = q;
+  q ? localStorage.setItem('queue', JSON.stringify(q)) : localStorage.removeItem('queue');
+}
+// Stays on the same slideshow if the next one can't be drawn.
+function goTo(i) {
+  if (busy || i === queue.at) return;
+  const from = queue.at;
+  return run('Rendering…', async () => {
+    setQueue({ ...queue, at: i });
+    return queue.posts[i];
+  }).then(() => {
+    if (post !== queue.posts[i]) { setQueue({ ...queue, at: from }); setBusy(false); }
+  });
+}
+
+// Without a queue just the times. With one: orange = the slideshow on screen, dim = done. A tap goes to that one.
+function showTimes() {
+  [...$('times').children].forEach((el, i) => {
+    const used = queue && i < queue.posts.length;
+    el.className = !queue ? '' : i === queue.at ? 'now' : i < queue.at || !used ? 'past' : '';
+    el.onclick = used && !awaiting ? () => goTo(i) : null;
+  });
+}
+$('times').innerHTML = POST_TIMES.map((t, i) => `<span style="--i:${i}">${t}</span>`).join('');
+
+function showQueueButton() {
+  $('queue').setAttribute('aria-pressed', String(queueOn()));
+  document.body.classList.toggle('queue-on', queueOn());
+}
+$('queue').onclick = () => {
+  localStorage.setItem('queueOn', queueOn() ? '0' : '1');
+  showQueueButton();
 };
+showQueueButton();
 
 // ---------- free mode: Claude chat ----------
 
@@ -112,7 +166,7 @@ const FOX_CHAT = 'https://claude.ai/chat/64821517-3a42-3ab1-926c-3bf6eae6f86e';
 const chatLink = () => (logoOn() ? RABBIT_CHAT : FOX_CHAT);
 
 async function copyPrompt(kind) {
-  const prompt = kind === 'same' ? sameQuestionPrompt(post) : newThreadPrompt();
+  const prompt = kind === 'same' ? sameQuestionPrompt(post) : queueOn() ? queuePrompt(POST_TIMES.length) : newThreadPrompt();
   // Copy synchronously first: once the chat opens, this page loses focus and iOS refuses a late copy.
   const copied = copySync(prompt) || (await copyText(prompt));
   if (!copied) return showError('Could not copy. Try again.');
@@ -125,11 +179,15 @@ async function copyPrompt(kind) {
 
 function finishPaste(text) {
   const kind = awaiting;
+  let note = '';
   return run('Rendering…', async () => {
-    const p = parsePasted(text, kind === 'same' ? post.question : null);
+    const wanted = queueOn() ? POST_TIMES.length : 1;
+    const posts = kind === 'same' ? [parsePasted(text, post.question)] : parseQueue(text).slice(0, POST_TIMES.length);
     awaiting = null;
-    return p;
-  });
+    setQueue(posts.length > 1 ? { posts, at: 0 } : null);
+    if (posts.length < wanted) note = `Only ${posts.length} of ${wanted} slideshows arrived.`;
+    return posts[0];
+  }).then(() => note && post && showError(note));
 }
 
 // Reads the clipboard if Safari allows it, otherwise shows a box to paste into.
@@ -315,13 +373,9 @@ $('menuList').onclick = (e) => {
 document.addEventListener('keydown', (e) => e.key === 'Escape' && openMenu(false));
 showTheme();
 
-// ---------- name and posting times ----------
+// ---------- name ----------
 
 $('mark').innerHTML = `<svg viewBox="-243 -46 486 60">${window.WORDMARK || ''}</svg>`;
-
-// Five daily slots in German time.
-const POST_TIMES = ['00:30', '03:30', '16:00', '19:00', '21:30'];
-$('times').innerHTML = POST_TIMES.map((t, i) => `<span style="--i:${i}">${t}</span>`).join('');
 
 // ---------- start ----------
 
@@ -330,7 +384,11 @@ window.appReady = true;
 loadAssets().catch(() => {});
 try {
   const last = JSON.parse(localStorage.getItem('lastPost'));
-  if (last && last.question) run('Loading…', async () => normalise(last));
+  const kept = JSON.parse(localStorage.getItem('queue'));
+  if (kept?.posts?.[kept.at]) {
+    queue = kept;
+    run('Loading…', async () => queue.posts[queue.at]);
+  } else if (last && last.question) run('Loading…', async () => normalise(last));
 } catch {}
 
 // Demo mode for checking the layout without an API key: open the page with #demo
