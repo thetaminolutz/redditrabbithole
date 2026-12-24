@@ -1,4 +1,4 @@
-# Slides
+# Redditrabbithole
 
 A web app for iPhone that makes fictional "ask a question, read the answers" photo slideshows for TikTok. Press **Generate**: Claude writes a new thread, and the phone draws 12–16 slides (1080×1920 PNG) plus a title and a description you can copy separately.
 
