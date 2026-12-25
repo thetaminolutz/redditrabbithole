@@ -1,10 +1,10 @@
 import {
   buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, queuePrompt, parsePasted, parseQueue, THEMES, getTheme, setTheme,
-} from './lib/generate.js?v=54';
-import { renderPost, loadAssets } from './lib/render.js?v=54';
-import { liquidMenu } from './lib/menu.js?v=54';
-import { makeZip } from './lib/zip.js?v=54';
+} from './lib/generate.js?v=55';
+import { renderPost, loadAssets } from './lib/render.js?v=55';
+import { liquidMenu } from './lib/menu.js?v=55';
+import { makeZip } from './lib/zip.js?v=55';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -48,7 +48,7 @@ function showError(msg) {
 }
 
 async function show(newPost) {
-  const blobs = await renderPost(newPost, logoOn());
+  const blobs = await renderPost(newPost, logo());
   post = newPost;
   localStorage.setItem('lastPost', JSON.stringify(post));
   urls.forEach(URL.revokeObjectURL);
@@ -160,10 +160,10 @@ showQueueButton();
 
 // ---------- free mode: Claude chat ----------
 
-// The chat opened after Copy prompt: ears on = REDDITRABBITHOLE, ears off = reddifox.
+// The chat opened after Copy prompt: rabbit = REDDITRABBITHOLE, fox or no logo = reddifox.
 const RABBIT_CHAT = 'https://claude.ai/chat/2e3128e5-ba92-3a6a-a567-c654dd99a944';
 const FOX_CHAT = 'https://claude.ai/chat/64821517-3a42-3ab1-926c-3bf6eae6f86e';
-const chatLink = () => (logoOn() ? RABBIT_CHAT : FOX_CHAT);
+const chatLink = () => (logo() === 'rabbit' ? RABBIT_CHAT : FOX_CHAT);
 
 async function copyPrompt(kind) {
   const prompt = kind === 'same' ? sameQuestionPrompt(post) : queueOn() ? queuePrompt(POST_TIMES.length) : newThreadPrompt();
@@ -330,19 +330,24 @@ document.addEventListener('keydown', (e) => {
   if (dir) els.track.scrollBy({ left: dir * (img.offsetWidth + 14), behavior: 'smooth' });
 });
 
-// ---------- rabbit logo on the slides ----------
+// ---------- logo on the slides: rabbit, fox or none ----------
 
-// Off by default; each phone remembers its own choice.
-function logoOn() {
-  return localStorage.getItem('slideStyle') === 'rabbit';
+const LOGOS = ['', 'rabbit', 'fox'];
+// None by default; each phone remembers its own choice.
+function logo() {
+  const saved = localStorage.getItem('slideStyle');
+  return LOGOS.includes(saved) ? saved : '';
 }
 function showEars() {
-  $('ears').setAttribute('aria-pressed', String(logoOn()));
+  const on = logo();
+  $('ears').dataset.logo = on;
+  $('ears').setAttribute('aria-pressed', String(!!on));
+  $('ears').setAttribute('aria-label', `Logo on slides: ${on || 'none'}`);
   els.chat.href = chatLink();
 }
 $('ears').onclick = () => {
   if (busy) return;
-  localStorage.setItem('slideStyle', logoOn() ? 'classic' : 'rabbit');
+  localStorage.setItem('slideStyle', LOGOS[(LOGOS.indexOf(logo()) + 1) % LOGOS.length] || 'classic');
   showEars();
   if (post) run('Rendering…', async () => post);
 };
