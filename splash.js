@@ -182,8 +182,8 @@
   let place = 0; // how far along it the logo's place is
   {
     const parts = [
-      [256, 336, 196, 300, 170, 226, 220, 208], [220, 208, 270, 190, 286, 262, 244, 264], [244, 264, 202, 266, 206, 190, 300, 168],
-      [300, 168, 309, 166, 316, 170, 322, 164], [322, 164, 400, 106, 520, 10, 640, -170],
+      [256, 336, 262, 310, 284, 280, 277, 230], [277, 230, 270, 181, 198, 180, 193, 228], [193, 228, 188, 272, 238, 286, 275, 262],
+      [275, 262, 298, 249, 308, 227, 326, 205], [326, 205, 380, 138, 520, -20, 640, -170],
     ];
     let last = [256, 336], left = 0;
     parts.forEach(([a, b, c, d, e, f, g, h], n) => {
@@ -200,7 +200,7 @@
   const at = (s) => way[Math.max(0, Math.min(way.length - 1, Math.round(s)))];
 
   const OUT = 0.45, THERE = 1.45, AWAY = 1.95, GONE = 2.4, END = 2.75;
-  const HEADING = Math.atan2(-94, 102);
+  const HEADING = Math.atan2(84 - 205, 424 - 326); // from the back of the fold to the nose
   let k, dpr, midX, midY, name;
   function draw(t) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -217,7 +217,7 @@
         group(() => { ctx.translate(x, y); ctx.scale(size, size); fill(STAR, GOLD); });
       });
       // The trail fades from the book on once the airplane is off.
-      for (let d = 0; d < Math.min(s - 18, place - 12); d += 21) {
+      for (let d = (place - 13) % 21; d < Math.min(s - 8, place); d += 21) {
         const [x, y] = at(d);
         ctx.globalAlpha = 1 - seg(gone * 1.5 - d / place * 0.5, 0, 0.5);
         ctx.beginPath(); ctx.arc(x, y, 4.8, 0, 7); ctx.fillStyle = GOLD; ctx.fill();
@@ -225,10 +225,10 @@
       ctx.globalAlpha = 1;
       if (t > OUT && gone < 1) group(() => {
         const [x, y] = at(s), [x1, y1] = at(s - 14), [x2, y2] = at(s + 14);
-        const turn = Math.atan2(y2 - y1, x2 - x1) - HEADING, settle = t < AWAY ? ease(seg(s, place - 80, place)) : 1 - ease(seg(gone, 0, 0.4));
+        const turn = Math.atan2(y2 - y1, x2 - x1) - HEADING;
         const size = 0.25 + 0.75 * ease(seg(t, OUT, THERE)) - 0.35 * gone;
-        // The logo's tail is 14 lower than where the trail ends, so the airplane eases into place.
-        ctx.translate(x, y + 14 * settle); ctx.rotate(Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - settle)); ctx.scale(size, size); ctx.translate(-322, -178);
+        // The back of its fold is on the trail and it points along it.
+        ctx.translate(x, y); ctx.rotate(turn); ctx.scale(size, size); ctx.translate(-326, -205);
         fill(WINGS, C); fill(FOLD, SHADE);
       });
       // The book: its pages swing open around the spine and close again.
