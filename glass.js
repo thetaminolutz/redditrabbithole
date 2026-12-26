@@ -103,11 +103,11 @@
   }
 
   // ---------- Under the finger ----------
-  // As measured on iOS 26: a pressed button grows by about 17 points whatever its size. While the finger moves away the
+  // As measured on iOS 26: a pressed button grows by about 17 points whatever its size (a little calmer here). While the finger moves away the
   // glass stretches towards it, gets a little thinner across and leans along; let go, it springs back with a wobble.
   // Every spring is worked out ahead and handed over as one animation, so the display can run it at 120 frames a second.
-  const GROW = 17, LONGER = .15, THINNER = .085, LEAN = 9, REACH = 110;
-  const FAST = [.25, .25], FOLLOW = [.16, .05], BACK = [.3, .45], WOBBLE = [.42, .45]; // seconds, bounce
+  const GROW = 13, LONGER = .09, THINNER = .05, LEAN = 6, REACH = 110;
+  const FAST = [.25, .25], FOLLOW = [.16, .05], BACK = [.3, .35], WOBBLE = [.42, .35]; // seconds, bounce
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const springs = new WeakMap();
   let held = null;
@@ -126,7 +126,7 @@
   function pull(el, press, x, y, pace, follow) {
     const now = performance.now(), old = springs.get(el);
     const at = old ? old.parts.map((p) => spring(p, (now - old.start) / 1000)) : [[0, 0], [0, 0], [0, 0]];
-    const grow = old ? old.grow : Math.min(.3, GROW / (Math.max(el.offsetWidth, el.offsetHeight) * (parseFloat(getComputedStyle(el).scale) || 1)));
+    const grow = old ? old.grow : Math.min(.22, GROW / (Math.max(el.offsetWidth, el.offsetHeight) * (parseFloat(getComputedStyle(el).scale) || 1)));
     const parts = [press, x, y].map((to, i) => [...at[i], to, i ? follow : pace]);
     const long = press ? .4 : .75, frames = [];
     for (let t = 0; t < long; t += 1 / 60) frames.push({ transform: shape(parts.map((p) => spring(p, t)[0]), grow) });
