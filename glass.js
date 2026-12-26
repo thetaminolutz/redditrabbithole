@@ -3,7 +3,7 @@
 //    edges, using an SVG displacement map run through backdrop-filter.
 //    Safari (iPhone) does not support SVG backdrop filters, so there it keeps
 //    the CSS blur, tint and specular rim only.
-// 2) A specular highlight that follows the finger or pointer.
+// 2) Buttons swell under the finger, stretch after it and light up where it is.
 (function () {
   const isChromium = !!(navigator.userAgentData &&
     navigator.userAgentData.brands.some((b) => /Chromium/.test(b.brand)));
@@ -102,21 +102,74 @@
     new MutationObserver(watch).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
   }
 
-  // Highlight follows the pointer / finger across the glass.
-  document.addEventListener('pointermove', (e) => {
-    const el = e.target.closest && e.target.closest('.glass');
-    if (!el) return;
+  // ---------- Under the finger ----------
+  // As measured on iOS 26: a pressed button grows by about 17 points whatever its size. While the finger moves away the
+  // glass stretches towards it, gets a little thinner across and leans along; let go, it springs back with a wobble.
+  // Every spring is worked out ahead and handed over as one animation, so the display can run it at 120 frames a second.
+  const GROW = 17, LONGER = .15, THINNER = .085, LEAN = 9, REACH = 110;
+  const FAST = [.25, .25], FOLLOW = [.16, .05], BACK = [.3, .45], WOBBLE = [.42, .45]; // seconds, bounce
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const springs = new WeakMap();
+  let held = null;
+
+  // Where a spring is after t seconds, and how fast it moves.
+  function spring([from, speed, to, [time, bounce]], t) {
+    const w = 2 * Math.PI / time, z = 1 - bounce, wd = w * Math.sqrt(1 - z * z);
+    const a = from - to, b = (speed + z * w * a) / wd, e = Math.exp(-z * w * t), c = Math.cos(wd * t), s = Math.sin(wd * t);
+    return [to + e * (a * c + b * s), e * ((b * wd - z * w * a) * c - (a * wd + z * w * b) * s)];
+  }
+  function shape([press, x, y], grow) {
+    const g = 1 + press * grow, m = Math.hypot(x, y), across = g * (1 - THINNER * m), more = m ? g * (LONGER + THINNER) / m : 0;
+    return `matrix(${[across + more * x * x, more * x * y, more * x * y, across + more * y * y, LEAN * x, LEAN * y].map((v) => v.toFixed(5)).join()})`;
+  }
+  // press 0 or 1; x and y: how far the glass is pulled, -1 to 1
+  function pull(el, press, x, y, pace, follow) {
+    const now = performance.now(), old = springs.get(el);
+    const at = old ? old.parts.map((p) => spring(p, (now - old.start) / 1000)) : [[0, 0], [0, 0], [0, 0]];
+    const grow = old ? old.grow : Math.min(.3, GROW / (Math.max(el.offsetWidth, el.offsetHeight) * (parseFloat(getComputedStyle(el).scale) || 1)));
+    const parts = [press, x, y].map((to, i) => [...at[i], to, i ? follow : pace]);
+    const long = press ? .4 : .75, frames = [];
+    for (let t = 0; t < long; t += 1 / 60) frames.push({ transform: shape(parts.map((p) => spring(p, t)[0]), grow) });
+    frames.push({ transform: shape([press, x, y], grow) });
+    const run = el.animate(frames, { duration: long * 1000, fill: 'forwards' });
+    old?.run.cancel();
+    springs.set(el, { parts, start: now, grow, run });
+    if (!press) run.onfinish = () => { run.cancel(); if (springs.get(el)?.run === run) springs.delete(el); };
+  }
+  function light(el, e) {
     const r = el.getBoundingClientRect();
     el.style.setProperty('--mx', ((e.clientX - r.left) / r.width) * 100 + '%');
     el.style.setProperty('--my', ((e.clientY - r.top) / r.height) * 100 + '%');
-  }, { passive: true });
+  }
+  function letGo() {
+    if (!held) return;
+    const { el, since } = held;
+    held = null;
+    el.classList.remove('held');
+    if (calm.matches) return;
+    // Even a very quick tap swells visibly.
+    setTimeout(() => { if (held?.el !== el) pull(el, 0, 0, 0, BACK, WOBBLE); }, Math.max(0, 90 - (performance.now() - since)));
+  }
   document.addEventListener('pointerdown', (e) => {
-    const el = e.target.closest && e.target.closest('.glass');
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    el.style.setProperty('--mx', ((e.clientX - r.left) / r.width) * 100 + '%');
-    el.style.setProperty('--my', ((e.clientY - r.top) / r.height) * 100 + '%');
+    const el = e.target.closest?.('.btn, .caption');
+    if (!el || el.disabled || !e.isPrimary || e.button) return;
+    letGo();
+    held = { el, id: e.pointerId, x: e.clientX, y: e.clientY, since: performance.now() };
+    light(el, e);
+    el.classList.add('held');
+    if (!calm.matches) pull(el, 1, 0, 0, FAST, FOLLOW);
   }, { passive: true });
+  document.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== held?.id) return;
+    const dx = e.clientX - held.x, dy = e.clientY - held.y, far = Math.hypot(dx, dy);
+    light(held.el, e);
+    if (calm.matches || !far) return;
+    const m = Math.tanh(far / REACH) / far * Math.min(1, 100 / held.el.offsetWidth); // wide glass bends less; gives way easily at first, then less and less
+    pull(held.el, 1, dx * m, dy * m, FAST, FOLLOW);
+  }, { passive: true });
+  for (const end of ['pointerup', 'pointercancel']) document.addEventListener(end, (e) => { if (e.pointerId === held?.id) letGo(); }, { passive: true });
+  document.addEventListener('visibilitychange', () => document.hidden && letGo());
+  document.addEventListener('dragstart', (e) => e.target.closest?.('.btn') && e.preventDefault());
 
   window.lensAll = lensAll;
   window.addEventListener('load', lensAll);

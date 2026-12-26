@@ -39,7 +39,7 @@ button { font: inherit; color: inherit; }
   -webkit-backdrop-filter: blur(6px) saturate(150%);
   backdrop-filter: blur(6px) saturate(150%);
   /* only what the display can move by itself, so it runs at 120 frames a second */
-  transition: transform .5s var(--spring), scale .6s var(--spring), translate .6s var(--spring), opacity .3s ease;
+  transition: scale .6s var(--spring), translate .6s var(--spring), opacity .3s ease;
 }
 .glass::before {
   content: "";
@@ -75,12 +75,11 @@ button { font: inherit; color: inherit; }
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-  touch-action: manipulation;
+  touch-action: none; /* a finger that moves away belongs to the button, not to scrolling */
 }
-/* Glass swells and lights up under the finger, then springs back. */
+/* Glass lights up under the finger. How it swells and stretches: glass.js */
 .btn::after { background: radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, .3), rgba(255, 255, 255, .08) 70%) 0 0 / 0 0 no-repeat; }
-.btn:active:not(:disabled) { transform: scale(1.1); transition-duration: .18s; }
-.btn:active:not(:disabled)::after { background-size: 100% 100%; }
+.btn.held::after { background-size: 100% 100%; }
 .btn:disabled { cursor: default; pointer-events: none; }
 svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .side { width: 52px; height: 52px; }
@@ -181,7 +180,7 @@ main {
 #topic svg { stroke-width: 3; }
 
 /* Topic menu: the button melts into it. lib/menu.js draws the glass and, while it moves, the text. */
-#topic { transition: transform .5s var(--spring), box-shadow .5s ease; }
+#topic { transition: box-shadow .5s ease; }
 #topic.melted { opacity: 0; box-shadow: none; transition: none; }
 .menu-back { position: fixed; inset: 0 0 calc(-1 * var(--safe-t)); z-index: 14; }
 .menu { position: fixed; top: calc(14px + var(--safe-t)); left: 0; z-index: 15; padding: 16px; pointer-events: none; }
@@ -359,6 +358,5 @@ main {
 @keyframes rise-in { from { translate: 0 24px; opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  *, .btn:active { transition: none !important; }
-  .btn:active { transform: none !important; }
+  * { transition: none !important; }
 }

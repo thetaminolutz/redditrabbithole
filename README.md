@@ -40,7 +40,7 @@ How it gets the text:
 | File | What it is |
 |---|---|
 | `index.html`, `style.css` | The app. Black background with Liquid Glass controls. |
-| `glass.js` | Liquid Glass effects: refraction in Chrome and Edge, and a highlight that follows your finger. Safari can't do the refraction, so on iPhone you get blur, tint, edge highlights and the press animation. |
+| `glass.js` | Liquid Glass effects: refraction in Chrome and Edge, buttons that swell, stretch after your finger and spring back as on iOS 26, and a highlight that follows your finger. Safari can't do the refraction, so on iPhone you get blur, tint and edge highlights instead. |
 | `splash.js` | The opening animation: the hole opens, the rabbit pops up, blinks and slips back in. A tap skips it. |
 | `app.js` | Buttons, preview, saving and settings. |
 | `lib/generate.js` | The prompt and the Claude API call. Edit the prompt here to change the writing style. The last 50 questions are sent with each request so topics don't repeat. |
