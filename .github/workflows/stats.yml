@@ -1,0 +1,52 @@
+name: TikTok numbers
+
+on:
+  schedule:
+    - cron: '11,41 * * * *'
+  workflow_dispatch:
+    inputs:
+      code:
+        description: 'After logging in: paste the text from the tracker page'
+        required: false
+  push:
+    branches: [main]
+    paths: ['tracker/**', '.github/workflows/stats.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stats
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the numbers so far
+        run: |
+          mkdir out
+          if git ls-remote --exit-code --heads origin stats >/dev/null; then
+            git fetch --depth 1 origin stats
+            git archive FETCH_HEAD | tar -x -C out
+          fi
+      - name: Ask TikTok
+        id: ask
+        env:
+          TIKTOK_KEY: ${{ secrets.TIKTOK_KEY }}
+          TIKTOK_SECRET: ${{ secrets.TIKTOK_SECRET }}
+          CODE: ${{ inputs.code }}
+        run: node tracker/collect.mjs out
+      - name: Save them
+        # Also after an error, because a renewed login must not get lost. One commit only, so the branch never grows.
+        if: always() && steps.ask.outcome != 'skipped'
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd out
+          [ -f data.json ] || exit 0
+          git init -q -b stats
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Numbers"
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" stats

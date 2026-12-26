@@ -50,6 +50,7 @@ How it gets the text:
 | `lib/lava.js` | The orange lava lamp behind the app. It rests only while the app is in the background. |
 | `lib/sky.js` | Readventure: the paper airplane, its book, the round picture and the night sky around the cards. |
 | `lib/zip.js` | Builds the zip in the browser. |
+| `tracker.html`, `tracker/collect.mjs`, `.github/workflows/stats.yml` | The TikTok numbers: log in once on the page, then GitHub fetches them every half hour into the `stats` branch (`data.json`). Needs the secrets `TIKTOK_KEY` and `TIKTOK_SECRET`. |
 | `assets/` | `avatar_question.png` and `avatar_user.png` (transparent). Replace them to change the avatars. |
 | `vendor/anthropic.mjs` | The official Anthropic TypeScript SDK, bundled for the browser (Apache-2.0, see `vendor/anthropic-LICENSE.txt`). |
 | `fonts/` | Inter (SIL Open Font License, see `fonts/LICENSE.txt`). |

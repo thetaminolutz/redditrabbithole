@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Rabbithole Stats</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #000; color: #d8d5ce; font: 17px/1.5 -apple-system, system-ui, sans-serif; }
+main { max-width: 480px; margin: 0 auto; padding: 56px 22px; }
+h1 { color: #F4EFE6; font-size: 28px; margin: 0 0 20px; }
+section[hidden] { display: none; }
+ol { padding-left: 22px; } li { margin: 10px 0; }
+button, .go { display: block; width: 100%; margin: 16px 0; padding: 15px; border: 0; border-radius: 999px; background: #FF5F1F; color: #fff; font-family: inherit; font-size: 17px; font-weight: 600; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer; }
+.go { background: #2b2b2e; }
+button:disabled { opacity: .45; }
+dl { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; margin: 0; padding: 18px 20px; border-radius: 22px; background: #17171a; }
+dd { margin: 0; color: #F4EFE6; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+small { color: #8d8a84; }
+</style>
+</head>
+<body><main>
+<h1>Rabbithole Stats</h1>
+
+<section id="login">
+  <div id="numbers"></div>
+  <button id="start" type="button" disabled>Log in with TikTok</button>
+  <p><small id="note">One moment…</small></p>
+</section>
+
+<section id="back" hidden>
+  <p><b>TikTok said yes.</b> Now give the helper its ticket. It only works once and only for a short time, so do this right away:</p>
+  <button id="copy" type="button">1. Copy the ticket</button>
+  <a class="go" id="run" target="_blank" rel="noopener" href="https://github.com/thetaminolutz/redditrabbithole/actions/workflows/stats.yml">2. Open the helper on GitHub</a>
+  <ol start="3">
+    <li>Tap <b>Run workflow</b> on the right.</li>
+    <li>Paste the ticket into the field.</li>
+    <li>Tap the green <b>Run workflow</b> button.</li>
+  </ol>
+</section>
+
+<section id="failed" hidden>
+  <p id="why"></p>
+  <a class="go" href="tracker.html">Try again</a>
+</section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const DATA = 'https://raw.githubusercontent.com/thetaminolutz/redditrabbithole/stats/';
+const HERE = 'https://thetaminolutz.github.io/redditrabbithole/tracker.html';
+const show = (id) => { for (const s of ['login', 'back', 'failed']) $(s).hidden = s !== id; };
+const get = (name) => fetch(DATA + name + '?' + Math.floor(Date.now() / 60000)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+
+const back = new URLSearchParams(location.search);
+if (back.has('code') || back.has('error')) {
+  history.replaceState(null, '', location.pathname);
+  const state = localStorage.getItem('trackerState');
+  localStorage.removeItem('trackerState');
+  if (back.has('error')) {
+    show('failed');
+    $('why').textContent = 'TikTok did not log you in: ' + (back.get('error_description') || back.get('error'));
+  } else if (!state || back.get('state') !== state) {
+    show('failed');
+    $('why').textContent = 'This login was not started here. Please start again.';
+  } else {
+    show('back');
+    const ticket = state.split('.')[0] + '.' + back.get('code');
+    $('copy').onclick = async () => {
+      try { await navigator.clipboard.writeText(ticket); $('copy').textContent = '1. Copied ✓'; }
+      catch { prompt('Copy this:', ticket); }
+    };
+  }
+} else {
+  const account = back.get('account') === 'plane' ? 'plane' : 'rabbit';
+  (async () => {
+    const [config, data] = await Promise.all([get('config.json'), get('data.json')]);
+    const a = data?.accounts?.[account];
+    if (a?.updated) {
+      const dl = document.createElement('dl');
+      const n = (v) => (v == null ? '–' : v.toLocaleString('en'));
+      for (const [k, v] of [['Account', a.name], ['Followers', n(a.followers)], ['Likes', n(a.likes)], ['Views', n(a.views)], ['Posts', n(a.total)], ['Updated', new Date(a.updated * 1000).toLocaleString()]]) {
+        dl.append(Object.assign(document.createElement('dt'), { textContent: k }), Object.assign(document.createElement('dd'), { textContent: v }));
+      }
+      $('numbers').append(dl);
+      $('start').textContent = 'Log in again';
+    }
+    if (!config?.client_key) { $('note').textContent = 'The helper is not ready yet. Try again in a few minutes.'; return; }
+    $('note').textContent = a?.problem ? 'The last check did not work (' + a.problem + '). Logging in again usually helps.'
+      : 'It may only read your profile, your counts and your list of posts. It cannot post or change anything.';
+    $('start').disabled = false;
+    $('start').onclick = () => {
+      const state = account + '.' + [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
+      localStorage.setItem('trackerState', state);
+      location.href = 'https://www.tiktok.com/v2/auth/authorize/?' + new URLSearchParams({
+        client_key: config.client_key, scope: 'user.info.basic,user.info.stats,video.list', response_type: 'code', redirect_uri: HERE, state,
+        disable_auto_auth: '1',
+      });
+    };
+  })();
+}
+</script>
+</body>
+</html>
