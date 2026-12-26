@@ -14,10 +14,10 @@
 <link rel="icon" href="icons/icon-192.png?v=6">
 <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <title>Redditrabbithole</title>
-<link rel="stylesheet" href="style.css?v=74">
+<link rel="stylesheet" href="style.css?v=75">
 </head>
 <body>
-<script src="splash.js?v=74"></script>
+<script src="splash.js?v=75"></script>
 
 <canvas class="lava" id="lava" aria-hidden="true"></canvas>
 
@@ -25,9 +25,6 @@
   <header class="top">
     <div class="mark" id="mark" role="img" aria-label="redditrabbithole"></div>
     <div class="times" id="times" aria-label="Posting times (German time)"></div>
-    <button class="glass btn corner" id="topic" type="button" aria-label="Story topic" aria-haspopup="menu" aria-expanded="false">
-      <svg viewBox="0 0 24 24"><path d="M5.5 12h.01M12 12h.01M18.5 12h.01"/></svg>
-    </button>
     <button class="glass btn corner ears" id="ears" type="button" aria-label="Logo on slides" aria-pressed="false">
       <svg class="i-rabbit" viewBox="0 0 24 24"><path d="M7.5 20 5.2 6.2a2.1 2.1 0 0 1 4.2-.6L11 20M16.5 20l2.3-13.8a2.1 2.1 0 0 0-4.2-.6L13 20"/></svg>
       <svg class="i-plane" viewBox="0 0 24 24"><path d="M21 3 3.2 10.4l6 3.4ZM21 3 9.2 13.8l1 6.4 4.1-4.2 4 2.1Z"/></svg>
@@ -73,9 +70,14 @@
   </a>
 </nav>
 
-<button class="glass btn" id="queue" type="button" aria-label="Make a queue of 5" aria-pressed="false">
-  <svg class="i-queue" viewBox="0 0 24 24"><rect x="4.2" y="4.2" width="15.6" height="4.4" rx="2.2"/><path d="M3.25 14.2h17.5M3.25 19.8h17.5"/></svg>
-</button>
+<div class="glass pill" id="options">
+  <button id="topic" type="button" aria-label="Story topic" aria-haspopup="menu" aria-expanded="false">
+    <svg viewBox="0 0 24 24"><path d="M5.5 12h.01M12 12h.01M18.5 12h.01"/></svg>
+  </button>
+  <button id="queue" type="button" aria-label="Make a queue of 5" aria-pressed="false">
+    <svg class="i-queue" viewBox="0 0 24 24"><rect x="4.2" y="4.2" width="15.6" height="4.4" rx="2.2"/><path d="M3.25 14.2h17.5M3.25 19.8h17.5"/></svg>
+  </button>
+</div>
 
 <nav class="tabs glass" id="tabs" aria-label="Sections">
   <i aria-hidden="true"></i><canvas aria-hidden="true"></canvas>
@@ -153,7 +155,7 @@
     el.hidden = false;
   });
 </script>
-<script src="glass.js?v=74"></script>
-<script type="module" src="app.js?v=74"></script>
+<script src="glass.js?v=75"></script>
+<script type="module" src="app.js?v=75"></script>
 </body>
 </html>

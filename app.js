@@ -1,13 +1,13 @@
 import {
   buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, queuePrompt, parsePasted, parseQueue, THEMES, getTheme, isSmart, setTheme,
-} from './lib/generate.js?v=74';
-import { renderPost, loadAssets } from './lib/render.js?v=74';
-import { liquidMenu } from './lib/menu.js?v=74';
-import { lavaLamp } from './lib/lava.js?v=74';
-import { openStats, rememberTitle } from './lib/stats.js?v=74';
-import { squircle } from './lib/squircle.js?v=74';
-import { makeZip } from './lib/zip.js?v=74';
+} from './lib/generate.js?v=75';
+import { renderPost, loadAssets } from './lib/render.js?v=75';
+import { liquidMenu } from './lib/menu.js?v=75';
+import { lavaLamp } from './lib/lava.js?v=75';
+import { openStats, rememberTitle } from './lib/stats.js?v=75';
+import { squircle } from './lib/squircle.js?v=75';
+import { makeZip } from './lib/zip.js?v=75';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -40,7 +40,7 @@ function setBusy(on, text) {
   showTimes();
   els.generate.disabled = on;
   els.save.disabled = on || !post;
-  $('ears').disabled = $('queue').disabled = on;
+  $('ears').disabled = $('queue').disabled = $('topic').disabled = on;
   els.clear.disabled = on || (!post && !awaiting);
 }
 
@@ -389,24 +389,46 @@ function showTheme() {
   const now = isSmart() ? 'smart' : getTheme()?.id || '';
   const row = (id, name) => `<button type="button" role="menuitemradio" data-theme="${id}" aria-checked="${id === now}">` +
     `<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>${name.replace('&', '&amp;')}</button>`;
-  $('menuList').innerHTML = row('', 'Random') + row('smart', 'Smart Random') + '<hr>' + THEMES.map((t) => row(t.id, t.name)).join('');
+  $('menuList').innerHTML = '<i></i>' + row('', 'Random') + row('smart', 'Smart Random') + '<hr>' + THEMES.map((t) => row(t.id, t.name)).join('');
   $('topic').classList.toggle('on', !!now);      // orange dots for a chosen theme
 }
 const lava = lavaLamp($('lava'));
 if (document.querySelector('.splash:not(.done)')) addEventListener('splashdone', () => lava.light(), { once: true });
 else lava.light();
-const openMenu = liquidMenu({ menu: $('menu'), button: $('topic'), back: $('menuBack'), lava });
+const openMenu = liquidMenu({ menu: $('menu'), button: $('topic'), pill: $('options'), back: $('menuBack'), lava });
 $('topic').onclick = () => openMenu(true);
 addEventListener('resize', () => openMenu(false));
 document.addEventListener('visibilitychange', () => document.hidden && openMenu(false));
 $('menuBack').onclick = () => openMenu(false);
-$('menuList').onclick = (e) => {
-  const row = e.target.closest('[data-theme]');
-  if (!row) return;
-  setTheme(row.dataset.theme);
-  showTheme();
-  setTimeout(() => openMenu(false), 160); // long enough to see the check move
-};
+// As in Apple's menus: a capsule lights up under the finger and follows it from row to row; letting go chooses.
+{
+  const list = $('menuList');
+  let finger = null, over = null;
+  const light = (row) => {
+    if (row === over) return;
+    const spot = list.querySelector('i');
+    if (row && !over) { spot.style.transition = 'none'; spot.style.translate = `0 ${row.offsetTop}px`; spot.offsetWidth; spot.style.transition = ''; }
+    if (row) spot.style.translate = `0 ${row.offsetTop}px`;
+    spot.classList.toggle('on', !!row);
+    over = row;
+  };
+  const choose = (row) => {
+    setTheme(row.dataset.theme);
+    for (const r of list.querySelectorAll('[data-theme]')) r.setAttribute('aria-checked', String(r === row));
+    $('topic').classList.toggle('on', !!row.dataset.theme);
+    setTimeout(() => { openMenu(false); light(null); }, 140); // long enough to see the check move
+  };
+  const under = (e) => {
+    const box = list.getBoundingClientRect();
+    if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) return null;
+    return [...list.querySelectorAll('[data-theme]')].find((r) => { const b = r.getBoundingClientRect(); return e.clientY >= b.top && e.clientY < b.bottom; }) || null;
+  };
+  list.addEventListener('pointerdown', (e) => { if (!e.isPrimary || e.button) return; finger = e.pointerId; list.setPointerCapture?.(finger); light(under(e)); });
+  list.addEventListener('pointermove', (e) => e.pointerId === finger && light(under(e)));
+  list.addEventListener('pointerup', (e) => { if (e.pointerId !== finger) return; finger = null; const row = under(e); row ? choose(row) : light(null); });
+  list.addEventListener('pointercancel', (e) => { if (e.pointerId === finger) { finger = null; light(null); } });
+  list.onclick = (e) => { const row = !e.detail && e.target.closest('[data-theme]'); if (row) choose(row); }; // VoiceOver and keyboards
+}
 document.addEventListener('keydown', (e) => e.key === 'Escape' && openMenu(false));
 showTheme();
 
