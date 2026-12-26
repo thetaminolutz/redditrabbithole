@@ -170,8 +170,8 @@ main {
 .corner.on, .corner[aria-pressed="true"] { color: var(--orange); box-shadow: 0 0 18px rgba(255, 95, 31, .4); }
 .ears { right: 16px; display: grid; place-items: center; }
 .ears svg { grid-area: 1 / 1; transition: opacity .2s, scale .3s; }
-.ears .i-fox, .ears[data-logo="fox"] .i-rabbit { opacity: 0; scale: .4; }
-.ears[data-logo="fox"] .i-fox { opacity: 1; scale: 1; }
+.ears svg { opacity: 0; scale: .4; }
+.ears[data-logo="rabbit"] .i-rabbit, .ears[data-logo="fox"] .i-fox, .ears[data-logo=""] .i-plain { opacity: 1; scale: 1; }
 #topic { left: 16px; }
 #topic svg { stroke-width: 3; }
 
