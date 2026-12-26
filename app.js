@@ -1,10 +1,10 @@
 import {
   buildCaption, normalise,
-  newThreadPrompt, sameQuestionPrompt, queuePrompt, parsePasted, parseQueue, THEMES, getTheme, setTheme,
-} from './lib/generate.js?v=59';
-import { renderPost, loadAssets } from './lib/render.js?v=59';
-import { liquidMenu } from './lib/menu.js?v=59';
-import { makeZip } from './lib/zip.js?v=59';
+  newThreadPrompt, sameQuestionPrompt, queuePrompt, parsePasted, parseQueue, THEMES, getTheme, isSmart, setTheme,
+} from './lib/generate.js?v=60';
+import { renderPost, loadAssets } from './lib/render.js?v=60';
+import { liquidMenu } from './lib/menu.js?v=60';
+import { makeZip } from './lib/zip.js?v=60';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -357,10 +357,10 @@ showEars();
 
 // The chosen theme goes into the next copied prompt. Each phone remembers its own choice.
 function showTheme() {
-  const now = getTheme()?.id || '';
+  const now = isSmart() ? 'smart' : getTheme()?.id || '';
   const row = (id, name) => `<button type="button" role="menuitemradio" data-theme="${id}" aria-checked="${id === now}">` +
     `<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>${name.replace('&', '&amp;')}</button>`;
-  $('menuList').innerHTML = row('', 'Random') + '<hr>' + THEMES.map((t) => row(t.id, t.name)).join('');
+  $('menuList').innerHTML = row('', 'Random') + row('smart', 'Smart Random') + '<hr>' + THEMES.map((t) => row(t.id, t.name)).join('');
   $('topic').classList.toggle('on', !!now);      // orange dots for a chosen theme
 }
 const openMenu = liquidMenu({ menu: $('menu'), button: $('topic'), back: $('menuBack') });

@@ -26,7 +26,7 @@ How it gets the text:
 | Speech bubble (while a prompt is waiting) | Open the Claude chat again. |
 | Times at the top | The five daily posting times in German time (00:30, 03:30, 16:00, 19:00, 21:30). |
 | Title and hashtags | Shown on one line each; a tap copies the whole text. |
-| ⋯ (top left) | Topic menu: Random (grey button) or one fixed theme (orange button) for the next prompts. Each phone remembers its own choice. |
+| ⋯ (top left) | Topic menu: Random (grey button), Smart Random (more family, love, friends, neighbours and nurses) or one fixed theme (orange button) for the next prompts. Each phone remembers its own choice. |
 | Logo (top right) | Each tap goes one step on: rabbit (orange ears) → fox (orange fox) → none (grey ears). Rabbit: he looks over the top of every slide except the first, the question comes from r/redditrabbithole and the REDDITRABBITHOLE chat opens. Fox: every card is in a night forest that goes on from slide to slide, and he walks along the card (not on the first slide), with r/redditfox and the reddifox chat. None: no animal, r/redditfox and the reddifox chat. None by default; each phone remembers its own choice. |
 
 ## Privacy
