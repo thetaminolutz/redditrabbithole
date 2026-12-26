@@ -1,5 +1,5 @@
 // Opening animation: the hole bounces open, the logo's rabbit pops up like in the TikTok banner and slips back in, the hole
-// closes, grey placeholders shimmer for a moment and the home screen takes their place. With the airplane logo, the Readventure logo comes to life instead.
+// closes and the home screen bounces in. With the airplane logo, the Readventure logo comes to life instead.
 // Plays once per app start; a tap skips it.
 (() => {
   // iPhones run page scripts at 60 frames a second at most. A canvas drawn by a worker with its own timer is not held
@@ -281,46 +281,11 @@
   function finish() {
     if (over) return;
     over = true;
-    skeleton();
+    document.body.classList.add('arriving');
     el.classList.add('done');
     dispatchEvent(new Event('splashdone'));
     setTimeout(() => { el.remove(); show.stop(); }, 250);
-  }
-  // Placeholders exactly where the real things are, with one light sweeping over all of them. Then the real ones come.
-  function skeleton() {
-    const body = document.body, layer = document.createElement('div');
-    layer.className = 'skeleton';
-    layer.setAttribute('aria-hidden', 'true');
-    body.classList.add('bones');
-    const place = () => {
-      layer.replaceChildren(...[...document.querySelectorAll('#mark svg, .times span, .viewer .slide, .caption, .bar .btn, .pill, .tabs')].flatMap((real) => {
-        const r = real.getBoundingClientRect(), text = real.matches('svg, span');
-        const word = real.matches('svg') ? [...real.children].map((c) => c.getBoundingClientRect()).filter((c) => c.width) : [];
-        const right = word.length ? Math.max(...word.map((c) => c.right)) : r.right;
-        const wide = word.length ? right - Math.min(...word.map((c) => c.left)) : real.matches('span') ? Math.min(r.width, 38) : r.width; // a time without the dot before it
-        const left = right - wide;
-        if (!r.width || r.right < 0 || r.left > innerWidth || real.matches('.home:not(.waiting) .side')) return [];
-        const bone = document.createElement('i'), high = text ? r.height * (real.matches('svg') ? .62 : .6) : r.height;
-        bone.style.cssText = `left:${left}px;top:${r.top + (r.height - high) / 2}px;width:${wide}px;height:${high}px;border-radius:${text ? 99 : Math.min(high / 2, parseFloat(getComputedStyle(real).borderTopLeftRadius) || 0)}px;--x:${-left}px`;
-        return [bone];
-      }));
-    };
-    place();
-    body.append(layer);
-    addEventListener('resize', place);
-    const start = Date.now();
-    (function wait() {
-      // Skipped early? Then they stay until the app has really loaded.
-      if (Date.now() - start < 900 || (!window.appReady && Date.now() - start < 4000)) {
-        if (window.appReady && !layer.ready) { layer.ready = true; place(); }
-        return setTimeout(wait, 50);
-      }
-      removeEventListener('resize', place);
-      body.classList.replace('bones', 'arriving');
-      layer.classList.add('gone');
-      setTimeout(() => layer.remove(), 400);
-      setTimeout(() => body.classList.remove('arriving'), 1200);
-    })();
+    setTimeout(() => document.body.classList.remove('arriving'), 1700);
   }
   const show = window.offMain(plane ? flight : scene, canvas, finish);
   show.post({ k, w, h, midX: w / 2, midY: up, dpr: Math.min(devicePixelRatio, 3), name: plane ? [READ, VENTURE] : [REDDIT, RABBITHOLE] });

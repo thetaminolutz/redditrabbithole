@@ -43,7 +43,7 @@ How it gets the text:
 |---|---|
 | `index.html`, `style.css` | The app. Black background with Liquid Glass controls. |
 | `glass.js` | Liquid Glass effects: refraction in Chrome and Edge, buttons that swell, stretch after your finger and spring back as on iOS 26, and a highlight that follows your finger. Safari can't do the refraction, so on iPhone you get blur, tint and edge highlights instead. |
-| `splash.js` | The opening animation: the hole opens, the rabbit pops up, blinks and slips back in. With the airplane logo a book opens and the airplane flies out. Then placeholders shimmer for a moment where the buttons will be. A tap skips the intro. |
+| `splash.js` | The opening animation: the hole opens, the rabbit pops up, blinks and slips back in. With the airplane logo a book opens and the airplane flies out. A tap skips it. |
 | `app.js` | Buttons, preview, saving and settings. |
 | `lib/generate.js` | The prompt and the Claude API call. Edit the prompt here to change the writing style. The last 50 questions are sent with each request so topics don't repeat. |
 | `lib/learn.js` | Shuffle Advanced: works out from the posts' hashtags and views how likely each theme is. |
