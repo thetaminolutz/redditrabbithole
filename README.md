@@ -39,7 +39,7 @@ How it gets the text:
 
 | File | What it is |
 |---|---|
-| `index.html`, `style.css` | The app. Plain black background with Liquid Glass controls. |
+| `index.html`, `style.css` | The app. Black background with Liquid Glass controls. |
 | `glass.js` | Liquid Glass effects: refraction in Chrome and Edge, and a highlight that follows your finger. Safari can't do the refraction, so on iPhone you get blur, tint, edge highlights and the press animation. |
 | `splash.js` | The opening animation: the hole opens, the rabbit pops up, blinks and slips back in. A tap skips it. |
 | `app.js` | Buttons, preview, saving and settings. |
@@ -48,6 +48,7 @@ How it gets the text:
 | `lib/menu.js` | The topic menu's Liquid Glass: drawn with WebGL in a worker, so it can reach 120 frames a second on an iPhone (page scripts stop at 60). |
 | `lib/render.js` | Draws the slides on a canvas and adds "follow for daily slideshows" to the last one (🐰 with the rabbit, 🦊 otherwise). Long answers shrink until they fit, and text stays clear of the right 150 px and bottom 420 px where TikTok's buttons and caption sit. |
 | `lib/fox.js` | The fox: standing, walking and as a round picture. |
+| `lib/lava.js` | The orange lava lamp behind the app. It stands still while the topic menu is open and when the app is in the background. |
 | `lib/forest.js` | The night forest around the fox's cards. |
 | `lib/zip.js` | Builds the zip in the browser. |
 | `assets/` | `avatar_question.png` and `avatar_user.png` (transparent). Replace them to change the avatars. |

@@ -170,6 +170,7 @@
     over = true;
     document.body.classList.add('arriving');
     el.classList.add('done');
+    dispatchEvent(new Event('splashdone'));
     setTimeout(() => { el.remove(); show.stop(); }, 250);
     setTimeout(() => document.body.classList.remove('arriving'), 1700);
   }

@@ -1,10 +1,11 @@
 import {
   buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, queuePrompt, parsePasted, parseQueue, THEMES, getTheme, isSmart, setTheme,
-} from './lib/generate.js?v=61';
-import { renderPost, loadAssets } from './lib/render.js?v=61';
-import { liquidMenu } from './lib/menu.js?v=61';
-import { makeZip } from './lib/zip.js?v=61';
+} from './lib/generate.js?v=62';
+import { renderPost, loadAssets } from './lib/render.js?v=62';
+import { liquidMenu } from './lib/menu.js?v=62';
+import { lavaLamp } from './lib/lava.js?v=62';
+import { makeZip } from './lib/zip.js?v=62';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -363,7 +364,10 @@ function showTheme() {
   $('menuList').innerHTML = row('', 'Random') + row('smart', 'Smart Random') + '<hr>' + THEMES.map((t) => row(t.id, t.name)).join('');
   $('topic').classList.toggle('on', !!now);      // orange dots for a chosen theme
 }
-const openMenu = liquidMenu({ menu: $('menu'), button: $('topic'), back: $('menuBack') });
+const lava = lavaLamp($('lava'));
+if (document.querySelector('.splash:not(.done)')) addEventListener('splashdone', () => lava.light(), { once: true });
+else lava.light();
+const openMenu = liquidMenu({ menu: $('menu'), button: $('topic'), back: $('menuBack'), lava });
 $('topic').onclick = () => openMenu(true);
 addEventListener('resize', () => openMenu(false));
 document.addEventListener('visibilitychange', () => document.hidden && openMenu(false));
