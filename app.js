@@ -1,13 +1,14 @@
 import {
   buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, queuePrompt, parsePasted, parseQueue, THEMES, getTheme, isSmart, setTheme,
-} from './lib/generate.js?v=75';
-import { renderPost, loadAssets } from './lib/render.js?v=75';
-import { liquidMenu } from './lib/menu.js?v=75';
-import { lavaLamp } from './lib/lava.js?v=75';
-import { openStats, rememberTitle } from './lib/stats.js?v=75';
-import { squircle } from './lib/squircle.js?v=75';
-import { makeZip } from './lib/zip.js?v=75';
+} from './lib/generate.js?v=76';
+import { renderPost, loadAssets } from './lib/render.js?v=76';
+import { liquidMenu } from './lib/menu.js?v=76';
+import { lavaLamp } from './lib/lava.js?v=76';
+import { openStats, rememberTitle } from './lib/stats.js?v=76';
+import { squircle } from './lib/squircle.js?v=76';
+import { tapHaptic, slideHaptic } from './lib/haptics.js?v=76';
+import { makeZip } from './lib/zip.js?v=76';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -212,6 +213,7 @@ els.pasteSheet.onsubmit = (e) => {
   closeSheets();
   finishPaste(els.pasteBox.value);
 };
+$('pasteDone').onclick = () => els.pasteSheet.requestSubmit();
 els.pasteCancel.onclick = closeSheets;
 
 // Save to Photos through the iOS share sheet; zip as a fallback.
@@ -395,7 +397,8 @@ function showTheme() {
 const lava = lavaLamp($('lava'));
 if (document.querySelector('.splash:not(.done)')) addEventListener('splashdone', () => lava.light(), { once: true });
 else lava.light();
-const openMenu = liquidMenu({ menu: $('menu'), button: $('topic'), pill: $('options'), back: $('menuBack'), lava });
+const openMenu = liquidMenu({ menu: $('menu'), button: $('topic'), pill: $('options'), back: $('menuBack'), lava, onPlace: (scrolls) => menuHaptic?.rest(scrolls) });
+let menuHaptic = null;
 $('topic').onclick = () => openMenu(true);
 addEventListener('resize', () => openMenu(false));
 document.addEventListener('visibilitychange', () => document.hidden && openMenu(false));
@@ -406,6 +409,7 @@ $('menuBack').onclick = () => openMenu(false);
   let finger = null, over = null;
   const light = (row) => {
     if (row === over) return;
+    if (row && over) menuHaptic.tick();
     const spot = list.querySelector('i');
     if (row && !over) { spot.style.transition = 'none'; spot.style.translate = `0 ${row.offsetTop}px`; spot.offsetWidth; spot.style.transition = ''; }
     if (row) spot.style.translate = `0 ${row.offsetTop}px`;
@@ -423,7 +427,7 @@ $('menuBack').onclick = () => openMenu(false);
     if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) return null;
     return [...list.querySelectorAll('[data-theme]')].find((r) => { const b = r.getBoundingClientRect(); return e.clientY >= b.top && e.clientY < b.bottom; }) || null;
   };
-  list.addEventListener('pointerdown', (e) => { if (!e.isPrimary || e.button) return; finger = e.pointerId; list.setPointerCapture?.(finger); light(under(e)); });
+  list.addEventListener('pointerdown', (e) => { if (!e.isPrimary || e.button) return; finger = e.pointerId; if (e.pointerType === 'mouse') list.setPointerCapture(finger); light(under(e)); });
   list.addEventListener('pointermove', (e) => e.pointerId === finger && light(under(e)));
   list.addEventListener('pointerup', (e) => { if (e.pointerId !== finger) return; finger = null; const row = under(e); row ? choose(row) : light(null); });
   list.addEventListener('pointercancel', (e) => { if (e.pointerId === finger) { finger = null; light(null); } });
@@ -431,8 +435,12 @@ $('menuBack').onclick = () => openMenu(false);
 }
 document.addEventListener('keydown', (e) => e.key === 'Escape' && openMenu(false));
 showTheme();
+menuHaptic = slideHaptic($('menuList'));
 
-// ---------- name ----------
+// ---------- a small tap for every button ----------
+
+// (not for the link to the chat: a label on top would swallow it)
+for (const el of document.querySelectorAll('button.btn, .pill button, .row')) tapHaptic(el);
 
 
 // ---------- start ----------

@@ -14,10 +14,10 @@
 <link rel="icon" href="icons/icon-192.png?v=6">
 <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <title>Redditrabbithole</title>
-<link rel="stylesheet" href="style.css?v=75">
+<link rel="stylesheet" href="style.css?v=76">
 </head>
 <body>
-<script src="splash.js?v=75"></script>
+<script src="splash.js?v=76"></script>
 
 <canvas class="lava" id="lava" aria-hidden="true"></canvas>
 
@@ -25,11 +25,6 @@
   <header class="top">
     <div class="mark" id="mark" role="img" aria-label="redditrabbithole"></div>
     <div class="times" id="times" aria-label="Posting times (German time)"></div>
-    <button class="glass btn corner ears" id="ears" type="button" aria-label="Logo on slides" aria-pressed="false">
-      <svg class="i-rabbit" viewBox="0 0 24 24"><path d="M7.5 20 5.2 6.2a2.1 2.1 0 0 1 4.2-.6L11 20M16.5 20l2.3-13.8a2.1 2.1 0 0 0-4.2-.6L13 20"/></svg>
-      <svg class="i-plane" viewBox="0 0 24 24"><path d="M21 3 3.2 10.4l6 3.4ZM21 3 9.2 13.8l1 6.4 4.1-4.2 4 2.1Z"/></svg>
-      <svg class="i-plain" viewBox="0 0 24 24"><path d="M6.2 5.5h11.6a2.7 2.7 0 0 1 2.7 2.7v7.6a2.7 2.7 0 0 1-2.7 2.7H6.2a2.7 2.7 0 0 1-2.7-2.7V8.2a2.7 2.7 0 0 1 2.7-2.7ZM7.6 10.2h8.8M7.6 13.8h5.2"/></svg>
-    </button>
   </header>
 
   <section class="viewer">
@@ -77,6 +72,11 @@
   <button id="queue" type="button" aria-label="Make a queue of 5" aria-pressed="false">
     <svg class="i-queue" viewBox="0 0 24 24"><rect x="4.2" y="4.2" width="15.6" height="4.4" rx="2.2"/><path d="M3.25 14.2h17.5M3.25 19.8h17.5"/></svg>
   </button>
+  <button class="ears" id="ears" type="button" aria-label="Logo on slides" aria-pressed="false">
+    <svg class="i-rabbit" viewBox="0 0 24 24"><path d="M7.5 20 5.2 6.2a2.1 2.1 0 0 1 4.2-.6L11 20M16.5 20l2.3-13.8a2.1 2.1 0 0 0-4.2-.6L13 20"/></svg>
+    <svg class="i-plane" viewBox="0 0 24 24"><path d="M21 3 3.2 10.4l6 3.4ZM21 3 9.2 13.8l1 6.4 4.1-4.2 4 2.1Z"/></svg>
+    <svg class="i-plain" viewBox="0 0 24 24"><path d="M6.2 5.5h11.6a2.7 2.7 0 0 1 2.7 2.7v7.6a2.7 2.7 0 0 1-2.7 2.7H6.2a2.7 2.7 0 0 1-2.7-2.7V8.2a2.7 2.7 0 0 1 2.7-2.7ZM7.6 10.2h8.8M7.6 13.8h5.2"/></svg>
+  </button>
 </div>
 
 <nav class="tabs glass" id="tabs" aria-label="Sections">
@@ -96,6 +96,9 @@
   <symbol id="s-comments" viewBox="0 0 24 24"><path d="M12 4.500c4.700 0 8.500 3.100 8.500 7s-3.800 7-8.500 7c-1 0-2-.1-2.900-.4L4.800 20l1.100-3.600c-1.500-1.300-2.400-3-2.400-4.900 0-3.900 3.800-7 8.500-7Z"/></symbol>
   <symbol id="s-shares" viewBox="0 0 24 24"><path d="M13.500 5 20.500 11.500 13.500 18v-4c-4.500 0-7.500 1.300-10 4.500.5-5.500 3.800-9 10-9.500Z"/></symbol>
   <symbol id="s-best" viewBox="0 0 24 24"><path d="M7.500 4.500h9V10a4.500 4.500 0 0 1-9 0ZM7.500 6H4.300v1.500a3.200 3.200 0 0 0 3.300 3.200M16.500 6h3.200v1.500a3.200 3.200 0 0 1-3.300 3.200M12 14.500v5M8.500 19.500h7"/></symbol>
+  <symbol id="s-day" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3.5"/><path d="M8.500 3.500v3.200M15.500 3.500v3.200M10.700 11.300 12.500 10v6.500"/></symbol>
+  <symbol id="s-week" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3.5"/><path d="M8.500 3.500v3.200M15.500 3.500v3.200M9.700 10.200h4.700l-2.900 6.400"/></symbol>
+  <symbol id="s-all" viewBox="0 0 24 24"><path d="M12 12c-1.800-2.600-3.300-3.800-5-3.800a3.800 3.800 0 0 0 0 7.600c1.700 0 3.200-1.200 5-3.800s3.300-3.800 5-3.800a3.800 3.800 0 0 1 0 7.600c-1.700 0-3.200-1.200-5-3.800Z"/></symbol>
   <symbol id="s-new" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.500V12l3 2"/></symbol>
 </defs></svg>
 <section class="stats" id="statsPage" aria-label="Stats" hidden>
@@ -110,6 +113,11 @@
     </div>
     <p class="s-big"><b id="sBig">–</b><span id="sMore"></span></p>
     <svg class="s-chart" id="sChart" viewBox="0 0 320 130" role="img" hidden></svg>
+    <div class="s-pick" id="ranges" style="--n:3">
+      <button type="button" data-range="day" aria-label="Per day"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-day"/></svg></button>
+      <button type="button" data-range="week" aria-label="Per week"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-week"/></svg></button>
+      <button type="button" data-range="all" aria-label="All time"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-all"/></svg></button>
+    </div>
   </div>
   <div class="s-tiles">
     <div class="glass s-card" role="group" aria-label="Posts"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-posts"/></svg><b id="sPosts">–</b></div>
@@ -136,7 +144,7 @@
   <textarea id="pasteBox" rows="6" placeholder="Hold here, then tap Paste" aria-label="Claude's reply" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
   <div class="sheet-actions">
     <button class="glass btn side" id="pasteCancel" type="button" aria-label="Cancel"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-    <button class="glass btn side orange" type="submit" aria-label="Make slides"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
+    <button class="glass btn side orange" id="pasteDone" type="button" aria-label="Make slides"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
   </div>
 </form>
 
@@ -155,7 +163,7 @@
     el.hidden = false;
   });
 </script>
-<script src="glass.js?v=75"></script>
-<script type="module" src="app.js?v=75"></script>
+<script src="glass.js?v=76"></script>
+<script type="module" src="app.js?v=76"></script>
 </body>
 </html>

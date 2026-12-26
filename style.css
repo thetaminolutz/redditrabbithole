@@ -102,8 +102,9 @@ button { font: inherit; color: inherit; }
 /* Symbols and lines in the accent carry the gradient too */
 .one { stop-color: var(--orange); }
 .two { stop-color: var(--orange-2); }
-:is(#queue, .corner, .s-pick button)[aria-pressed="true"] svg, #topic.on svg, .menu-list svg, .row svg, .s-tiles svg { stroke: url(#rainbow); }
-.mark path + path { fill: url(#rainbowWord); }
+:is(#queue, .ears, .s-pick button)[aria-pressed="true"] svg, #topic.on svg, .menu-list svg, .row svg, .s-tiles svg { stroke: url(#rainbow) var(--orange); }
+/* The second colour is never seen, but because it changes Safari paints the gradient again */
+.mark path + path { fill: url(#rainbowWord) var(--orange); }
 svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .side { width: 52px; height: 52px; }
 .side svg { width: 22px; height: 22px; }
@@ -155,16 +156,16 @@ body:not(.loading, .waiting, .queued):is(.home, :not(.queue-on)) .primary .i-cop
 .home:not(.waiting) .side.left { translate: 78px 0; }
 .home:not(.waiting) .side.right { translate: -78px 0; }
 .home:not(.waiting) .bar .side { scale: .4; opacity: 0; pointer-events: none; }
-/* Under the main button on the start screen: ⋯ = topic, and queue on or off, in one piece of glass. Gone once a prompt is copied. */
+/* Under the main button on the start screen: ⋯ = topic, queue on or off, and the logo, in one piece of glass. Gone once a prompt is copied. */
 .pill {
   position: fixed;
-  left: calc(50% - 62px);
+  left: calc(50% - 81px);
   bottom: calc(var(--home-y) - 140px);
-  width: 124px;
+  width: 162px;
   height: 50px;
   z-index: 10;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr;
 }
 .pill button {
   display: grid;
@@ -183,7 +184,7 @@ body:not(.loading, .waiting, .queued):is(.home, :not(.queue-on)) .primary .i-cop
 .pill #topic svg { stroke-width: 3; }
 body:not(.home) .pill, .waiting .pill { scale: .4; opacity: 0; pointer-events: none; }
 /* The topic menu comes out of it */
-.pill.melted { opacity: 0; transition: none; }
+.pill.melted { visibility: hidden; }
 .i-queue { stroke-linecap: butt; }
 /* ---------- The two sections, always at the bottom: the same distance to the edge on three sides ---------- */
 .tabs {
@@ -247,11 +248,7 @@ main {
 .mark { padding-bottom: 8px; }
 .mark svg { display: block; width: 216px; height: auto; stroke: none; }
 
-/* The logo, top right: orange = on */
-.corner { position: absolute; top: calc(30px + var(--safe-t)); width: 40px; height: 40px; color: rgba(255, 255, 255, .5); }
-.corner svg { width: 22px; height: 22px; }
-.corner[aria-pressed="true"] { color: var(--orange); box-shadow: 0 0 18px rgba(var(--rgb), .4); }
-.ears { right: 16px; display: grid; place-items: center; }
+/* The logo: only the chosen one shows */
 .ears svg { grid-area: 1 / 1; transition: opacity .2s, scale .3s; }
 .ears svg { opacity: 0; scale: .4; }
 .ears[data-logo="rabbit"] .i-rabbit, .ears[data-logo="plane"] .i-plane, .ears[data-logo=""] .i-plain { opacity: 1; scale: 1; }
@@ -260,10 +257,11 @@ main {
 .menu-back { position: fixed; inset: 0; z-index: 14; }
 .menu { position: fixed; top: 0; left: 0; z-index: 15; padding: 16px; pointer-events: none; }
 .menu canvas { position: absolute; left: 0; bottom: 0; }
+.menu.leaving canvas { opacity: 0; transition: opacity .16s ease; }
 .menu-list {
   position: relative;
   width: 250px;
-  max-height: calc(var(--room, 80dvh) - max(14px, var(--safe-t)));
+  max-height: var(--room, 80dvh);
   padding: 8px 0;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -284,7 +282,7 @@ main {
   gap: 10px;
   width: 100%;
   position: relative;
-  height: 36px; /* all rows fit, so nothing scrolls */
+  height: 38px;
   padding: 0 18px 0 16px;
   border: 0;
   background: none;
@@ -295,12 +293,12 @@ main {
   -webkit-user-select: none;
 }
 /* The row under the finger, measured from the Notes app: a capsule as high as the row, 10 points from the sides. It follows the finger. */
-.menu-list > i { position: absolute; left: 10px; right: 10px; top: 0; height: 36px; border-radius: 18px; background: rgba(255, 255, 255, .125); opacity: 0; transition: opacity .2s ease; }
+.menu-list > i { position: absolute; left: 10px; right: 10px; top: 0; height: 38px; border-radius: 19px; background: rgba(255, 255, 255, .125); opacity: 0; transition: opacity .2s ease; }
 .menu-list > i.on { opacity: 1; transition: opacity .06s ease, translate .22s cubic-bezier(.25, 1.15, .5, 1); }
 .menu-list svg { flex: none; width: 18px; height: 18px; stroke-width: 2.4; color: var(--orange); visibility: hidden; }
 .menu-list [aria-checked="true"] { font-weight: 600; }
 .menu-list [aria-checked="true"] svg { visibility: visible; }
-.menu-list hr { height: 1px; margin: 7px 24px; border: 0; background: rgba(255, 255, 255, .12); }
+.menu-list hr { height: 1px; margin: 8px 24px; border: 0; background: rgba(255, 255, 255, .12); }
 
 .times {
   display: flex;
@@ -415,7 +413,7 @@ main { transition: opacity .3s ease, scale .5s cubic-bezier(.3, 1.2, .5, 1); }
 .stats.empty > .s-none { display: grid; }
 .s-card { --r: 30px; padding: 16px; }
 #sProblem { padding: 14px 18px; color: var(--orange); text-align: center; text-decoration: none; font-weight: 600; }
-/* Pick one: the light piece of glass slides under it */
+/* Pick one: the dark field slides under it */
 .s-pick { position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr); height: 40px; border-radius: 20px; background: rgba(255, 255, 255, .07); touch-action: pan-y; }
 .s-pick::before {
   content: "";
@@ -423,8 +421,7 @@ main { transition: opacity .3s ease, scale .5s cubic-bezier(.3, 1.2, .5, 1); }
   inset: 3px auto 3px 3px;
   width: calc((100% - 6px) / var(--n));
   border-radius: 17px;
-  background: rgba(255, 255, 255, .15);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
+  background: rgba(12, 12, 12, .62);
   translate: calc(var(--at, 0) * 100%) 0;
   transition: translate .45s cubic-bezier(.3, 1.3, .5, 1);
 }
@@ -442,10 +439,15 @@ main { transition: opacity .3s ease, scale .5s cubic-bezier(.3, 1.2, .5, 1); }
 .s-chart { display: block; width: 100%; margin-top: 10px; overflow: visible; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .s-chart .area { fill: url(#wash); stroke: none; }
 .s-chart { color: var(--orange); }
-.s-chart .line { stroke: url(#rainbowLine); stroke-width: 2; }
+.s-chart .line { stroke: url(#rainbowLine) var(--orange); stroke-width: 2; }
 .s-chart .base { stroke: rgba(255, 255, 255, .12); stroke-width: 1; }
 .s-chart .cross { stroke: rgba(255, 255, 255, .4); stroke-width: 1; opacity: 0; }
 .s-chart .on .cross { opacity: 1; }
+.s-chart .col { fill: url(#rainbowLine) var(--orange); stroke: none; opacity: .38; }
+.s-chart .col.now { opacity: 1; }
+.s-chart .col.less { fill: rgba(255, 255, 255, .4); }
+.s-chart .none { fill: rgba(255, 255, 255, .12); stroke: none; }
+#ranges { margin-top: 14px; }
 .s-chart circle { fill: var(--orange-2); stroke: #1d1d1d; stroke-width: 2; }
 .s-chart text { fill: rgba(255, 255, 255, .6); stroke: none; font-size: 11px; }
 .s-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
@@ -504,7 +506,6 @@ main { transition: opacity .3s ease, scale .5s cubic-bezier(.3, 1.2, .5, 1); }
 .arriving .mark { animation: fade .6s .2s ease-out backwards; }
 .arriving.home .tabs { animation: rise-in .7s .5s cubic-bezier(.3, 1.4, .5, 1) backwards; }
 .arriving.home .pill { animation: pop .6s .55s cubic-bezier(.3, 1.9, .5, 1) backwards; }
-.arriving .corner { animation: pop .6s .75s cubic-bezier(.3, 1.9, .5, 1) backwards; }
 .arriving .times span { animation: drop .5s calc(.35s + var(--i) * .07s) cubic-bezier(.3, 1.6, .5, 1) backwards; }
 .arriving :is(.viewer, .caption) { animation: rise-in .7s .3s cubic-bezier(.3, 1.4, .5, 1) backwards; }
 @keyframes pop { from { scale: 0; } }
