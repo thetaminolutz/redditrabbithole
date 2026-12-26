@@ -14,10 +14,10 @@
 <link rel="icon" href="icons/icon-192.png?v=6">
 <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <title>Redditrabbithole</title>
-<link rel="stylesheet" href="style.css?v=82">
+<link rel="stylesheet" href="style.css?v=83">
 </head>
 <body>
-<script src="splash.js?v=82"></script>
+<script src="splash.js?v=83"></script>
 
 <canvas class="lava" id="lava" aria-hidden="true"></canvas>
 
@@ -104,6 +104,7 @@
 <section class="stats" id="statsPage" aria-label="Stats" hidden>
   <div class="s-none" role="img" aria-label="No stats yet"><svg viewBox="0 0 24 24"><path d="M5.5 19v-5M12 19V5M18.5 19v-9.5"/></svg></div>
   <time id="sUpdated" aria-label="Updated"></time>
+  <svg class="s-ring" id="sRing" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9" pathLength="1"/></svg>
   <a class="glass s-card" id="sProblem" href="tracker.html" hidden><span>TikTok needs a new login</span></a>
   <div class="glass s-card">
     <div class="s-pick" id="kinds" style="--n:3">
@@ -139,6 +140,22 @@
   <div class="menu-list" id="menuList"></div>
 </div>
 
+<div class="scrim soft" id="postBack" hidden></div>
+<section class="sheet glass post" id="postSheet" role="dialog" aria-modal="true" aria-labelledby="pName" tabindex="-1" hidden>
+  <i class="grab" aria-hidden="true"></i>
+  <header>
+    <div><h2 id="pName"></h2><time id="pTime"></time></div>
+    <a class="glass btn" id="pOpen" target="_blank" rel="noopener" aria-label="Open on TikTok"><svg viewBox="0 0 24 24"><path d="M7.5 16.5 16.5 7.5M9 7.500h7.500V15"/></svg></a>
+  </header>
+  <p class="s-big"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-views"/></svg><b id="pBig"></b><span id="pMore"></span></p>
+  <svg class="s-chart" id="pChart" viewBox="0 0 320 130" role="img"></svg>
+  <div class="p-tiles">
+    <div role="group" aria-label="Likes"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-heart"/></svg><b id="pLikes"></b></div>
+    <div role="group" aria-label="Comments"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-comments"/></svg><b id="pComments"></b></div>
+    <div role="group" aria-label="Shares"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-shares"/></svg><b id="pShares"></b></div>
+  </div>
+</section>
+
 <div class="scrim" id="scrim" hidden></div>
 <form class="sheet glass" id="pasteSheet" hidden>
   <textarea id="pasteBox" rows="6" placeholder="Hold here, then tap Paste" aria-label="Claude's reply" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
@@ -163,7 +180,7 @@
     el.hidden = false;
   });
 </script>
-<script src="glass.js?v=82"></script>
-<script type="module" src="app.js?v=82"></script>
+<script src="glass.js?v=83"></script>
+<script type="module" src="app.js?v=83"></script>
 </body>
 </html>

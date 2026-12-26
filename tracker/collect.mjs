@@ -83,9 +83,14 @@ function update(old = {}, { user, posts }, now) {
     ...count,
     history: thin([...(old.history || []), [now, count.followers, count.likes, views]], now), // [time, followers, likes, views]
     posts: posts.map((p) => {
-      const recent = (before.get(p.id)?.recent || []).filter(([t]) => now - t < DAY + HOUR);
-      // about one sample an hour of the last day, for posts of the last two weeks
-      if (now - p.create_time < 14 * DAY && (!recent.length || now - recent.at(-1)[0] > 0.8 * HOUR)) recent.push([now, p.view_count || 0]);
+      // Its views over time: every hour for the last day, then every six hours, after two weeks one a day, for two months
+      const slots = new Set(), old = p.create_time + 14 * DAY < now;
+      const recent = (before.get(p.id)?.recent || []).filter(([t]) => {
+        if (now - t < DAY + HOUR) return true;
+        const slot = now - t < 14 * DAY ? 'q' + Math.floor(t / (6 * HOUR)) : 'd' + Math.floor(t / DAY);
+        return !slots.has(slot) && slots.add(slot);
+      });
+      if (now - p.create_time < 60 * DAY && (!recent.length || now - recent.at(-1)[0] > (old ? 23 : 0.8) * HOUR)) recent.push([now, p.view_count || 0]);
       return {
         id: p.id, title: (p.title || p.video_description || '').slice(0, 160), time: p.create_time, url: p.share_url,
         views: p.view_count || 0, likes: p.like_count || 0, comments: p.comment_count || 0, shares: p.share_count || 0, recent,

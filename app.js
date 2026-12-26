@@ -1,14 +1,15 @@
 import {
   buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, queuePrompt, parsePasted, parseQueue, THEMES, getTheme, isSmart, isAdvanced, setTheme,
-} from './lib/generate.js?v=82';
-import { renderPost, loadAssets } from './lib/render.js?v=82';
-import { liquidMenu } from './lib/menu.js?v=82';
-import { lavaLamp } from './lib/lava.js?v=82';
-import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=82';
-import { squircle } from './lib/squircle.js?v=82';
-import { tapHaptic, slideHaptic } from './lib/haptics.js?v=82';
-import { makeZip } from './lib/zip.js?v=82';
+} from './lib/generate.js?v=83';
+import { renderPost, loadAssets } from './lib/render.js?v=83';
+import { liquidMenu } from './lib/menu.js?v=83';
+import { lavaLamp } from './lib/lava.js?v=83';
+import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=83';
+import { toast } from './lib/toast.js?v=83';
+import { squircle } from './lib/squircle.js?v=83';
+import { tapHaptic, slideHaptic } from './lib/haptics.js?v=83';
+import { makeZip } from './lib/zip.js?v=83';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -176,6 +177,7 @@ async function copyPrompt(kind) {
   // Copy synchronously first: once the chat opens, this page loses focus and iOS refuses a late copy.
   const copied = copySync(prompt) || (await copyText(prompt));
   if (!copied) return showError('Could not copy. Try again.');
+  toast('copy', 'Copied');
   // Still inside the same tap, so Safari doesn't block it as a pop-up.
   openLink(chatLink());
   awaiting = kind;
@@ -240,6 +242,7 @@ els.save.onclick = async () => {
   if (navigator.canShare && navigator.canShare({ files: shareFiles })) {
     try {
       await navigator.share({ files: shareFiles });
+      toast('save', 'Saved');
     } catch (err) {
       if (err.name !== 'AbortError') showError(err.message);
     }
@@ -258,6 +261,7 @@ async function downloadZip() {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  toast('save', 'Saved');
 }
 
 // Copies right away with a hidden text box (works on iOS while the tap is still active).
@@ -311,6 +315,7 @@ for (const row of document.querySelectorAll('[data-copy]')) {
   row.onclick = async () => {
     if (!(await copyText(els[row.dataset.copy].textContent))) return showError('Could not copy. Try again.');
     row.classList.add('copied');
+    toast('copy', 'Copied');
     clearTimeout(timer);
     timer = setTimeout(() => row.classList.remove('copied'), 1600);
   };
@@ -436,7 +441,9 @@ $('menuBack').onclick = () => openMenu(false);
 }
 document.addEventListener('keydown', (e) => e.key === 'Escape' && openMenu(false));
 showTheme();
-if (isAdvanced()) loadStats();
+// The newest numbers, for Shuffle Advanced and for milestones; after the intro, so the rabbit has the stage.
+if (document.querySelector('.splash:not(.done)')) addEventListener('splashdone', () => setTimeout(loadStats, 1800), { once: true });
+else loadStats();
 menuHaptic = slideHaptic($('menuList'));
 
 // ---------- a small tap for every button ----------

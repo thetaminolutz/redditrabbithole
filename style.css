@@ -102,7 +102,7 @@ button { font: inherit; color: inherit; }
 /* Symbols and lines in the accent carry the gradient too */
 .one { stop-color: var(--orange); }
 .two { stop-color: var(--orange-2); }
-:is(#queue, .ears, .s-pick button)[aria-pressed="true"] svg, #topic.on svg, .menu-list svg, .row svg, .s-tiles svg { stroke: url(#rainbow) var(--orange); }
+:is(#queue, .ears, .s-pick button)[aria-pressed="true"] svg, #topic.on svg, .menu-list svg, .row svg, .s-tiles svg, .p-tiles svg, .s-big svg, .s-ring, .toast .yes, .party p svg { stroke: url(#rainbow) var(--orange); }
 /* The second colour is never seen, but because it changes Safari paints the gradient again */
 .mark path + path { fill: url(#rainbowWord) var(--orange); }
 svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -433,14 +433,15 @@ main { transition: opacity .3s ease, scale .5s cubic-bezier(.3, 1.2, .5, 1); }
 .s-pick button[aria-pressed="true"] { color: var(--orange); }
 .s-pick svg { width: 21px; height: 21px; }
 .s-big { display: flex; align-items: baseline; gap: 10px; margin: 16px 4px 0; line-height: 1.1; }
-.s-big b { font-size: 40px; font-weight: 700; letter-spacing: -.02em; color: var(--cream); }
-.s-big span { font-size: 16px; font-weight: 600; color: rgba(255, 255, 255, .6); }
+.s-big b { --ink: var(--cream); font-size: 40px; font-weight: 700; letter-spacing: -.02em; color: var(--cream); }
+.s-big > span { font-size: 16px; font-weight: 600; color: rgba(255, 255, 255, .6); }
 .s-big .plus { color: var(--cream); }
 .s-big .plus::before { content: "\25B2"; margin-right: 5px; font-size: 11px; vertical-align: 2px; color: var(--orange); }
 .s-chart { display: block; width: 100%; margin-top: 10px; overflow: visible; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-.s-chart .area { fill: url(#wash); stroke: none; }
+.s-chart .area { stroke: none; }
 .s-chart { color: var(--orange); }
 .s-chart .line { stroke: url(#rainbowLine) var(--orange); stroke-width: 2; }
+.s-chart .guess { stroke-dasharray: .1 5; opacity: .7; }
 .s-chart .base { stroke: rgba(255, 255, 255, .12); stroke-width: 1; }
 .s-chart .cross { stroke: rgba(255, 255, 255, .4); stroke-width: 1; opacity: 0; }
 .s-chart .on .cross { opacity: 1; }
@@ -454,6 +455,7 @@ main { transition: opacity .3s ease, scale .5s cubic-bezier(.3, 1.2, .5, 1); }
 .s-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .s-tiles .s-card { --r: 26px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 6px 12px; }
 .s-tiles svg { width: 21px; height: 21px; color: var(--orange); }
+.s-tiles b, .p-tiles b { --ink: var(--text); }
 .s-tiles b { font-size: 18px; font-weight: 600; }
 .s-list {
   margin-top: 8px;
@@ -467,14 +469,118 @@ main { transition: opacity .3s ease, scale .5s cubic-bezier(.3, 1.2, .5, 1); }
 .s-list::-webkit-scrollbar { display: none; }
 .s-list.above { --up: 32px; }
 .s-list.below { --down: 32px; }
-.s-list a { display: grid; grid-template-columns: 1fr auto; gap: 1px 12px; padding: 10px 4px; color: inherit; text-decoration: none; touch-action: pan-y; }
-.s-list a:active { opacity: .6; }
+.s-list button { display: grid; grid-template-columns: 1fr auto; gap: 1px 12px; padding: 10px 4px; width: 100%; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; touch-action: pan-y; }
+.s-list button:active { opacity: .6; }
 .s-list span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 500; }
 .s-list b { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
 .s-list small { font-size: 12px; color: rgba(255, 255, 255, .6); font-variant-numeric: tabular-nums; }
 .s-list .hearts { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
 .s-list .hearts svg { width: 12px; height: 12px; stroke-width: 2.2; }
 .s-list i { grid-column: 1 / -1; height: 3px; margin-top: 6px; border-radius: 2px; background: linear-gradient(90deg, var(--orange), var(--orange-2)) 0 / calc(var(--part) * 100%) 100% no-repeat, rgba(255, 255, 255, .08); }
+
+/* Digits that roll (lib/roll.js): every one is a strip from 0 to 9 behind a window */
+.roll { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.roll span { all: unset; }
+.roll .digit { display: inline-block; position: relative; color: transparent; -webkit-mask: linear-gradient(transparent, #000 14%, #000 88%, transparent); mask: linear-gradient(transparent, #000 14%, #000 88%, transparent); }
+.roll .digit i {
+  position: absolute; inset: 0 0 auto;
+  white-space: pre; text-align: center; font-style: normal;
+  color: var(--ink, inherit);
+  transform: translateY(calc(var(--to, 0) * -10%));
+  transition: transform .9s var(--wait, 0ms) cubic-bezier(.2, 1.12, .35, 1);
+}
+.roll.still .digit i { transition: none; }
+
+/* Pulled down: the time makes room for a ring */
+.stats > .s-ring { position: absolute; top: calc(38px + var(--safe-t)); left: 50%; width: 24px; height: 24px; margin-left: -12px; stroke-width: 2.4; opacity: 0; translate: none; rotate: -90deg; pointer-events: none; }
+.s-ring circle:first-child { stroke: rgba(255, 255, 255, .14); }
+.s-ring circle:last-child { stroke-dasharray: var(--k, 0) 2; }
+.stats-open .stats:is(.pulled, .refreshing) > time { opacity: 0; transition-duration: .12s; }
+.stats-open .stats > .s-ring { opacity: 0; translate: none; transition: opacity .2s; }
+.stats-open .stats:is(.pulled, .refreshing) > .s-ring { opacity: 1; }
+.stats.refreshing > .s-ring { animation: turn .8s linear infinite; }
+.stats.refreshing > .s-ring circle:last-child { stroke-dasharray: .3 2; }
+@keyframes turn { from { rotate: -90deg; } to { rotate: 270deg; } }
+
+/* ---------- One slideshow close up (lib/post.js) ---------- */
+.scrim.soft { transition: opacity .3s ease; animation: fade .3s ease; }
+.scrim.leaving { opacity: 0; }
+.post { gap: 0; padding: 10px 18px 18px; touch-action: none; user-select: none; -webkit-user-select: none; outline: none; background: rgba(36, 36, 38, .86); -webkit-backdrop-filter: blur(20px) saturate(150%); backdrop-filter: blur(20px) saturate(150%); }
+.post.dragged { transition: none; }
+.post.leaving { translate: 0 calc(100% + 60px); transition: translate .3s cubic-bezier(.5, 0, .8, .4); }
+.grab { align-self: center; width: 36px; height: 5px; margin-bottom: 12px; border-radius: 3px; background: rgba(255, 255, 255, .24); }
+.post header { display: flex; align-items: center; gap: 12px; }
+.post header div { flex: 1; min-width: 0; }
+.post h2 { margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 19px; font-weight: 600; line-height: 1.3; }
+.post time { font-size: 13px; color: rgba(255, 255, 255, .6); font-variant-numeric: tabular-nums; }
+.post header a { width: 44px; height: 44px; }
+.post header a svg { width: 21px; height: 21px; }
+.post .s-big { margin: 14px 0 0; }
+.s-big svg { align-self: center; width: 26px; height: 26px; margin-right: -2px; }
+.p-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+.p-tiles > div { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 13px 6px 11px; border-radius: 22px; background: rgba(255, 255, 255, .07); }
+.p-tiles svg { width: 21px; height: 21px; }
+.p-tiles b { font-size: 17px; font-weight: 600; }
+
+/* ---------- Done: a glass bubble from the top (lib/toast.js) ---------- */
+.toast {
+  position: fixed;
+  top: calc(8px + var(--safe-t));
+  left: 50%;
+  z-index: 60;
+  display: flex;
+  gap: 8px;
+  height: 44px;
+  padding: 0 17px;
+  align-items: center;
+  transform: translateX(-50%);
+  translate: 0 -70px;
+  scale: .5;
+  opacity: 0;
+  pointer-events: none;
+  background: rgba(52, 52, 54, .8);
+  transition: translate .35s ease-in, scale .35s ease-in, opacity .25s .08s ease;
+}
+.toast.on { translate: 0 0; scale: 1; opacity: 1; transition: translate .55s var(--spring), scale .55s var(--spring), opacity .15s ease; }
+.toast svg { width: 22px; height: 22px; }
+.toast .yes { stroke-width: 2.6; stroke-dasharray: 22; }
+.toast.on .yes { animation: write .4s .22s ease-out backwards; }
+@keyframes write { from { stroke-dashoffset: 22; } }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ---------- A milestone (lib/milestone.js) ---------- */
+.party {
+  position: fixed; inset: 0; z-index: 50;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+  background: rgba(0, 0, 0, .62);
+  -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
+  animation: fade .35s ease;
+  transition: opacity .35s .45s ease;
+  cursor: pointer;
+}
+.p-scene { position: relative; width: min(300px, 74vw); }
+.p-scene svg { position: relative; display: block; width: 100%; overflow: visible; }
+.p-hole { transform-origin: 256px 372px; animation: hole .6s .1s cubic-bezier(.3, 1.8, .5, 1) backwards; }
+@keyframes hole { from { transform: scale(0); } }
+.p-paws { animation: paws .3s .95s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+@keyframes paws { from { transform: translateY(34px); opacity: 0; } }
+.eye { animation: blink 3.6s 1.8s infinite; }
+@keyframes blink { 0%, 5%, 100% { transform: none; } 2.5% { transform: scaleY(.08); } }
+.p-scene i {
+  position: absolute; left: 50%; top: 55%;
+  width: var(--s); height: var(--s); margin: calc(var(--s) / -2);
+  border-radius: 50%;
+  background: hsl(var(--h) 100% 58%);
+  opacity: 0;
+  animation: burst 1.3s calc(.62s + var(--late)) cubic-bezier(.1, .75, .3, 1);
+}
+@keyframes burst { 0% { transform: rotate(var(--a)) translateX(30px) scale(.4); opacity: 0; } 12% { opacity: 1; } 60% { opacity: 1; } 100% { transform: rotate(var(--a)) translateX(var(--far)) scale(.7); opacity: 0; } }
+.party p { display: flex; align-items: center; gap: 12px; margin: 0; animation: fade .4s .6s ease backwards; }
+.party p svg { width: 38px; height: 38px; }
+.party b { --ink: var(--cream); font-size: 60px; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; color: var(--cream); }
+.party.leaving { opacity: 0; }
+.party.leaving .p-paws { transform: translateY(40px); opacity: 0; transition: transform .25s .1s ease-in, opacity .2s .15s; animation: none; }
+.party.leaving .p-hole { transform: scale(0); transition: transform .3s .42s ease-in; animation: none; }
 
 /* ---------- Paste box, when the clipboard can't be read ---------- */
 .scrim { position: fixed; inset: 0; z-index: 20; background: rgba(0, 0, 0, .6); }
@@ -529,4 +635,5 @@ main { transition: opacity .3s ease, scale .5s cubic-bezier(.3, 1.2, .5, 1); }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
+  .p-scene i { animation: none; }
 }
