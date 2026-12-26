@@ -1,15 +1,15 @@
 import {
   buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, queuePrompt, parsePasted, parseQueue, THEMES, getTheme, isSmart, isAdvanced, setTheme,
-} from './lib/generate.js?v=83';
-import { renderPost, loadAssets } from './lib/render.js?v=83';
-import { liquidMenu } from './lib/menu.js?v=83';
-import { lavaLamp } from './lib/lava.js?v=83';
-import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=83';
-import { toast } from './lib/toast.js?v=83';
-import { squircle } from './lib/squircle.js?v=83';
-import { tapHaptic, slideHaptic } from './lib/haptics.js?v=83';
-import { makeZip } from './lib/zip.js?v=83';
+} from './lib/generate.js?v=84';
+import { renderPost, loadAssets } from './lib/render.js?v=84';
+import { liquidMenu } from './lib/menu.js?v=84';
+import { lavaLamp } from './lib/lava.js?v=84';
+import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=84';
+import { toast } from './lib/toast.js?v=84';
+import { squircle } from './lib/squircle.js?v=84';
+import { tapHaptic, slideHaptic } from './lib/haptics.js?v=84';
+import { makeZip } from './lib/zip.js?v=84';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -63,7 +63,7 @@ async function show(newPost) {
   els.track.innerHTML = urls
     .map((src, i) => `<div class="slide"><img src="${src}" alt="Slide ${i + 1}" draggable="false"></div>`)
     .join('');
-  els.dots.innerHTML = '<i></i>'.repeat(urls.length) + '<b></b>';
+  els.dots.innerHTML = '<i></i>'.repeat(urls.length);
   squircle(els.track);
   const first = els.track.querySelector('img');
   const ready = () => { layout(); els.track.scrollLeft = 0; updateDots(); };
@@ -346,8 +346,7 @@ function updateDots() {
     const c = imgs[i].offsetLeft + imgs[i].offsetWidth / 2;
     if (Math.abs(c - mid) < best) { best = Math.abs(c - mid); idx = i; }
   }
-  const dot = els.dots.querySelector('b');
-  if (dot) dot.style.translate = `${(idx - (imgs.length - 1) / 2) * 12}px 0`;
+  [...els.dots.children].forEach((dot, i) => dot.classList.toggle('now', i === idx));
 }
 els.track.addEventListener('scroll', () => requestAnimationFrame(updateDots), { passive: true });
 
