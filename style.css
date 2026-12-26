@@ -81,8 +81,16 @@ button { font: inherit; color: inherit; }
   touch-action: none; /* a finger that moves away belongs to the button, not to scrolling */
 }
 /* Glass lights up under the finger. How it swells and stretches: glass.js */
-.btn::after { background: radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, .3), rgba(255, 255, 255, .08) 70%) 0 0 / 0 0 no-repeat; }
-.btn.held::after { background-size: 100% 100%; }
+.btn::after, .caption::after {
+  background: rgba(255, 255, 255, 0);
+  transition: background-color .06s ease-out;
+}
+/* On in 150 ms: all of it a little brighter, plus a wide, faint sheen where the finger is. Off in 60. */
+.btn.held::after, .caption.held::after {
+  background-color: rgba(255, 255, 255, .14);
+  background-image: radial-gradient(circle 70px at var(--mx) var(--my), rgba(255, 255, 255, .07), transparent);
+  transition-duration: .15s;
+}
 .btn:disabled { cursor: default; pointer-events: none; }
 svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .side { width: 52px; height: 52px; }

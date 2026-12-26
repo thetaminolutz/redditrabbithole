@@ -103,11 +103,12 @@
   }
 
   // ---------- Under the finger ----------
-  // As measured on iOS 26: a pressed button grows by about 17 points whatever its size (a little calmer here). While the finger moves away the
-  // glass stretches towards it, gets a little thinner across and leans along; let go, it springs back with a wobble.
+  // Values measured on real iOS 26 buttons at 120 frames a second (liquid_glass_widgets on pub.dev, MIT): a pressed button
+  // grows by 17 points whatever its size. A finger that moves away only makes it tremble: about 5 % longer towards the
+  // finger, as much thinner across, a few points along. Let go, it snaps back a little too far and settles.
   // Every spring is worked out ahead and handed over as one animation, so the display can run it at 120 frames a second.
-  const GROW = 13, LONGER = .09, THINNER = .05, LEAN = 6, REACH = 110;
-  const FAST = [.25, .25], FOLLOW = [.16, .05], BACK = [.3, .35], WOBBLE = [.42, .35]; // seconds, bounce
+  const GROW = 17, STRETCH = .1, LEAN = .15;
+  const FAST = [.25, .25], FOLLOW = [.15, .001], BACK = [.28, .45], HOME = [.5, .3]; // seconds, bounce
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const springs = new WeakMap();
   let held = null;
@@ -118,22 +119,22 @@
     const a = from - to, b = (speed + z * w * a) / wd, e = Math.exp(-z * w * t), c = Math.cos(wd * t), s = Math.sin(wd * t);
     return [to + e * (a * c + b * s), e * ((b * wd - z * w * a) * c - (a * wd + z * w * b) * s)];
   }
-  function shape([press, x, y], grow) {
-    const g = 1 + press * grow, m = Math.hypot(x, y), across = g * (1 - THINNER * m), more = m ? g * (LONGER + THINNER) / m : 0;
+  function shape([press, x, y], size) {
+    const g = 1 + press * GROW / size, m = Math.hypot(x, y), bend = STRETCH * m / size, across = g * (1 - bend), more = m ? g * 2 * bend / (m * m) : 0;
     return `matrix(${[across + more * x * x, more * x * y, more * x * y, across + more * y * y, LEAN * x, LEAN * y].map((v) => v.toFixed(5)).join()})`;
   }
-  // press 0 or 1; x and y: how far the glass is pulled, -1 to 1
+  // press 0 or 1; x and y: the pull in points
   function pull(el, press, x, y, pace, follow) {
     const now = performance.now(), old = springs.get(el);
     const at = old ? old.parts.map((p) => spring(p, (now - old.start) / 1000)) : [[0, 0], [0, 0], [0, 0]];
-    const grow = old ? old.grow : Math.min(.22, GROW / (Math.max(el.offsetWidth, el.offsetHeight) * (parseFloat(getComputedStyle(el).scale) || 1)));
+    const size = old ? old.size : Math.max(el.offsetWidth, el.offsetHeight) * (parseFloat(getComputedStyle(el).scale) || 1);
     const parts = [press, x, y].map((to, i) => [...at[i], to, i ? follow : pace]);
     const long = press ? .4 : .75, frames = [];
-    for (let t = 0; t < long; t += 1 / 60) frames.push({ transform: shape(parts.map((p) => spring(p, t)[0]), grow) });
-    frames.push({ transform: shape([press, x, y], grow) });
+    for (let t = 0; t < long; t += 1 / 60) frames.push({ transform: shape(parts.map((p) => spring(p, t)[0]), size) });
+    frames.push({ transform: shape([press, x, y], size) });
     const run = el.animate(frames, { duration: long * 1000, fill: 'forwards' });
     old?.run.cancel();
-    springs.set(el, { parts, start: now, grow, run });
+    springs.set(el, { parts, start: now, size, run });
     if (!press) run.onfinish = () => { run.cancel(); if (springs.get(el)?.run === run) springs.delete(el); };
   }
   function light(el, e) {
@@ -148,7 +149,7 @@
     el.classList.remove('held');
     if (calm.matches) return;
     // Even a very quick tap swells visibly.
-    setTimeout(() => { if (held?.el !== el) pull(el, 0, 0, 0, BACK, WOBBLE); }, Math.max(0, 90 - (performance.now() - since)));
+    setTimeout(() => { if (held?.el !== el) pull(el, 0, 0, 0, BACK, HOME); }, Math.max(0, 90 - (performance.now() - since)));
   }
   document.addEventListener('pointerdown', (e) => {
     const el = e.target.closest?.('.btn, .caption');
@@ -164,7 +165,8 @@
     const dx = e.clientX - held.x, dy = e.clientY - held.y, far = Math.hypot(dx, dy);
     light(held.el, e);
     if (calm.matches || !far) return;
-    const m = Math.tanh(far / REACH) / far * Math.min(1, 100 / held.el.offsetWidth); // wide glass bends less; gives way easily at first, then less and less
+    // Gives way less and less, never more than 50 points; wide glass gives way less.
+    const m = .5 / (1 + .01 * far) * held.el.offsetHeight / held.el.offsetWidth;
     pull(held.el, 1, dx * m, dy * m, FAST, FOLLOW);
   }, { passive: true });
   for (const end of ['pointerup', 'pointercancel']) document.addEventListener(end, (e) => { if (e.pointerId === held?.id) letGo(); }, { passive: true });
