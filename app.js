@@ -1,11 +1,12 @@
 import {
   buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, queuePrompt, parsePasted, parseQueue, THEMES, getTheme, isSmart, setTheme,
-} from './lib/generate.js?v=72';
-import { renderPost, loadAssets } from './lib/render.js?v=72';
-import { liquidMenu } from './lib/menu.js?v=72';
-import { lavaLamp } from './lib/lava.js?v=72';
-import { makeZip } from './lib/zip.js?v=72';
+} from './lib/generate.js?v=73';
+import { renderPost, loadAssets } from './lib/render.js?v=73';
+import { liquidMenu } from './lib/menu.js?v=73';
+import { lavaLamp } from './lib/lava.js?v=73';
+import { openStats, rememberTitle } from './lib/stats.js?v=73';
+import { makeZip } from './lib/zip.js?v=73';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -65,6 +66,7 @@ async function show(newPost) {
   first.complete ? ready() : first.addEventListener('load', ready, { once: true });
 
   const cap = buildCaption(post);
+  rememberTitle(cap);
   els.title.textContent = cap.title;
   els.desc.textContent = cap.description;
   els.caption.hidden = false;
@@ -360,6 +362,7 @@ function logo() {
 function showEars() {
   const on = logo();
   $('ears').dataset.logo = on;
+  document.body.classList.toggle('rabbit', on === 'rabbit'); // the stats belong to the rabbit's account
   $('ears').setAttribute('aria-pressed', String(!!on));
   $('ears').setAttribute('aria-label', `Logo on slides: ${on === 'plane' ? 'paper airplane' : on || 'none'}`);
   // The name at the top goes with the logo
@@ -374,6 +377,8 @@ $('ears').onclick = () => {
   if (post) run('Rendering…', async () => post);
 };
 showEars();
+// The name at the top opens the stats too, so they are also there while slides are on screen.
+$('mark').onclick = () => logo() === 'rabbit' && openStats(true);
 
 // ---------- topic menu ----------
 
