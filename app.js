@@ -1,10 +1,10 @@
 import {
   buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, queuePrompt, parsePasted, parseQueue, THEMES, getTheme, setTheme,
-} from './lib/generate.js?v=58';
-import { renderPost, loadAssets } from './lib/render.js?v=58';
-import { liquidMenu } from './lib/menu.js?v=58';
-import { makeZip } from './lib/zip.js?v=58';
+} from './lib/generate.js?v=59';
+import { renderPost, loadAssets } from './lib/render.js?v=59';
+import { liquidMenu } from './lib/menu.js?v=59';
+import { makeZip } from './lib/zip.js?v=59';
 
 const $ = (id) => document.getElementById(id);
 const els = {
