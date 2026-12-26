@@ -5,7 +5,11 @@
   --spring: cubic-bezier(.34, 1.56, .64, 1);
   --text: rgba(255, 255, 255, .92);
   --cream: #F4EFE6;
-  --orange: #FF5F1F;
+  /* The accent: starts orange and wanders through the rainbow (lib/rainbow.js). -2 is the far end of every gradient. */
+  --rgb: 255, 95, 31;
+  --rgb-2: 214, 150, 0;
+  --orange: rgb(var(--rgb));
+  --orange-2: rgb(var(--rgb-2));
   --mid: 72px;   /* main button */
   --home-y: 46dvh; /* its height above the bottom on the start screen: where the splash hole closes */
 }
@@ -67,6 +71,9 @@ button { font: inherit; color: inherit; }
   z-index: -1;
 }
 
+/* Corners that aren't half circles are Apple's continuous ones, cut by lib/squircle.js; the edge light follows. */
+.glass[data-squircle]::before { padding: 0; -webkit-mask: var(--edge) 0 0 / 100% 100% no-repeat; mask: var(--edge) 0 0 / 100% 100% no-repeat; }
+
 /* ---------- Buttons: symbols only ---------- */
 .btn {
   display: flex;
@@ -92,6 +99,11 @@ button { font: inherit; color: inherit; }
   transition-duration: .15s;
 }
 .btn:disabled { cursor: default; pointer-events: none; }
+/* Symbols and lines in the accent carry the gradient too */
+.one { stop-color: var(--orange); }
+.two { stop-color: var(--orange-2); }
+:is(#queue, .corner, .s-pick button)[aria-pressed="true"] svg, .corner.on svg, .menu-list svg, .row svg, .s-tiles svg { stroke: url(#rainbow); }
+.mark path + path { fill: url(#rainbowWord); }
 svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .side { width: 52px; height: 52px; }
 .side svg { width: 22px; height: 22px; }
@@ -100,9 +112,11 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .primary svg { width: 28px; height: 28px; }
 .primary, .orange {
   color: #fff;
-  background: linear-gradient(180deg, rgba(255, 128, 72, .92), rgba(255, 84, 20, .86));
-  box-shadow: 0 6px 30px rgba(255, 95, 31, .38), 0 2px 6px rgba(0, 0, 0, .35);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, 0) 60%), linear-gradient(120deg, rgb(var(--rgb)) 15%, rgb(var(--rgb-2)) 95%);
+  box-shadow: -7px 4px 34px rgba(var(--rgb), .5), 7px 6px 34px rgba(var(--rgb-2), .5), 0 2px 6px rgba(0, 0, 0, .35);
 }
+/* keeps white readable on yellow and green */
+:is(.primary, .orange) svg { filter: drop-shadow(0 0 2px rgba(0, 0, 0, .45)) drop-shadow(0 1px 3px rgba(0, 0, 0, .3)); }
 /* One symbol at a time: copy, copy for a queue, paste, next, finish */
 .primary svg { display: none; }
 body:not(.loading, .waiting, .queued):is(.home, :not(.queue-on)) .primary .i-copy,
@@ -151,23 +165,46 @@ body:not(.loading, .waiting, .queued):is(.home, :not(.queue-on)) .primary .i-cop
   color: rgba(255, 255, 255, .5);
 }
 #queue svg { width: 21px; height: 21px; }
-#queue[aria-pressed="true"] { color: var(--orange); box-shadow: 0 0 18px rgba(255, 95, 31, .4); }
+#queue[aria-pressed="true"] { color: var(--orange); box-shadow: 0 0 18px rgba(var(--rgb), .4); }
 body:not(.home) #queue, .waiting #queue { scale: .4; opacity: 0; pointer-events: none; }
 .i-queue { stroke-linecap: butt; }
-/* Stats, rabbit only: next to the queue button, which moves over */
-#stats {
+/* ---------- The two sections, always at the bottom: the same distance to the edge on three sides ---------- */
+.tabs {
+  --r: 31px;
   position: fixed;
-  left: calc(50% - 22px);
-  bottom: calc(var(--home-y) - 118px);
-  width: 44px;
-  height: 44px;
-  z-index: 10;
-  color: rgba(255, 255, 255, .5);
+  left: 50%;
+  bottom: 21px;
+  width: min(440px, 100vw - 42px);
+  margin-left: calc(min(440px, 100vw - 42px) / -2);
+  height: 62px;
+  padding: 4px;
+  z-index: 13;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: rgba(72, 72, 74, .5);
+  -webkit-backdrop-filter: blur(9px) saturate(150%);
+  backdrop-filter: blur(9px) saturate(150%);
+  touch-action: none;
 }
-#stats svg { width: 21px; height: 21px; stroke-width: 2.4; }
-.rabbit #queue { translate: -34px 0; }
-.rabbit #stats { translate: 34px 0; }
-body:not(.home) #stats, .waiting #stats, body:not(.rabbit) #stats { scale: .4; opacity: 0; pointer-events: none; }
+/* the dark field slides to the open one */
+.tabs i {
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc((100% - 8px) / 2);
+  border-radius: 27px;
+  background: rgba(12, 12, 12, .62);
+  transition: translate .5s cubic-bezier(.3, 1.25, .5, 1);
+}
+.stats-open .tabs i { translate: 100% 0; }
+.tabs canvas { position: absolute; left: -24px; top: -24px; pointer-events: none; }
+/* The real one, drawn by lib/tabs.js: here only the blur stays */
+.tabs.live { background: none; }
+.tabs.live :is(i, button svg), .tabs.live::before, .tabs.live::after { visibility: hidden; }
+.tabs button { position: relative; display: grid; place-items: center; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.tabs button svg { width: 28px; height: 28px; stroke-width: 2.2; }
+.tabs [aria-current] { color: var(--orange); }
+/* Slides need the room: then the bar waits below the edge */
+body:not(.home, .stats-open) .tabs { translate: 0 110px; opacity: 0; pointer-events: none; }
 .ring {
   position: absolute;
   inset: 0;
@@ -196,7 +233,7 @@ main {
 /* The two corner buttons: orange = on */
 .corner { position: absolute; top: calc(30px + var(--safe-t)); width: 40px; height: 40px; color: rgba(255, 255, 255, .5); }
 .corner svg { width: 22px; height: 22px; }
-.corner.on, .corner[aria-pressed="true"] { color: var(--orange); box-shadow: 0 0 18px rgba(255, 95, 31, .4); }
+.corner.on, .corner[aria-pressed="true"] { color: var(--orange); box-shadow: 0 0 18px rgba(var(--rgb), .4); }
 .ears { right: 16px; display: grid; place-items: center; }
 .ears svg { grid-area: 1 / 1; transition: opacity .2s, scale .3s; }
 .ears svg { opacity: 0; scale: .4; }
@@ -279,24 +316,24 @@ main {
   overscroll-behavior-x: contain;
 }
 .track::-webkit-scrollbar { display: none; }
-.track img {
+.slide {
+  position: relative;
   flex: none;
   height: 100%;
   aspect-ratio: 9 / 16;
   max-width: calc(100vw - 36px);
-  object-fit: contain;
-  border-radius: 18px;
+  border-radius: 20px;
   scroll-snap-align: center;
   background: #000;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, .1);
-  transition: opacity .3s ease;
 }
-.loading .track img { opacity: .35; }
+.slide img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 20px; transition: opacity .3s ease; }
+.slide::after { content: ""; position: absolute; inset: 0; background: rgba(255, 255, 255, .14); -webkit-mask: var(--edge) 0 0 / 100% 100% no-repeat; mask: var(--edge) 0 0 / 100% 100% no-repeat; pointer-events: none; }
+.loading .slide img { opacity: .35; }
 .dots { flex: none; height: 6px; display: flex; justify-content: center; gap: 6px; }
 .dots { position: relative; }
 .dots i { width: 6px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .22); }
 /* the orange one slides along on top */
-.dots b { position: absolute; left: 50%; top: 0; width: 16px; height: 6px; margin-left: -8px; border-radius: 3px; background: var(--orange); transition: translate .35s cubic-bezier(.3, 1.4, .5, 1); }
+.dots b { position: absolute; left: 50%; top: 0; width: 16px; height: 6px; margin-left: -8px; border-radius: 3px; background: linear-gradient(90deg, var(--orange), var(--orange-2)); transition: translate .35s cubic-bezier(.3, 1.4, .5, 1); }
 
 /* ---------- Title and description: one line each, a tap copies all of it ---------- */
 .caption { --r: 24px; flex: none; width: min(440px, calc(100vw - 32px)); }
@@ -333,7 +370,7 @@ main {
 
 /* ---------- Stats (lib/stats.js): takes the place of everything but the lava ---------- */
 main { transition: opacity .3s ease, scale .5s cubic-bezier(.3, 1.2, .5, 1); }
-.stats-open :is(main, .bar, #queue, #stats) { opacity: 0; pointer-events: none; }
+.stats-open :is(main, .bar, #queue) { opacity: 0; pointer-events: none; }
 .stats-open main { scale: .94; }
 .stats {
   position: fixed;
@@ -343,7 +380,7 @@ main { transition: opacity .3s ease, scale .5s cubic-bezier(.3, 1.2, .5, 1); }
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  padding: calc(30px + var(--safe-t)) 16px calc(24px + var(--safe-b));
+  padding: calc(30px + var(--safe-t)) 16px 104px;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
@@ -354,9 +391,12 @@ main { transition: opacity .3s ease, scale .5s cubic-bezier(.3, 1.2, .5, 1); }
 .stats-open .stats > * { opacity: 1; translate: 0 0; transition: opacity .3s ease, translate .6s cubic-bezier(.3, 1.4, .5, 1); }
 .stats-open .stats > .s-tiles { transition-delay: .05s; }
 .stats-open .stats > .s-tiles ~ * { transition-delay: .1s; }
-.stats > .corner { z-index: 1; right: 16px; width: 40px; }
 .stats > time { pointer-events: none; height: 40px; line-height: 40px; text-align: center; font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, .6); }
-.stats.empty > :not(.corner) { visibility: hidden; }
+/* Nothing to show yet (Readventure, or no logo): only the symbol, faintly */
+.s-none { display: none; position: absolute; inset: 0; margin: auto; place-items: center; height: 80px; color: rgba(255, 255, 255, .22); }
+.s-none svg { width: 64px; height: 64px; }
+.stats.empty > * { display: none; }
+.stats.empty > .s-none { display: grid; }
 .s-card { --r: 30px; padding: 16px; }
 #sProblem { padding: 14px 18px; color: var(--orange); text-align: center; text-decoration: none; font-weight: 600; }
 /* Pick one: the light piece of glass slides under it */
@@ -382,11 +422,12 @@ main { transition: opacity .3s ease, scale .5s cubic-bezier(.3, 1.2, .5, 1); }
 .s-big .plus::before { content: "\25B2"; margin-right: 5px; font-size: 11px; vertical-align: 2px; color: var(--orange); }
 .s-chart { display: block; width: 100%; margin-top: 10px; overflow: visible; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .s-chart .area { fill: url(#wash); stroke: none; }
-.s-chart .line { stroke: var(--orange); stroke-width: 2; }
+.s-chart { color: var(--orange); }
+.s-chart .line { stroke: url(#rainbowLine); stroke-width: 2; }
 .s-chart .base { stroke: rgba(255, 255, 255, .12); stroke-width: 1; }
 .s-chart .cross { stroke: rgba(255, 255, 255, .4); stroke-width: 1; opacity: 0; }
 .s-chart .on .cross { opacity: 1; }
-.s-chart circle { fill: var(--orange); stroke: #1d1d1d; stroke-width: 2; }
+.s-chart circle { fill: var(--orange-2); stroke: #1d1d1d; stroke-width: 2; }
 .s-chart text { fill: rgba(255, 255, 255, .6); stroke: none; font-size: 11px; }
 .s-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .s-tiles .s-card { --r: 26px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 6px 12px; }
@@ -400,7 +441,7 @@ main { transition: opacity .3s ease, scale .5s cubic-bezier(.3, 1.2, .5, 1); }
 .s-list small { font-size: 12px; color: rgba(255, 255, 255, .6); font-variant-numeric: tabular-nums; }
 .s-list .hearts { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
 .s-list .hearts svg { width: 12px; height: 12px; stroke-width: 2.2; }
-.s-list i { grid-column: 1 / -1; height: 3px; margin-top: 6px; border-radius: 2px; background: linear-gradient(var(--orange) 0 0) 0 / calc(var(--part) * 100%) 100% no-repeat, rgba(255, 255, 255, .08); }
+.s-list i { grid-column: 1 / -1; height: 3px; margin-top: 6px; border-radius: 2px; background: linear-gradient(90deg, var(--orange), var(--orange-2)) 0 / calc(var(--part) * 100%) 100% no-repeat, rgba(255, 255, 255, .08); }
 
 /* ---------- Paste box, when the clipboard can't be read ---------- */
 .scrim { position: fixed; inset: 0; z-index: 20; background: rgba(0, 0, 0, .6); }
@@ -423,13 +464,13 @@ main { transition: opacity .3s ease, scale .5s cubic-bezier(.3, 1.2, .5, 1); }
   font: 16px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace;
   color: #fff;
   background: rgba(255, 255, 255, .08);
-  border: 1px solid rgba(255, 255, 255, .12);
+  border: 0;
   border-radius: 20px;
   padding: 12px 14px;
   outline: none;
   resize: none;
 }
-.sheet textarea:focus { border-color: rgba(255, 95, 31, .7); }
+.sheet textarea:focus { background: rgba(255, 255, 255, .12); caret-color: var(--orange); }
 .sheet-actions { display: flex; justify-content: center; gap: 26px; }
 
 /* ---------- Opening animation (splash.js) ---------- */
@@ -442,7 +483,7 @@ main { transition: opacity .3s ease, scale .5s cubic-bezier(.3, 1.2, .5, 1); }
 .arriving .side.left { --from: 78px; }
 .arriving .side.right { --from: -78px; }
 .arriving .mark { animation: fade .6s .2s ease-out backwards; }
-.arriving.home #stats { animation: pop .6s .65s cubic-bezier(.3, 1.9, .5, 1) backwards; }
+.arriving.home .tabs { animation: rise-in .7s .5s cubic-bezier(.3, 1.4, .5, 1) backwards; }
 .arriving.home #queue { animation: pop .6s .55s cubic-bezier(.3, 1.9, .5, 1) backwards; }
 .arriving .corner { animation: pop .6s .75s cubic-bezier(.3, 1.9, .5, 1) backwards; }
 .arriving .times span { animation: drop .5s calc(.35s + var(--i) * .07s) cubic-bezier(.3, 1.6, .5, 1) backwards; }

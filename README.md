@@ -25,7 +25,8 @@ How it gets the text:
 | Arrow down | Save all slides to Photos, and after them a big red X on black that marks where the post ends (don't post it). |
 | Speech bubble (while a prompt is waiting) | Open the Claude chat again. |
 | Times at the top | The five daily posting times in German time (00:30, 03:30, 16:00, 19:00, 21:30). |
-| Chart symbol (next to the queue, only with the rabbit) | The stats of @the.reddit.rabbithole: followers, views or likes with their curve (slide a finger along it), posts, comments, shares, and the best (cup) or newest (clock) slideshows; a tap opens one on TikTok. ▲ = more than at midnight. The time at the top is the last update. A tap on the name at the top opens them too. |
+| Bar at the bottom | Two sections: + = create, chart = stats. Tap, or hold the glass drop and pull it over. It makes room while slides are on screen; with the rabbit, a tap on the name at the top opens the stats then too, and + leads back to the slides. |
+| Stats | The numbers of @the.reddit.rabbithole: followers, views or likes with their curve (slide a finger along it), posts, comments, shares, and the best (cup) or newest (clock) slideshows; a tap opens one on TikTok. ▲ = more than at midnight. The time at the top is the last update. Empty with the airplane or no logo. |
 | Title and hashtags | Shown on one line each; a tap copies the whole text. |
 | ⋯ (top left) | Topic menu: Random (grey button), Smart Random (more family, love, friends, neighbours and nurses) or one fixed theme (orange button) for the next prompts. Each phone remembers its own choice. |
 | Logo (top right) | Each tap goes one step on: rabbit (orange ears) → paper airplane for Readventure (orange airplane) → none (grey plain card). Rabbit: he looks over the top of every slide except the first, the question comes from r/redditrabbithole and the REDDITRABBITHOLE chat opens. Airplane: every card is in a night sky that goes on from slide to slide; the airplane takes off from a book on the second slide and comes down into one on the last, with r/readventure and that account's chat. The name at the top and the opening animation change with it. None: no logo, r/readventure and the same chat. None by default; each phone remembers its own choice. |
@@ -48,7 +49,10 @@ How it gets the text:
 | `lib/names.js` | Rolls the usernames: random letters and odd words that never appear in the story. |
 | `lib/menu.js` | The topic menu's Liquid Glass: drawn with WebGL in a worker, so it can reach 120 frames a second on an iPhone (page scripts stop at 60). |
 | `lib/render.js` | Draws the slides on a canvas and adds "follow for daily slideshows" to the last one (🐰 with the rabbit, ✈️ otherwise). Long answers shrink until they fit, and text stays clear of the right 150 px and bottom 420 px where TikTok's buttons and caption sit. |
-| `lib/lava.js` | The orange lava lamp behind the app. It rests only while the app is in the background. |
+| `lib/tabs.js` | The bar at the bottom with its drop of Liquid Glass. Motion and optics follow values measured on Apple's own tab bar (from [liquid_glass_widgets](https://pub.dev/packages/liquid_glass_widgets), MIT). |
+| `lib/rainbow.js` | The accent colours: they start in the logo's orange and wander slowly through the full, bright rainbow of an RGB keyboard, one round in two minutes. Slides and saved images are not touched. |
+| `lib/squircle.js` | Apple's continuous corners for every rounded rectangle. Circles and pills stay as they are, as in iOS. |
+| `lib/lava.js` | The lava lamp behind the app, in the accent colours. It rests only while the app is in the background. |
 | `lib/sky.js` | Readventure: the paper airplane, its book, the round picture and the night sky around the cards. |
 | `lib/stats.js` | The stats section. TikTok returns only hashtags, so the app remembers which title it made with which hashtags. |
 | `lib/zip.js` | Builds the zip in the browser. |

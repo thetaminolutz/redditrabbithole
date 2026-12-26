@@ -173,6 +173,7 @@
   document.addEventListener('visibilitychange', () => document.hidden && letGo());
   document.addEventListener('dragstart', (e) => e.target.closest?.('.btn') && e.preventDefault());
 
+  window.springAt = spring; // also moves the bar at the bottom (lib/tabs.js)
   window.lensAll = lensAll;
   window.addEventListener('load', lensAll);
 })();

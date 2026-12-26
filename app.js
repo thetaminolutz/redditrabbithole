@@ -1,12 +1,13 @@
 import {
   buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, queuePrompt, parsePasted, parseQueue, THEMES, getTheme, isSmart, setTheme,
-} from './lib/generate.js?v=73';
-import { renderPost, loadAssets } from './lib/render.js?v=73';
-import { liquidMenu } from './lib/menu.js?v=73';
-import { lavaLamp } from './lib/lava.js?v=73';
-import { openStats, rememberTitle } from './lib/stats.js?v=73';
-import { makeZip } from './lib/zip.js?v=73';
+} from './lib/generate.js?v=74';
+import { renderPost, loadAssets } from './lib/render.js?v=74';
+import { liquidMenu } from './lib/menu.js?v=74';
+import { lavaLamp } from './lib/lava.js?v=74';
+import { openStats, rememberTitle } from './lib/stats.js?v=74';
+import { squircle } from './lib/squircle.js?v=74';
+import { makeZip } from './lib/zip.js?v=74';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -58,10 +59,11 @@ async function show(newPost) {
   urls = blobs.map((b) => URL.createObjectURL(b));
 
   els.track.innerHTML = urls
-    .map((src, i) => `<img src="${src}" alt="Slide ${i + 1}" draggable="false">`)
+    .map((src, i) => `<div class="slide"><img src="${src}" alt="Slide ${i + 1}" draggable="false"></div>`)
     .join('');
   els.dots.innerHTML = '<i></i>'.repeat(urls.length) + '<b></b>';
-  const first = els.track.children[0];
+  squircle(els.track);
+  const first = els.track.querySelector('img');
   const ready = () => { layout(); els.track.scrollLeft = 0; updateDots(); };
   first.complete ? ready() : first.addEventListener('load', ready, { once: true });
 
