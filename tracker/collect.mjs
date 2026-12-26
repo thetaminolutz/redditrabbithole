@@ -1,6 +1,5 @@
 // Fetches the TikTok numbers and writes them into the folder given as the first argument (the "stats" branch):
 //   data.json    the numbers over time, public, read by the app
-//   config.json  the app's public client key, for the login link on tracker.html
 //   tokens.enc   the login TikTok issued, encrypted with a key made from the client secret
 // CODE = what tracker.html shows after logging in, "<account>.<code>". Empty on the half-hourly runs.
 // Nothing secret is ever printed: the logs of a public repository are public.
@@ -96,7 +95,6 @@ function update(old = {}, { user, posts }, now) {
 }
 
 const now = Math.floor(Date.now() / 1000);
-writeFileSync(at('config.json'), JSON.stringify({ client_key: key }) + '\n');
 const data = readJson('data.json', { accounts: {} });
 let tokens = {};
 if (existsSync(at('tokens.enc'))) {

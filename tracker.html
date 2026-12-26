@@ -26,8 +26,8 @@ small { color: #8d8a84; }
 
 <section id="login">
   <div id="numbers"></div>
-  <button id="start" type="button" disabled>Log in with TikTok</button>
-  <p><small id="note">One moment…</small></p>
+  <button id="start" type="button">Log in with TikTok</button>
+  <p><small id="note">It may only read your profile, your counts and your list of posts. It cannot post or change anything.</small></p>
 </section>
 
 <section id="back" hidden>
@@ -47,6 +47,9 @@ small { color: #8d8a84; }
 </section>
 </main>
 <script>
+(() => {
+// The app's public name at TikTok, part of every login link. The secret that belongs to it is only on GitHub.
+const CLIENT_KEY = 'sbaw9zrgq8l86c4a6m';
 const $ = (id) => document.getElementById(id);
 const DATA = 'https://raw.githubusercontent.com/thetaminolutz/redditrabbithole/stats/';
 const HERE = 'https://thetaminolutz.github.io/redditrabbithole/tracker.html';
@@ -74,8 +77,15 @@ if (back.has('code') || back.has('error')) {
   }
 } else {
   const account = back.get('account') === 'plane' ? 'plane' : 'rabbit';
-  (async () => {
-    const [config, data] = await Promise.all([get('config.json'), get('data.json')]);
+  $('start').onclick = () => {
+    const state = account + '.' + [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
+    localStorage.setItem('trackerState', state);
+    location.href = 'https://www.tiktok.com/v2/auth/authorize/?' + new URLSearchParams({
+      client_key: CLIENT_KEY, scope: 'user.info.basic,user.info.stats,video.list', response_type: 'code', redirect_uri: HERE, state,
+      disable_auto_auth: '1',
+    });
+  };
+  get('data.json').then((data) => {
     const a = data?.accounts?.[account];
     if (a?.updated) {
       const dl = document.createElement('dl');
@@ -86,20 +96,10 @@ if (back.has('code') || back.has('error')) {
       $('numbers').append(dl);
       $('start').textContent = 'Log in again';
     }
-    if (!config?.client_key) { $('note').textContent = 'The helper is not ready yet. Try again in a few minutes.'; return; }
-    $('note').textContent = a?.problem ? 'The last check did not work (' + a.problem + '). Logging in again usually helps.'
-      : 'It may only read your profile, your counts and your list of posts. It cannot post or change anything.';
-    $('start').disabled = false;
-    $('start').onclick = () => {
-      const state = account + '.' + [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
-      localStorage.setItem('trackerState', state);
-      location.href = 'https://www.tiktok.com/v2/auth/authorize/?' + new URLSearchParams({
-        client_key: config.client_key, scope: 'user.info.basic,user.info.stats,video.list', response_type: 'code', redirect_uri: HERE, state,
-        disable_auto_auth: '1',
-      });
-    };
-  })();
+    if (a?.problem) $('note').textContent = 'The last check did not work (' + a.problem + '). Logging in again usually helps.';
+  });
 }
+})();
 </script>
 </body>
 </html>
