@@ -1,14 +1,14 @@
 import {
   buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, queuePrompt, parsePasted, parseQueue, THEMES, getTheme, isSmart, isAdvanced, setTheme,
-} from './lib/generate.js?v=81';
-import { renderPost, loadAssets } from './lib/render.js?v=81';
-import { liquidMenu } from './lib/menu.js?v=81';
-import { lavaLamp } from './lib/lava.js?v=81';
-import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=81';
-import { squircle } from './lib/squircle.js?v=81';
-import { tapHaptic, slideHaptic } from './lib/haptics.js?v=81';
-import { makeZip } from './lib/zip.js?v=81';
+} from './lib/generate.js?v=82';
+import { renderPost, loadAssets } from './lib/render.js?v=82';
+import { liquidMenu } from './lib/menu.js?v=82';
+import { lavaLamp } from './lib/lava.js?v=82';
+import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=82';
+import { squircle } from './lib/squircle.js?v=82';
+import { tapHaptic, slideHaptic } from './lib/haptics.js?v=82';
+import { makeZip } from './lib/zip.js?v=82';
 
 const $ = (id) => document.getElementById(id);
 const els = {

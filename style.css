@@ -455,7 +455,18 @@ main { transition: opacity .3s ease, scale .5s cubic-bezier(.3, 1.2, .5, 1); }
 .s-tiles .s-card { --r: 26px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 6px 12px; }
 .s-tiles svg { width: 21px; height: 21px; color: var(--orange); }
 .s-tiles b { font-size: 18px; font-weight: 600; }
-.s-list { margin-top: 8px; }
+.s-list {
+  margin-top: 8px;
+  max-height: min(517px, 100dvh - 300px); /* seven and a half posts: the half one shows that there is more */
+  overflow-y: auto;
+  scrollbar-width: none;
+  touch-action: pan-y;
+  -webkit-mask: linear-gradient(transparent, #000 var(--up, 0px), #000 calc(100% - var(--down, 0px)), transparent);
+  mask: linear-gradient(transparent, #000 var(--up, 0px), #000 calc(100% - var(--down, 0px)), transparent);
+}
+.s-list::-webkit-scrollbar { display: none; }
+.s-list.above { --up: 32px; }
+.s-list.below { --down: 32px; }
 .s-list a { display: grid; grid-template-columns: 1fr auto; gap: 1px 12px; padding: 10px 4px; color: inherit; text-decoration: none; touch-action: pan-y; }
 .s-list a:active { opacity: .6; }
 .s-list span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 500; }
