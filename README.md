@@ -27,7 +27,7 @@ How it gets the text:
 | Times at the top | The five daily posting times in German time (00:30, 03:30, 16:00, 19:00, 21:30). |
 | Title and hashtags | Shown on one line each; a tap copies the whole text. |
 | ⋯ (top left) | Topic menu: Random (grey button) or one fixed theme (orange button) for the next prompts. Each phone remembers its own choice. |
-| Logo (top right) | Each tap goes one step on: rabbit (orange ears) → fox (orange fox) → none (grey ears). Rabbit: he looks over the top of every slide except the first, the question comes from r/redditrabbithole and the REDDITRABBITHOLE chat opens. Fox: he stands on the card, with r/reddifox and the reddifox chat. None: no animal, r/reddifox and the reddifox chat. None by default; each phone remembers its own choice. |
+| Logo (top right) | Each tap goes one step on: rabbit (orange ears) → fox (orange fox) → none (grey ears). Rabbit: he looks over the top of every slide except the first, the question comes from r/redditrabbithole and the REDDITRABBITHOLE chat opens. Fox: every card is in a night forest that goes on from slide to slide, and he walks along the card (not on the first slide), with r/redditfox and the reddifox chat. None: no animal, r/redditfox and the reddifox chat. None by default; each phone remembers its own choice. |
 
 ## Privacy
 
@@ -46,7 +46,8 @@ How it gets the text:
 | `lib/generate.js` | The prompt and the Claude API call. Edit the prompt here to change the writing style. The last 50 questions are sent with each request so topics don't repeat. |
 | `lib/menu.js` | The topic menu's Liquid Glass: drawn with WebGL in a worker, so it can reach 120 frames a second on an iPhone (page scripts stop at 60). |
 | `lib/render.js` | Draws the slides on a canvas and adds "follow for daily slideshows" to the last one (🐰 with the rabbit, 🦊 otherwise). Long answers shrink until they fit, and text stays clear of the right 150 px and bottom 420 px where TikTok's buttons and caption sit. |
-| `lib/fox.js` | The reddifox fox: standing on a card and as a round picture. |
+| `lib/fox.js` | The fox: standing, walking and as a round picture. |
+| `lib/forest.js` | The night forest around the fox's cards. |
 | `lib/zip.js` | Builds the zip in the browser. |
 | `assets/` | `avatar_question.png` and `avatar_user.png` (transparent). Replace them to change the avatars. |
 | `vendor/anthropic.mjs` | The official Anthropic TypeScript SDK, bundled for the browser (Apache-2.0, see `vendor/anthropic-LICENSE.txt`). |
