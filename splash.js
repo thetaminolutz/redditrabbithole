@@ -162,7 +162,9 @@
   const canvas = el.appendChild(document.createElement('canvas'));
   document.body.append(el);
   const k = Math.min(innerWidth, 430) / 560, w = Math.ceil(560 * k), up = Math.ceil(400 * k), h = up + Math.ceil(170 * k);
-  canvas.style.cssText = `position:absolute;left:${(innerWidth - w) / 2}px;top:${innerHeight * 0.54 - up}px;width:${w}px;height:${h}px`;
+  // On the home screen iOS grows the app to the full screen a moment later (see style.css): aim for that from the start.
+  const tall = navigator.standalone && innerWidth === screen.width ? Math.max(innerHeight, screen.height) : innerHeight;
+  canvas.style.cssText = `position:absolute;left:${(innerWidth - w) / 2}px;top:${tall * 0.54 - up}px;width:${w}px;height:${h}px`;
 
   let over = false;
   function finish() {
