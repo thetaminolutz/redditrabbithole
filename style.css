@@ -277,6 +277,7 @@ main {
 .flat .menu-list { background: rgba(42, 42, 42, .69); -webkit-backdrop-filter: blur(6px) saturate(150%); backdrop-filter: blur(6px) saturate(150%); }
 .menu-list::-webkit-scrollbar { display: none; }
 .menu-list button {
+  white-space: nowrap;
   display: flex;
   align-items: center;
   gap: 10px;

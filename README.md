@@ -28,7 +28,7 @@ How it gets the text:
 | Bar at the bottom | Two sections: + = create, chart = stats. Tap, or hold the glass drop and pull it over. It makes room while slides are on screen; with the rabbit, a tap on the name at the top opens the stats then too, and + leads back to the slides. |
 | Stats | The numbers of @the.reddit.rabbithole: followers, views or likes with their curve (slide a finger along it), per day (calendar 1), per week (calendar 7) or since the start (∞), posts, comments, shares, and the best (cup) or newest (clock) slideshows; a tap opens one on TikTok. ▲ = more than at midnight. The time at the top is the last update. Empty with the airplane or no logo. |
 | Title and hashtags | Shown on one line each; a tap copies the whole text. |
-| ⋯ (left in the pill, start screen) | Topic menu; tap a row, or slide over the rows and let go: Random (grey button), Smart Random (more family, love, friends, neighbours and nurses) or one fixed theme (orange button) for the next prompts. Each phone remembers its own choice. |
+| ⋯ (left in the pill, start screen) | Topic menu; tap a row, or slide over the rows and let go: Shuffle (grey button), Smart Shuffle (more family, love, friends, neighbours and nurses), Shuffle Advanced (Beta) (learns from the views of your own posts which themes do best; needs the rabbit logo, otherwise like Smart Shuffle) or one fixed theme (orange button) for the next prompts. Each phone remembers its own choice. |
 | Logo (right in the pill, start screen) | Each tap goes one step on: rabbit (orange ears) → paper airplane for Readventure (orange airplane) → none (grey plain card). Rabbit: he looks over the top of every slide except the first, the question comes from r/redditrabbithole and the REDDITRABBITHOLE chat opens. Airplane: every card is in a night sky that goes on from slide to slide; the airplane takes off from a book on the second slide and comes down into one on the last, with r/readventure and that account's chat. The name at the top and the opening animation change with it. None: no logo, r/readventure and the same chat. None by default; each phone remembers its own choice. |
 
 ## Privacy
@@ -46,6 +46,7 @@ How it gets the text:
 | `splash.js` | The opening animation: the hole opens, the rabbit pops up, blinks and slips back in. With the airplane logo a book opens and the airplane flies out. A tap skips it. |
 | `app.js` | Buttons, preview, saving and settings. |
 | `lib/generate.js` | The prompt and the Claude API call. Edit the prompt here to change the writing style. The last 50 questions are sent with each request so topics don't repeat. |
+| `lib/learn.js` | Shuffle Advanced: works out from the posts' hashtags and views how likely each theme is. |
 | `lib/names.js` | Rolls the usernames: random letters and odd words that never appear in the story. |
 | `lib/menu.js` | The topic menu's Liquid Glass: drawn with WebGL in a worker, so it can reach 120 frames a second on an iPhone (page scripts stop at 60). |
 | `lib/render.js` | Draws the slides on a canvas and adds "follow for daily slideshows" to the last one (🐰 with the rabbit, ✈️ otherwise). Long answers shrink until they fit, and text stays clear of the right 150 px and bottom 420 px where TikTok's buttons and caption sit. |

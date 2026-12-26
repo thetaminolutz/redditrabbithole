@@ -1,14 +1,14 @@
 import {
   buildCaption, normalise,
-  newThreadPrompt, sameQuestionPrompt, queuePrompt, parsePasted, parseQueue, THEMES, getTheme, isSmart, setTheme,
-} from './lib/generate.js?v=77';
-import { renderPost, loadAssets } from './lib/render.js?v=77';
-import { liquidMenu } from './lib/menu.js?v=77';
-import { lavaLamp } from './lib/lava.js?v=77';
-import { openStats, rememberTitle } from './lib/stats.js?v=77';
-import { squircle } from './lib/squircle.js?v=77';
-import { tapHaptic, slideHaptic } from './lib/haptics.js?v=77';
-import { makeZip } from './lib/zip.js?v=77';
+  newThreadPrompt, sameQuestionPrompt, queuePrompt, parsePasted, parseQueue, THEMES, getTheme, isSmart, isAdvanced, setTheme,
+} from './lib/generate.js?v=78';
+import { renderPost, loadAssets } from './lib/render.js?v=78';
+import { liquidMenu } from './lib/menu.js?v=78';
+import { lavaLamp } from './lib/lava.js?v=78';
+import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=78';
+import { squircle } from './lib/squircle.js?v=78';
+import { tapHaptic, slideHaptic } from './lib/haptics.js?v=78';
+import { makeZip } from './lib/zip.js?v=78';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -388,10 +388,10 @@ $('mark').onclick = () => logo() === 'rabbit' && openStats(true);
 
 // The chosen theme goes into the next copied prompt. Each phone remembers its own choice.
 function showTheme() {
-  const now = isSmart() ? 'smart' : getTheme()?.id || '';
+  const now = isAdvanced() ? 'advanced' : isSmart() ? 'smart' : getTheme()?.id || '';
   const row = (id, name) => `<button type="button" role="menuitemradio" data-theme="${id}" aria-checked="${id === now}">` +
     `<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>${name.replace('&', '&amp;')}</button>`;
-  $('menuList').innerHTML = '<i></i>' + row('', 'Random') + row('smart', 'Smart Random') + '<hr>' + THEMES.map((t) => row(t.id, t.name)).join('');
+  $('menuList').innerHTML = '<i></i>' + row('', 'Shuffle') + row('smart', 'Smart Shuffle') + row('advanced', 'Shuffle Advanced (Beta)') + '<hr>' + THEMES.map((t) => row(t.id, t.name)).join('');
   $('topic').classList.toggle('on', !!now);      // orange dots for a chosen theme
 }
 const lava = lavaLamp($('lava'));
@@ -418,6 +418,7 @@ $('menuBack').onclick = () => openMenu(false);
   };
   const choose = (row) => {
     setTheme(row.dataset.theme);
+    if (isAdvanced()) loadStats(); // it learns from the newest numbers
     for (const r of list.querySelectorAll('[data-theme]')) r.setAttribute('aria-checked', String(r === row));
     $('topic').classList.toggle('on', !!row.dataset.theme);
     setTimeout(() => { openMenu(false); light(null); }, 140); // long enough to see the check move
@@ -435,6 +436,7 @@ $('menuBack').onclick = () => openMenu(false);
 }
 document.addEventListener('keydown', (e) => e.key === 'Escape' && openMenu(false));
 showTheme();
+if (isAdvanced()) loadStats();
 menuHaptic = slideHaptic($('menuList'));
 
 // ---------- a small tap for every button ----------
