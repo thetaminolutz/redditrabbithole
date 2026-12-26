@@ -1,14 +1,14 @@
 import {
   buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, queuePrompt, parsePasted, parseQueue, THEMES, getTheme, isSmart, isAdvanced, setTheme,
-} from './lib/generate.js?v=80';
-import { renderPost, loadAssets } from './lib/render.js?v=80';
-import { liquidMenu } from './lib/menu.js?v=80';
-import { lavaLamp } from './lib/lava.js?v=80';
-import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=80';
-import { squircle } from './lib/squircle.js?v=80';
-import { tapHaptic, slideHaptic } from './lib/haptics.js?v=80';
-import { makeZip } from './lib/zip.js?v=80';
+} from './lib/generate.js?v=81';
+import { renderPost, loadAssets } from './lib/render.js?v=81';
+import { liquidMenu } from './lib/menu.js?v=81';
+import { lavaLamp } from './lib/lava.js?v=81';
+import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=81';
+import { squircle } from './lib/squircle.js?v=81';
+import { tapHaptic, slideHaptic } from './lib/haptics.js?v=81';
+import { makeZip } from './lib/zip.js?v=81';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -370,8 +370,8 @@ function showEars() {
   $('ears').setAttribute('aria-pressed', String(!!on));
   $('ears').setAttribute('aria-label', `Logo on slides: ${on === 'plane' ? 'paper airplane' : on || 'none'}`);
   // The name at the top goes with the logo
-  $('mark').innerHTML = `<svg viewBox="-243 -46 486 60">${window.WORDMARKS?.[on === 'plane' ? 'plane' : 'rabbit'] || ''}</svg>`;
-  $('mark').setAttribute('aria-label', on === 'plane' ? 'readventure' : 'redditrabbithole');
+  $('mark').innerHTML = `<svg viewBox="-243 -46 486 60">${window.WORDMARKS?.[on] || ''}</svg>`;
+  $('mark').setAttribute('aria-label', { rabbit: 'redditrabbithole', plane: 'readventure' }[on] || 'redditstories');
   els.chat.href = chatLink();
 }
 $('ears').onclick = () => {
