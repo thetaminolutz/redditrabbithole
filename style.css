@@ -183,7 +183,7 @@ main {
 /* Topic menu: the button melts into it. lib/menu.js draws the glass and, while it moves, the text. */
 #topic { transition: transform .5s var(--spring), box-shadow .5s ease; }
 #topic.melted { opacity: 0; box-shadow: none; transition: none; }
-.menu-back { position: fixed; inset: 0; z-index: 14; }
+.menu-back { position: fixed; inset: 0 0 calc(-1 * var(--safe-t)); z-index: 14; }
 .menu { position: fixed; top: calc(14px + var(--safe-t)); left: 0; z-index: 15; padding: 16px; pointer-events: none; }
 .menu canvas { position: absolute; left: 0; top: 0; }
 .menu-list {
@@ -308,7 +308,7 @@ main {
 .home .msg { position: fixed; left: 50%; bottom: calc(var(--home-y) + 76px); transform: translateX(-50%); }
 
 /* ---------- Paste box, when the clipboard can't be read ---------- */
-.scrim { position: fixed; inset: 0; z-index: 20; background: rgba(0, 0, 0, .6); }
+.scrim { position: fixed; inset: 0 0 calc(-1 * var(--safe-t)); z-index: 20; background: rgba(0, 0, 0, .6); }
 .sheet {
   --r: 32px;
   position: fixed;

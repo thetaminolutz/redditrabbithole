@@ -1,11 +1,11 @@
 import {
   buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, queuePrompt, parsePasted, parseQueue, THEMES, getTheme, isSmart, setTheme,
-} from './lib/generate.js?v=63';
-import { renderPost, loadAssets } from './lib/render.js?v=63';
-import { liquidMenu } from './lib/menu.js?v=63';
-import { lavaLamp } from './lib/lava.js?v=63';
-import { makeZip } from './lib/zip.js?v=63';
+} from './lib/generate.js?v=64';
+import { renderPost, loadAssets } from './lib/render.js?v=64';
+import { liquidMenu } from './lib/menu.js?v=64';
+import { lavaLamp } from './lib/lava.js?v=64';
+import { makeZip } from './lib/zip.js?v=64';
 
 const $ = (id) => document.getElementById(id);
 const els = {
