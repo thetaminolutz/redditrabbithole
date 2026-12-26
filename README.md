@@ -22,7 +22,7 @@ How it gets the text:
 | Orange button: two squares → clipboard | Copy prompt and open Claude, then paste Claude's reply: new question, new answers, new slides. In the middle of the screen until there are slides. |
 | Queue symbol (under it, start screen) | Orange = on. The prompt then asks for five slideshows at once. After pasting, the app shows one at a time; its posting time at the top is orange. The main button turns into → for the next one and ✓ after the last. A tap on a time jumps to that slideshow. |
 | ✕ | While a prompt is waiting: cancel it. Otherwise: remove the slides and start blank. |
-| Arrow down | Save all slides to Photos. |
+| Arrow down | Save all slides to Photos, and after them a big red X on black that marks where the post ends (don't post it). |
 | Speech bubble (while a prompt is waiting) | Open the Claude chat again. |
 | Times at the top | The five daily posting times in German time (00:30, 03:30, 16:00, 19:00, 21:30). |
 | Title and hashtags | Shown on one line each; a tap copies the whole text. |

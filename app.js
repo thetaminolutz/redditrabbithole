@@ -1,11 +1,11 @@
 import {
   buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, queuePrompt, parsePasted, parseQueue, THEMES, getTheme, isSmart, setTheme,
-} from './lib/generate.js?v=71';
-import { renderPost, loadAssets } from './lib/render.js?v=71';
-import { liquidMenu } from './lib/menu.js?v=71';
-import { lavaLamp } from './lib/lava.js?v=71';
-import { makeZip } from './lib/zip.js?v=71';
+} from './lib/generate.js?v=72';
+import { renderPost, loadAssets } from './lib/render.js?v=72';
+import { liquidMenu } from './lib/menu.js?v=72';
+import { lavaLamp } from './lib/lava.js?v=72';
+import { makeZip } from './lib/zip.js?v=72';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -211,9 +211,26 @@ els.pasteSheet.onsubmit = (e) => {
 els.pasteCancel.onclick = closeSheets;
 
 // Save to Photos through the iOS share sheet; zip as a fallback.
+// Saved after the last slide: a big red X, so two posts in a row are easy to tell apart in Photos. Not for posting.
+let stopSign;
+(() => {
+  const c = document.createElement('canvas');
+  c.width = 1080;
+  c.height = 1920;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, 1080, 1920);
+  ctx.strokeStyle = '#FF1F1F';
+  ctx.lineWidth = 150;
+  ctx.lineCap = 'round';
+  ctx.stroke(new Path2D('M220 640 860 1280M860 640 220 1280'));
+  c.toBlob((blob) => (stopSign = blob), 'image/png');
+})();
+
 els.save.onclick = async () => {
   if (!files.length) return;
-  const shareFiles = files.map((f) => new File([f.blob], f.name, { type: 'image/png' }));
+  const all = stopSign ? [...files, { name: String(files.length + 1).padStart(2, '0') + '-stop.png', blob: stopSign }] : files;
+  const shareFiles = all.map((f) => new File([f.blob], f.name, { type: 'image/png' }));
   if (navigator.canShare && navigator.canShare({ files: shareFiles })) {
     try {
       await navigator.share({ files: shareFiles });
