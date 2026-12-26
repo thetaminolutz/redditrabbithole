@@ -6,7 +6,7 @@ Everything runs on the phone. There is no server: the page is static files on Gi
 
 How it gets the text:
 
-- **Claude chat (free):** tap the middle button (two squares): it copies the prompt and opens the Claude chat: REDDITRABBITHOLE with the rabbit, the reddifox chat with the fox or no logo. Paste it there, copy Claude's whole reply, come back and tap the middle button again (now a clipboard). Safari asks to paste: tap **Paste**. If you dismiss that, a box opens to paste into instead.
+- **Claude chat (free):** tap the middle button (two squares): it copies the prompt and opens the Claude chat: REDDITRABBITHOLE with the rabbit, the Readventure account's chat with the paper airplane or no logo. Paste it there, copy Claude's whole reply, come back and tap the middle button again (now a clipboard). Safari asks to paste: tap **Paste**. If you dismiss that, a box opens to paste into instead.
 - **API key (paid, one tap):** Claude is called directly from the phone with your own API key and **Generate** does everything.
 
 ## Install on your iPhone
@@ -27,7 +27,7 @@ How it gets the text:
 | Times at the top | The five daily posting times in German time (00:30, 03:30, 16:00, 19:00, 21:30). |
 | Title and hashtags | Shown on one line each; a tap copies the whole text. |
 | ⋯ (top left) | Topic menu: Random (grey button), Smart Random (more family, love, friends, neighbours and nurses) or one fixed theme (orange button) for the next prompts. Each phone remembers its own choice. |
-| Logo (top right) | Each tap goes one step on: rabbit (orange ears) → fox (orange fox) → none (grey plain card). Rabbit: he looks over the top of every slide except the first, the question comes from r/redditrabbithole and the REDDITRABBITHOLE chat opens. Fox: every card is in a night forest that goes on from slide to slide, and he walks along the card (not on the first slide), with r/redditfox and the reddifox chat. None: no animal, r/redditfox and the reddifox chat. None by default; each phone remembers its own choice. |
+| Logo (top right) | Each tap goes one step on: rabbit (orange ears) → paper airplane for Readventure (orange airplane) → none (grey plain card). Rabbit: he looks over the top of every slide except the first, the question comes from r/redditrabbithole and the REDDITRABBITHOLE chat opens. Airplane: every card is in a night sky that goes on from slide to slide; the airplane takes off from a book on the second slide and comes down into one on the last, with r/readventure and that account's chat. The name at the top and the opening animation change with it. None: no logo, r/readventure and the same chat. None by default; each phone remembers its own choice. |
 
 ## Privacy
 
@@ -41,15 +41,14 @@ How it gets the text:
 |---|---|
 | `index.html`, `style.css` | The app. Black background with Liquid Glass controls. |
 | `glass.js` | Liquid Glass effects: refraction in Chrome and Edge, buttons that swell, stretch after your finger and spring back as on iOS 26, and a highlight that follows your finger. Safari can't do the refraction, so on iPhone you get blur, tint and edge highlights instead. |
-| `splash.js` | The opening animation: the hole opens, the rabbit pops up, blinks and slips back in. A tap skips it. |
+| `splash.js` | The opening animation: the hole opens, the rabbit pops up, blinks and slips back in. With the airplane logo a book opens and the airplane flies out. A tap skips it. |
 | `app.js` | Buttons, preview, saving and settings. |
 | `lib/generate.js` | The prompt and the Claude API call. Edit the prompt here to change the writing style. The last 50 questions are sent with each request so topics don't repeat. |
 | `lib/names.js` | Rolls the usernames: random letters and odd words that never appear in the story. |
 | `lib/menu.js` | The topic menu's Liquid Glass: drawn with WebGL in a worker, so it can reach 120 frames a second on an iPhone (page scripts stop at 60). |
-| `lib/render.js` | Draws the slides on a canvas and adds "follow for daily slideshows" to the last one (🐰 with the rabbit, 🦊 otherwise). Long answers shrink until they fit, and text stays clear of the right 150 px and bottom 420 px where TikTok's buttons and caption sit. |
-| `lib/fox.js` | The fox: standing, walking and as a round picture. |
+| `lib/render.js` | Draws the slides on a canvas and adds "follow for daily slideshows" to the last one (🐰 with the rabbit, ✈️ otherwise). Long answers shrink until they fit, and text stays clear of the right 150 px and bottom 420 px where TikTok's buttons and caption sit. |
 | `lib/lava.js` | The orange lava lamp behind the app. It rests only while the app is in the background. |
-| `lib/forest.js` | The night forest around the fox's cards. |
+| `lib/sky.js` | Readventure: the paper airplane, its book, the round picture and the night sky around the cards. |
 | `lib/zip.js` | Builds the zip in the browser. |
 | `assets/` | `avatar_question.png` and `avatar_user.png` (transparent). Replace them to change the avatars. |
 | `vendor/anthropic.mjs` | The official Anthropic TypeScript SDK, bundled for the browser (Apache-2.0, see `vendor/anthropic-LICENSE.txt`). |

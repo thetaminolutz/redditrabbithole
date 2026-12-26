@@ -1,5 +1,6 @@
 // Opening animation: the hole bounces open, the logo's rabbit pops up like in the TikTok banner and slips back in, the hole
-// closes and the home screen bounces in. Plays once per app start; a tap skips it.
+// closes and the home screen bounces in. With the airplane logo, the Readventure logo comes to life instead.
+// Plays once per app start; a tap skips it.
 (() => {
   // iPhones run page scripts at 60 frames a second at most. A canvas drawn by a worker with its own timer is not held
   // back by that and reaches 120. engine(canvas, post, nextFrame) returns its message handler. It is sent to the worker
@@ -36,8 +37,13 @@
   // "redditrabbithole" as in the banner (Space Grotesk Bold), as outlines so no font has to load. Middle at 0,0.
   const REDDIT = 'M-237.7 0V-29.8H-230.3V-26.4H-229.2Q-228.5 -28.2 -227 -29Q-225.5 -29.9 -223.4 -29.9H-219.8V-23.2H-223.5Q-226.4 -23.2 -228.3 -21.6Q-230.1 -20.1 -230.1 -16.9V0ZM-200.2 0.8Q-204.6 0.8 -208 -1.1Q-211.4 -2.9 -213.3 -6.4Q-215.2 -9.8 -215.2 -14.5V-15.2Q-215.2 -19.9 -213.3 -23.4Q-211.5 -26.8 -208.1 -28.7Q-204.7 -30.6 -200.3 -30.6Q-195.9 -30.6 -192.7 -28.6Q-189.4 -26.7 -187.6 -23.2Q-185.8 -19.8 -185.8 -15.2V-12.7H-207.5Q-207.4 -9.6 -205.2 -7.7Q-203.1 -5.8 -199.9 -5.8Q-196.8 -5.8 -195.3 -7.1Q-193.8 -8.5 -193 -10.2L-186.8 -7Q-187.6 -5.4 -189.2 -3.6Q-190.8 -1.7 -193.5 -0.5Q-196.1 0.8 -200.2 0.8ZM-207.4 -18.3H-193.5Q-193.8 -20.9 -195.6 -22.4Q-197.4 -24 -200.4 -24Q-203.4 -24 -205.2 -22.4Q-207 -20.9 -207.4 -18.3ZM-166.9 0.8Q-170.5 0.8 -173.6 -0.9Q-176.6 -2.7 -178.5 -6.1Q-180.4 -9.5 -180.4 -14.4V-15.4Q-180.4 -20.2 -178.5 -23.6Q-176.6 -27.1 -173.6 -28.8Q-170.5 -30.6 -166.9 -30.6Q-164.2 -30.6 -162.4 -30Q-160.6 -29.3 -159.4 -28.4Q-158.3 -27.4 -157.7 -26.3H-156.6V-42H-149V0H-156.5V-3.6H-157.6Q-158.6 -1.9 -160.7 -0.5Q-162.8 0.8 -166.9 0.8ZM-164.6 -5.8Q-161.2 -5.8 -158.8 -8Q-156.5 -10.3 -156.5 -14.6V-15.2Q-156.5 -19.5 -158.8 -21.8Q-161.1 -24 -164.6 -24Q-168.1 -24 -170.5 -21.8Q-172.8 -19.5 -172.8 -15.2V-14.6Q-172.8 -10.3 -170.5 -8Q-168.1 -5.8 -164.6 -5.8ZM-128.4 0.8Q-132 0.8 -135.1 -0.9Q-138.2 -2.7 -140 -6.1Q-141.9 -9.5 -141.9 -14.4V-15.4Q-141.9 -20.2 -140 -23.6Q-138.2 -27.1 -135.1 -28.8Q-132 -30.6 -128.4 -30.6Q-125.7 -30.6 -123.9 -30Q-122.1 -29.3 -120.9 -28.4Q-119.8 -27.4 -119.2 -26.3H-118.1V-42H-110.6V0H-118V-3.6H-119.1Q-120.1 -1.9 -122.2 -0.5Q-124.4 0.8 -128.4 0.8ZM-126.2 -5.8Q-122.7 -5.8 -120.3 -8Q-118 -10.3 -118 -14.6V-15.2Q-118 -19.5 -120.3 -21.8Q-122.6 -24 -126.2 -24Q-129.6 -24 -132 -21.8Q-134.3 -19.5 -134.3 -15.2V-14.6Q-134.3 -10.3 -132 -8Q-129.6 -5.8 -126.2 -5.8ZM-102 0V-29.8H-94.4V0ZM-98.2 -33.2Q-100.2 -33.2 -101.6 -34.6Q-103.1 -35.9 -103.1 -38Q-103.1 -40.2 -101.6 -41.5Q-100.2 -42.8 -98.2 -42.8Q-96.1 -42.8 -94.7 -41.5Q-93.3 -40.2 -93.3 -38Q-93.3 -35.9 -94.7 -34.6Q-96.1 -33.2 -98.2 -33.2ZM-74.4 0Q-77.4 0 -79.2 -1.8Q-81 -3.7 -81 -6.7V-23.5H-88.5V-29.8H-81V-39H-73.5V-29.8H-65.3V-23.5H-73.5V-8Q-73.5 -6.2 -71.8 -6.2H-66V0Z';
   const RABBITHOLE = 'M-58.3 0V-29.8H-50.8V-26.4H-49.7Q-49.1 -28.2 -47.5 -29Q-46 -29.9 -44 -29.9H-40.4V-23.2H-44.1Q-47 -23.2 -48.8 -21.6Q-50.7 -20.1 -50.7 -16.9V0ZM-25.1 0.8Q-28.2 0.8 -30.8 -0.3Q-33.3 -1.4 -34.7 -3.5Q-36.2 -5.6 -36.2 -8.7Q-36.2 -11.8 -34.7 -13.8Q-33.3 -15.9 -30.7 -16.9Q-28.1 -18 -24.7 -18H-16.5V-19.7Q-16.5 -21.8 -17.9 -23.1Q-19.2 -24.5 -22.1 -24.5Q-24.9 -24.5 -26.3 -23.2Q-27.6 -21.9 -28.1 -19.9L-35 -22.2Q-34.3 -24.5 -32.7 -26.4Q-31.1 -28.3 -28.4 -29.4Q-25.8 -30.6 -21.9 -30.6Q-16.1 -30.6 -12.6 -27.7Q-9.2 -24.7 -9.2 -19.1V-8Q-9.2 -6.2 -7.5 -6.2H-5.1V0H-10.2Q-12.4 0 -13.8 -1.1Q-15.3 -2.2 -15.3 -4V-4H-16.4Q-16.7 -3.3 -17.5 -2.1Q-18.3 -1 -20.1 -0.1Q-21.9 0.8 -25.1 0.8ZM-23.7 -5.3Q-20.6 -5.3 -18.5 -7Q-16.5 -8.8 -16.5 -11.8V-12.4H-24.2Q-26.3 -12.4 -27.5 -11.5Q-28.7 -10.6 -28.7 -8.9Q-28.7 -7.3 -27.4 -6.3Q-26.1 -5.3 -23.7 -5.3ZM18.5 0.8Q14.4 0.8 12.3 -0.5Q10.1 -1.9 9.1 -3.6H8V0H0.6V-42H8.1V-26.3H9.2Q9.9 -27.4 11 -28.4Q12.1 -29.3 13.9 -30Q15.8 -30.6 18.5 -30.6Q22.1 -30.6 25.1 -28.8Q28.2 -27.1 30 -23.6Q31.9 -20.2 31.9 -15.4V-14.4Q31.9 -9.5 30 -6.1Q28.2 -2.7 25.1 -0.9Q22.1 0.8 18.5 0.8ZM16.2 -5.8Q19.7 -5.8 22 -8Q24.3 -10.3 24.3 -14.6V-15.2Q24.3 -19.5 22 -21.8Q19.7 -24 16.2 -24Q12.7 -24 10.4 -21.8Q8 -19.5 8 -15.2V-14.6Q8 -10.3 10.4 -8Q12.7 -5.8 16.2 -5.8ZM56.9 0.8Q52.9 0.8 50.8 -0.5Q48.6 -1.9 47.6 -3.6H46.5V0H39.1V-42H46.6V-26.3H47.7Q48.4 -27.4 49.5 -28.4Q50.6 -29.3 52.4 -30Q54.2 -30.6 56.9 -30.6Q60.5 -30.6 63.6 -28.8Q66.7 -27.1 68.5 -23.6Q70.4 -20.2 70.4 -15.4V-14.4Q70.4 -9.5 68.5 -6.1Q66.7 -2.7 63.6 -0.9Q60.5 0.8 56.9 0.8ZM54.7 -5.8Q58.1 -5.8 60.5 -8Q62.8 -10.3 62.8 -14.6V-15.2Q62.8 -19.5 60.5 -21.8Q58.2 -24 54.7 -24Q51.2 -24 48.8 -21.8Q46.5 -19.5 46.5 -15.2V-14.6Q46.5 -10.3 48.8 -8Q51.2 -5.8 54.7 -5.8ZM77.5 0V-29.8H85.1V0ZM81.3 -33.2Q79.3 -33.2 77.9 -34.6Q76.5 -35.9 76.5 -38Q76.5 -40.2 77.9 -41.5Q79.3 -42.8 81.3 -42.8Q83.4 -42.8 84.8 -41.5Q86.2 -40.2 86.2 -38Q86.2 -35.9 84.8 -34.6Q83.4 -33.2 81.3 -33.2ZM105.1 0Q102.2 0 100.3 -1.8Q98.5 -3.7 98.5 -6.7V-23.5H91.1V-29.8H98.5V-39H106.1V-29.8H114.2V-23.5H106.1V-8Q106.1 -6.2 107.7 -6.2H113.5V0ZM121.2 0V-42H128.8V-26.1H129.9Q130.4 -27.1 131.4 -28Q132.4 -29 134.1 -29.6Q135.8 -30.2 138.5 -30.2Q141.9 -30.2 144.6 -28.6Q147.2 -27.1 148.6 -24.3Q150 -21.5 150 -17.8V0H142.5V-17.2Q142.5 -20.5 140.8 -22.2Q139.2 -23.9 136.1 -23.9Q132.6 -23.9 130.7 -21.6Q128.8 -19.3 128.8 -15.1V0ZM172.6 0.8Q168.1 0.8 164.6 -1Q161 -2.8 159 -6.2Q157 -9.6 157 -14.4V-15.4Q157 -20.2 159 -23.6Q161 -27 164.6 -28.8Q168.1 -30.6 172.6 -30.6Q177 -30.6 180.5 -28.8Q184.1 -27 186.1 -23.6Q188.2 -20.2 188.2 -15.4V-14.4Q188.2 -9.6 186.1 -6.2Q184.1 -2.8 180.5 -1Q177 0.8 172.6 0.8ZM172.6 -5.9Q176 -5.9 178.3 -8.1Q180.6 -10.4 180.6 -14.6V-15.2Q180.6 -19.4 178.4 -21.6Q176.1 -23.9 172.6 -23.9Q169.1 -23.9 166.8 -21.6Q164.5 -19.4 164.5 -15.2V-14.6Q164.5 -10.4 166.8 -8.1Q169.1 -5.9 172.6 -5.9ZM195.3 0V-42H202.9V0ZM225 0.8Q220.6 0.8 217.2 -1.1Q213.8 -2.9 211.9 -6.4Q210 -9.8 210 -14.5V-15.2Q210 -19.9 211.9 -23.4Q213.8 -26.8 217.1 -28.7Q220.5 -30.6 224.9 -30.6Q229.3 -30.6 232.5 -28.6Q235.8 -26.7 237.6 -23.2Q239.4 -19.8 239.4 -15.2V-12.7H217.7Q217.8 -9.6 220 -7.7Q222.2 -5.8 225.3 -5.8Q228.5 -5.8 230 -7.1Q231.5 -8.5 232.2 -10.2L238.4 -7Q237.6 -5.4 236 -3.6Q234.4 -1.7 231.8 -0.5Q229.1 0.8 225 0.8ZM217.8 -18.3H231.7Q231.5 -20.9 229.6 -22.4Q227.8 -24 224.9 -24Q221.8 -24 220 -22.4Q218.2 -20.9 217.8 -18.3Z';
+  // "readventure", for the paper airplane logo
+  const READ = 'M-174.6 0V-29.7H-167.2V-26.3H-166.1Q-165.4 -28.1 -163.9 -29Q-162.4 -29.8 -160.3 -29.8H-156.7V-23.1H-160.5Q-163.3 -23.1 -165.2 -21.6Q-167 -20 -167 -16.9V0ZM-137.4 0.8Q-141.8 0.8 -145.2 -1Q-148.6 -2.9 -150.4 -6.4Q-152.3 -9.8 -152.3 -14.5V-15.2Q-152.3 -19.9 -150.5 -23.3Q-148.6 -26.7 -145.3 -28.6Q-141.9 -30.5 -137.5 -30.5Q-133.1 -30.5 -129.9 -28.6Q-126.7 -26.6 -124.9 -23.2Q-123.1 -19.7 -123.1 -15.2V-12.6H-144.7Q-144.5 -9.6 -142.4 -7.7Q-140.2 -5.7 -137.1 -5.7Q-134 -5.7 -132.5 -7.1Q-131 -8.5 -130.2 -10.2L-124 -6.9Q-124.9 -5.4 -126.4 -3.6Q-128 -1.7 -130.7 -0.4Q-133.3 0.8 -137.4 0.8ZM-144.6 -18.3H-130.7Q-131 -20.8 -132.8 -22.4Q-134.6 -23.9 -137.5 -23.9Q-140.6 -23.9 -142.4 -22.4Q-144.2 -20.8 -144.6 -18.3ZM-107.1 0.8Q-110.3 0.8 -112.8 -0.3Q-115.3 -1.4 -116.8 -3.5Q-118.3 -5.6 -118.3 -8.7Q-118.3 -11.7 -116.8 -13.8Q-115.3 -15.9 -112.7 -16.9Q-110.1 -18 -106.8 -18H-98.6V-19.6Q-98.6 -21.7 -100 -23.1Q-101.3 -24.4 -104.2 -24.4Q-107 -24.4 -108.3 -23.1Q-109.7 -21.8 -110.1 -19.8L-117.1 -22.1Q-116.4 -24.4 -114.8 -26.3Q-113.2 -28.2 -110.5 -29.4Q-107.9 -30.5 -104 -30.5Q-98.2 -30.5 -94.8 -27.6Q-91.3 -24.7 -91.3 -19.1V-8Q-91.3 -6.2 -89.7 -6.2H-87.3V0H-92.3Q-94.5 0 -96 -1.1Q-97.4 -2.2 -97.4 -3.9V-4H-98.5Q-98.8 -3.3 -99.6 -2.1Q-100.4 -1 -102.2 -0.1Q-104 0.8 -107.1 0.8ZM-105.8 -5.3Q-102.7 -5.3 -100.6 -7Q-98.6 -8.8 -98.6 -11.7V-12.3H-106.2Q-108.3 -12.3 -109.5 -11.4Q-110.7 -10.5 -110.7 -8.9Q-110.7 -7.3 -109.5 -6.3Q-108.2 -5.3 -105.8 -5.3ZM-69.8 0.8Q-73.3 0.8 -76.4 -0.9Q-79.5 -2.7 -81.4 -6.1Q-83.2 -9.5 -83.2 -14.4V-15.3Q-83.2 -20.2 -81.4 -23.6Q-79.5 -27 -76.4 -28.8Q-73.4 -30.5 -69.8 -30.5Q-67.1 -30.5 -65.3 -29.9Q-63.5 -29.3 -62.3 -28.3Q-61.2 -27.3 -60.6 -26.3H-59.5V-41.9H-52V0H-59.4V-3.6H-60.5Q-61.5 -1.9 -63.6 -0.5Q-65.7 0.8 -69.8 0.8ZM-67.5 -5.7Q-64.1 -5.7 -61.7 -8Q-59.4 -10.2 -59.4 -14.5V-15.1Q-59.4 -19.4 -61.7 -21.7Q-64 -23.9 -67.5 -23.9Q-71 -23.9 -73.3 -21.7Q-75.7 -19.4 -75.7 -15.1V-14.5Q-75.7 -10.2 -73.3 -8Q-71 -5.7 -67.5 -5.7Z';
+  const VENTURE = 'M-37.4 0 -46.8 -29.7H-38.8L-31.9 -5.5H-30.8L-24 -29.7H-15.9L-25.4 0ZM2.7 0.8Q-1.7 0.8 -5.1 -1Q-8.5 -2.9 -10.4 -6.4Q-12.2 -9.8 -12.2 -14.5V-15.2Q-12.2 -19.9 -10.4 -23.3Q-8.5 -26.7 -5.2 -28.6Q-1.8 -30.5 2.6 -30.5Q7 -30.5 10.2 -28.6Q13.4 -26.6 15.2 -23.2Q17 -19.7 17 -15.2V-12.6H-4.6Q-4.5 -9.6 -2.3 -7.7Q-0.1 -5.7 3 -5.7Q6.1 -5.7 7.6 -7.1Q9.1 -8.5 9.9 -10.2L16.1 -6.9Q15.2 -5.4 13.6 -3.6Q12.1 -1.7 9.4 -0.4Q6.8 0.8 2.7 0.8ZM-4.5 -18.3H9.4Q9.1 -20.8 7.3 -22.4Q5.5 -23.9 2.5 -23.9Q-0.5 -23.9 -2.3 -22.4Q-4.1 -20.8 -4.5 -18.3ZM23.7 0V-29.7H31.1V-25.8H32.2Q32.9 -27.3 34.9 -28.8Q36.9 -30.2 40.9 -30.2Q44.4 -30.2 47 -28.6Q49.6 -27 51 -24.2Q52.4 -21.4 52.4 -17.7V0H44.9V-17.1Q44.9 -20.5 43.3 -22.1Q41.6 -23.8 38.6 -23.8Q35.1 -23.8 33.2 -21.5Q31.3 -19.2 31.3 -15.1V0ZM72 0Q69 0 67.2 -1.8Q65.4 -3.7 65.4 -6.7V-23.5H58V-29.7H65.4V-38.9H72.9V-29.7H81.1V-23.5H72.9V-8Q72.9 -6.2 74.6 -6.2H80.3V0ZM99.2 0.5Q95.7 0.5 93.1 -1.1Q90.5 -2.7 89.1 -5.5Q87.6 -8.3 87.6 -12V-29.7H95.2V-12.6Q95.2 -9.2 96.8 -7.5Q98.5 -5.9 101.5 -5.9Q105 -5.9 106.9 -8.2Q108.8 -10.5 108.8 -14.6V-29.7H116.4V0H108.9V-3.9H107.9Q107.1 -2.4 105.2 -1Q103.2 0.5 99.2 0.5ZM124.7 0V-29.7H132.2V-26.3H133.2Q133.9 -28.1 135.4 -29Q136.9 -29.8 139 -29.8H142.6V-23.1H138.9Q136 -23.1 134.1 -21.6Q132.3 -20 132.3 -16.9V0ZM162 0.8Q157.5 0.8 154.1 -1Q150.8 -2.9 148.9 -6.4Q147 -9.8 147 -14.5V-15.2Q147 -19.9 148.9 -23.3Q150.7 -26.7 154.1 -28.6Q157.4 -30.5 161.8 -30.5Q166.2 -30.5 169.4 -28.6Q172.7 -26.6 174.5 -23.2Q176.3 -19.7 176.3 -15.2V-12.6H154.7Q154.8 -9.6 156.9 -7.7Q159.1 -5.7 162.2 -5.7Q165.4 -5.7 166.9 -7.1Q168.4 -8.5 169.1 -10.2L175.3 -6.9Q174.5 -5.4 172.9 -3.6Q171.3 -1.7 168.7 -0.4Q166 0.8 162 0.8ZM154.7 -18.3H168.6Q168.4 -20.8 166.5 -22.4Q164.7 -23.9 161.8 -23.9Q158.7 -23.9 156.9 -22.4Q155.1 -20.8 154.7 -18.3Z';
+  const GOLD = '#FFB23E';
+  const word = (a, b, colour) => `<path d="${a}" fill="${C}"/><path d="${b}" fill="${colour}"/>`;
   // Also used at the top of the app.
-  const NAME = (window.WORDMARK = `<path d="${REDDIT}" fill="${C}"/><path d="${RABBITHOLE}" fill="${O}"/>`);
+  window.WORDMARKS = { rabbit: word(REDDIT, RABBITHOLE, O), plane: word(READ, VENTURE, GOLD) };
 
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
@@ -156,14 +162,119 @@
   };
   }
 
+  // The Readventure logo comes to life: the book opens, the paper airplane flies out along its dotted trail, the logo is
+  // complete for a moment with its name, then the airplane is off and the book closes. In the logo's own coordinates.
+  function flight(canvas, post, nextFrame) {
+  const C = '#FFF7E8', SHADE = '#D8CDB6', GOLD = '#FFB23E';
+  const ctx = canvas.getContext('2d');
+  const STAR = new Path2D('M0-1C.12-.25 .25-.12 1 0 .25 .12 .12 .25 0 1-.12 .25-.25 .12-1 0-.25-.12-.12-.25 0-1Z');
+  const WINGS = new Path2D('M424 84 272 150 322 178ZM424 84 330 232 366 196 402 214Z');
+  const FOLD = new Path2D('M424 84 322 178 330 232Z');
+  const PAGE = new Path2D('M0 70C44 32 110 22 172 34V-36C110 -48 44 -38 0 0Z'); // the right one; the left one is mirrored
+  const STARS = [[130, 150, 13], [400, 284, 10], [236, 84, 11], [140, 262, 10], [336, 276, 8]];
+  const fill = (path, colour) => { ctx.fillStyle = colour; ctx.fill(path); };
+  const group = (paint) => { ctx.save(); paint(); ctx.restore(); };
+  const seg = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+  const ease = (x) => x * x * (3 - 2 * x);
+
+  // The way out of the book to the airplane's place in the logo, and on past the edge; as points at even distances.
+  const way = [];
+  let place = 0; // how far along it the logo's place is
+  {
+    const parts = [
+      [256, 336, 196, 300, 170, 226, 220, 208], [220, 208, 270, 190, 286, 262, 244, 264], [244, 264, 202, 266, 206, 190, 300, 168],
+      [300, 168, 309, 166, 316, 170, 322, 164], [322, 164, 400, 106, 520, 10, 640, -170],
+    ];
+    let last = [256, 336], left = 0;
+    parts.forEach(([a, b, c, d, e, f, g, h], n) => {
+      if (n === 4) place = way.length;
+      for (let i = 0; i <= 200; i++) {
+        const t = i / 200, u = 1 - t;
+        const x = u ** 3 * a + 3 * u * u * t * c + 3 * u * t * t * e + t ** 3 * g, y = u ** 3 * b + 3 * u * u * t * d + 3 * u * t * t * f + t ** 3 * h;
+        left += Math.hypot(x - last[0], y - last[1]);
+        last = [x, y];
+        while (left >= 1) { way.push([x, y]); left -= 1; }
+      }
+    });
+  }
+  const at = (s) => way[Math.max(0, Math.min(way.length - 1, Math.round(s)))];
+
+  const OUT = 0.45, THERE = 1.45, AWAY = 1.95, GONE = 2.4, END = 2.75;
+  const HEADING = Math.atan2(-94, 102);
+  let k, dpr, midX, midY, name;
+  function draw(t) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const gone = seg(t, AWAY, GONE);
+    const s = place * (1 - (1 - seg(t, OUT, THERE)) ** 1.8) + (way.length - place) * gone ** 1.7;
+    const shut = 1 - ease(seg(t, GONE - 0.15, END - 0.03));
+    group(() => {
+      ctx.translate(midX, midY); ctx.scale(k, k); ctx.translate(-256, -372);
+      STARS.forEach(([x, y, r], i) => {
+        const u = t - 0.75 - i * 0.13;
+        if (u <= 0) return;
+        const size = r * (1 - Math.exp(-7 * u) * Math.cos(12 * u)) * (1 - ease(seg(t, GONE - 0.2, GONE + 0.1)));
+        group(() => { ctx.translate(x, y); ctx.scale(size, size); fill(STAR, GOLD); });
+      });
+      // The trail fades from the book on once the airplane is off.
+      for (let d = 0; d < Math.min(s - 18, place - 12); d += 21) {
+        const [x, y] = at(d);
+        ctx.globalAlpha = 1 - seg(gone * 1.5 - d / place * 0.5, 0, 0.5);
+        ctx.beginPath(); ctx.arc(x, y, 4.8, 0, 7); ctx.fillStyle = GOLD; ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      if (t > OUT && gone < 1) group(() => {
+        const [x, y] = at(s), [x1, y1] = at(s - 14), [x2, y2] = at(s + 14);
+        const turn = Math.atan2(y2 - y1, x2 - x1) - HEADING, settle = t < AWAY ? ease(seg(s, place - 80, place)) : 1 - ease(seg(gone, 0, 0.4));
+        const size = 0.25 + 0.75 * ease(seg(t, OUT, THERE)) - 0.35 * gone;
+        // The logo's tail is 14 lower than where the trail ends, so the airplane eases into place.
+        ctx.translate(x, y + 14 * settle); ctx.rotate(Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - settle)); ctx.scale(size, size); ctx.translate(-322, -178);
+        fill(WINGS, C); fill(FOLD, SHADE);
+      });
+      // The book: its pages swing open around the spine and close again.
+      const u = t - 0.05, open = u > 0 ? (1 - Math.exp(-7 * u) * Math.cos(11 * u)) * shut : 0;
+      if (open > 0.001) group(() => {
+        const nudge = t > OUT ? 7 * Math.exp(-9 * (t - OUT)) * Math.sin(22 * (t - OUT)) : 0; // the airplane kicks off
+        ctx.translate(256, 350 + nudge);
+        const tall = Math.min(1, open * 2.5);
+        for (const side of [-1, 1]) group(() => { ctx.scale(side * open, tall); fill(PAGE, C); });
+        ctx.fillStyle = '#C9BFA8'; ctx.fillRect(-3 * Math.min(1, open), 0, 6 * Math.min(1, open), 68 * tall);
+      });
+    });
+    ctx.globalAlpha = ease(seg(t, 0.9, 1.25)) * (1 - ease(seg(t, AWAY + 0.1, GONE)));
+    if (ctx.globalAlpha) group(() => {
+      ctx.translate(midX, midY + 125 * k); ctx.scale(k * 0.9, k * 0.9);
+      fill(name[0], '#F4EFE6'); fill(name[1], GOLD);
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  let start = 0;
+  function frame(now) {
+    start ||= now;
+    const t = self.splashTime ?? (now - start) / 1000;
+    if (t >= END) return post('end');
+    draw(t);
+    nextFrame(frame);
+  }
+  return (m) => {
+    ({ k, dpr, midX, midY } = m);
+    name = m.name.map((d) => new Path2D(d));
+    canvas.width = m.w * dpr; canvas.height = m.h * dpr;
+    nextFrame(frame);
+  };
+  }
+
+  const plane = /^(plane|fox)$/.test(localStorage.getItem('slideStyle')); // 'fox': the airplane's name before
   const el = document.createElement('div');
   el.className = 'splash';
   el.setAttribute('aria-hidden', 'true');
   const canvas = el.appendChild(document.createElement('canvas'));
   document.body.append(el);
-  const k = Math.min(innerWidth, 430) / 560, w = Math.ceil(560 * k), up = Math.ceil(400 * k), h = up + Math.ceil(170 * k);
-  // On the home screen iOS grows the app to the full screen a moment later (see style.css): aim for that from the start.
+    // On the home screen iOS grows the app to the full screen a moment later (see style.css): aim for that from the start.
   const tall = navigator.standalone && innerWidth === screen.width ? Math.max(innerHeight, screen.height) : innerHeight;
+  // The airplane leaves over the edge of the screen, so its canvas reaches up there.
+  const k = Math.min(innerWidth, 430) / 560, w = plane ? innerWidth : Math.ceil(560 * k), up = Math.ceil(plane ? tall * 0.54 : 400 * k), h = up + Math.ceil(170 * k);
   canvas.style.cssText = `position:absolute;left:${(innerWidth - w) / 2}px;top:${tall * 0.54 - up}px;width:${w}px;height:${h}px`;
 
   let over = false;
@@ -176,8 +287,8 @@
     setTimeout(() => { el.remove(); show.stop(); }, 250);
     setTimeout(() => document.body.classList.remove('arriving'), 1700);
   }
-  const show = window.offMain(scene, canvas, finish);
-  show.post({ k, w, h, midX: w / 2, midY: up, dpr: Math.min(devicePixelRatio, 3), name: [REDDIT, RABBITHOLE] });
+  const show = window.offMain(plane ? flight : scene, canvas, finish);
+  show.post({ k, w, h, midX: w / 2, midY: up, dpr: Math.min(devicePixelRatio, 3), name: plane ? [READ, VENTURE] : [REDDIT, RABBITHOLE] });
   el.addEventListener('pointerdown', finish);
   setTimeout(finish, 6500);
 })();

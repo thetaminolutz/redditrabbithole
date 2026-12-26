@@ -1,11 +1,11 @@
 import {
   buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, queuePrompt, parsePasted, parseQueue, THEMES, getTheme, isSmart, setTheme,
-} from './lib/generate.js?v=68';
-import { renderPost, loadAssets } from './lib/render.js?v=68';
-import { liquidMenu } from './lib/menu.js?v=68';
-import { lavaLamp } from './lib/lava.js?v=68';
-import { makeZip } from './lib/zip.js?v=68';
+} from './lib/generate.js?v=69';
+import { renderPost, loadAssets } from './lib/render.js?v=69';
+import { liquidMenu } from './lib/menu.js?v=69';
+import { lavaLamp } from './lib/lava.js?v=69';
+import { makeZip } from './lib/zip.js?v=69';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -161,10 +161,10 @@ showQueueButton();
 
 // ---------- free mode: Claude chat ----------
 
-// The chat opened after Copy prompt: rabbit = REDDITRABBITHOLE, fox or no logo = reddifox.
+// The chat opened after Copy prompt: rabbit = REDDITRABBITHOLE, airplane or no logo = the Readventure account's chat.
 const RABBIT_CHAT = 'https://claude.ai/chat/2e3128e5-ba92-3a6a-a567-c654dd99a944';
-const FOX_CHAT = 'https://claude.ai/chat/64821517-3a42-3ab1-926c-3bf6eae6f86e';
-const chatLink = () => (logo() === 'rabbit' ? RABBIT_CHAT : FOX_CHAT);
+const PLANE_CHAT = 'https://claude.ai/chat/64821517-3a42-3ab1-926c-3bf6eae6f86e';
+const chatLink = () => (logo() === 'rabbit' ? RABBIT_CHAT : PLANE_CHAT);
 
 async function copyPrompt(kind) {
   const prompt = kind === 'same' ? sameQuestionPrompt(post) : queueOn() ? queuePrompt(POST_TIMES.length) : newThreadPrompt();
@@ -331,9 +331,10 @@ document.addEventListener('keydown', (e) => {
   if (dir) els.track.scrollBy({ left: dir * (img.offsetWidth + 14), behavior: 'smooth' });
 });
 
-// ---------- logo on the slides: rabbit, fox or none ----------
+// ---------- logo on the slides: rabbit, paper airplane (Readventure) or none ----------
 
-const LOGOS = ['', 'rabbit', 'fox'];
+const LOGOS = ['', 'rabbit', 'plane'];
+if (localStorage.getItem('slideStyle') === 'fox') localStorage.setItem('slideStyle', 'plane'); // the airplane took the fox's place
 // None by default; each phone remembers its own choice.
 function logo() {
   const saved = localStorage.getItem('slideStyle');
@@ -343,7 +344,10 @@ function showEars() {
   const on = logo();
   $('ears').dataset.logo = on;
   $('ears').setAttribute('aria-pressed', String(!!on));
-  $('ears').setAttribute('aria-label', `Logo on slides: ${on || 'none'}`);
+  $('ears').setAttribute('aria-label', `Logo on slides: ${on === 'plane' ? 'paper airplane' : on || 'none'}`);
+  // The name at the top goes with the logo
+  $('mark').innerHTML = `<svg viewBox="-243 -46 486 60">${window.WORDMARKS?.[on === 'plane' ? 'plane' : 'rabbit'] || ''}</svg>`;
+  $('mark').setAttribute('aria-label', on === 'plane' ? 'readventure' : 'redditrabbithole');
   els.chat.href = chatLink();
 }
 $('ears').onclick = () => {
@@ -384,7 +388,6 @@ showTheme();
 
 // ---------- name ----------
 
-$('mark').innerHTML = `<svg viewBox="-243 -46 486 60">${window.WORDMARK || ''}</svg>`;
 
 // ---------- start ----------
 

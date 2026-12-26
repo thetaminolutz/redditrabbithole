@@ -186,7 +186,7 @@ main {
 .ears { right: 16px; display: grid; place-items: center; }
 .ears svg { grid-area: 1 / 1; transition: opacity .2s, scale .3s; }
 .ears svg { opacity: 0; scale: .4; }
-.ears[data-logo="rabbit"] .i-rabbit, .ears[data-logo="fox"] .i-fox, .ears[data-logo=""] .i-plain { opacity: 1; scale: 1; }
+.ears[data-logo="rabbit"] .i-rabbit, .ears[data-logo="plane"] .i-plane, .ears[data-logo=""] .i-plain { opacity: 1; scale: 1; }
 #topic { left: 16px; }
 #topic svg { stroke-width: 3; }
 
