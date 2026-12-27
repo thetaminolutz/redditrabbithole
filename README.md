@@ -29,6 +29,7 @@ How it gets the text:
 | Stats | The numbers of @the.reddit.rabbithole: followers, views or likes with their curve (slide a finger along it), per day (calendar 1), per week (calendar 7) or since the start (∞), posts, comments, shares, and the best (cup) or newest (clock) slideshows; a tap opens one with its views over time, likes, comments, shares and an arrow to TikTok. Pull down for the newest numbers. At 2,500, 5,000, 10,000 … followers the rabbit pops up once. ▲ = more than at midnight. The time at the top is the last update. Empty with the airplane or no logo. |
 | Title and hashtags | Shown on one line each; a tap copies the whole text. |
 | ⋯ (left in the pill, start screen) | Topic menu; tap a row, or slide over the rows and let go: Shuffle (grey button), Smart Shuffle (more family, love, friends, neighbours and nurses), Shuffle Advanced (Beta) (learns from the views of your own posts which themes do best; needs the rabbit logo, otherwise like Smart Shuffle) or one fixed theme (orange button) for the next prompts. Each phone remembers its own choice. |
+| Book (in the pill, only with the rabbit) | Orange = on. The ad for the book comes after the third reply. In a queue only the 19:00 slideshow gets it, marked with a small book next to its time. After saving, the app reminds you to turn on "Your brand" on TikTok. |
 | Logo (right in the pill, start screen) | Each tap goes one step on: rabbit (orange ears) → paper airplane for Readventure (orange airplane) → none (grey plain card). Rabbit: he looks over the top of every slide except the first, the question comes from r/redditrabbithole and the REDDITRABBITHOLE chat opens. Airplane: every card is in a night sky that goes on from slide to slide; the airplane takes off from a book on the second slide and comes down into one on the last, with r/readventure and that account's chat. The name at the top and the opening animation change with it. None: no logo, r/readventure and the same chat. None by default; each phone remembers its own choice. |
 
 ## Privacy
@@ -62,6 +63,7 @@ How it gets the text:
 | `lib/zip.js` | Builds the zip in the browser. |
 | `tracker.html`, `tracker/collect.mjs`, `.github/workflows/stats.yml` | The TikTok numbers: log in once on the page, then GitHub fetches them every half hour into the `stats` branch (`data.json`). Needs the secrets `TIKTOK_KEY` and `TIKTOK_SECRET`. |
 | `assets/` | `avatar_question.png` and `avatar_user.png` (transparent). Replace them to change the avatars. |
+| `assets/book-ad.png` | The finished ad slide for the book. Replace it (1080×1920) to change the ad. |
 | `vendor/anthropic.mjs` | The official Anthropic TypeScript SDK, bundled for the browser (Apache-2.0, see `vendor/anthropic-LICENSE.txt`). |
 | `fonts/` | Inter (SIL Open Font License, see `fonts/LICENSE.txt`). |
 

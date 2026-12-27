@@ -102,7 +102,7 @@ button { font: inherit; color: inherit; }
 /* Symbols and lines in the accent carry the gradient too */
 .one { stop-color: var(--orange); }
 .two { stop-color: var(--orange-2); }
-:is(#queue, .ears, .s-pick button)[aria-pressed="true"] svg, #topic.on svg, .menu-list svg, .row svg, .s-tiles svg, .p-tiles svg, .s-big svg, .s-ring, .toast .yes, .party p svg { stroke: url(#rainbow) var(--orange); }
+:is(#queue, #ad, .ears, .s-pick button)[aria-pressed="true"] svg, #topic.on svg, .menu-list svg, .row svg, .s-tiles svg, .p-tiles svg, .s-big svg, .s-ring, .toast .yes, .party p svg { stroke: url(#rainbow) var(--orange); }
 /* The second colour is never seen, but because it changes Safari paints the gradient again */
 .mark path + path { fill: url(#rainbowWord) var(--orange); }
 svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -156,7 +156,7 @@ body:not(.loading, .waiting, .queued):is(.home, :not(.queue-on)) .primary .i-cop
 .home:not(.waiting) .side.left { translate: 78px 0; }
 .home:not(.waiting) .side.right { translate: -78px 0; }
 .home:not(.waiting) .bar .side { scale: .4; opacity: 0; pointer-events: none; }
-/* Under the main button on the start screen: ⋯ = topic, queue on or off, and the logo, in one piece of glass. Gone once a prompt is copied. */
+/* Under the main button on the start screen: ⋯ = topic, queue on or off, with the rabbit also the book ad, and the logo, in one piece of glass. Gone once a prompt is copied. */
 .pill {
   position: fixed;
   left: calc(50% - 81px);
@@ -165,8 +165,10 @@ body:not(.loading, .waiting, .queued):is(.home, :not(.queue-on)) .primary .i-cop
   height: 50px;
   z-index: 10;
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: 1fr 1fr 0fr 1fr;
+  transition: scale .6s var(--spring), translate .6s var(--spring), opacity .3s ease, left .35s ease, width .35s ease, grid-template-columns .35s ease;
 }
+.rabbit .pill { left: calc(50% - 108px); width: 216px; grid-template-columns: 1fr 1fr 1fr 1fr; }
 .pill button {
   display: grid;
   place-items: center;
@@ -180,6 +182,8 @@ body:not(.loading, .waiting, .queued):is(.home, :not(.queue-on)) .primary .i-cop
   -webkit-user-select: none;
 }
 .pill button + button { background: linear-gradient(rgba(255, 255, 255, .14) 0 0) 0 50% / 1px 22px no-repeat; }
+.pill #ad { min-width: 0; overflow: hidden; }
+body:not(.rabbit) .pill #ad { visibility: hidden; }
 .pill svg { width: 22px; height: 22px; }
 .pill #topic svg { stroke-width: 3; }
 body:not(.home) .pill, .waiting .pill { scale: .4; opacity: 0; pointer-events: none; }
@@ -312,6 +316,17 @@ main {
 .queued .times span { cursor: pointer; }
 .times .now { color: var(--orange); font-weight: 700; }
 .times .past { color: rgba(255, 255, 255, .28); }
+.times .ad::after {
+  content: "";
+  display: inline-block;
+  width: 13px; height: 13px;
+  margin-left: 3px;
+  vertical-align: -2px;
+  background: currentColor;
+  -webkit-mask: var(--book) center / contain no-repeat;
+  mask: var(--book) center / contain no-repeat;
+  --book: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M12 7C10.3 5.7 7.8 5 4.2 5a.7.7 0 0 0-.7.7v11.6c0 .4.3.7.7.7 3.6 0 6.1.7 7.8 2 1.7-1.3 4.2-2 7.8-2a.7.7 0 0 0 .7-.7V5.7a.7.7 0 0 0-.7-.7C16.2 5 13.7 5.7 12 7ZM12 7v13'/%3E%3C/svg%3E");
+}
 .times span + span::before { content: "\00b7"; margin: 0 7px; font-weight: 800; color: var(--orange); }
 
 /* ---------- Slides ---------- */
@@ -543,6 +558,7 @@ main { transition: opacity .3s ease, scale .5s cubic-bezier(.3, 1.2, .5, 1); }
 }
 .toast.on { translate: 0 0; scale: 1; opacity: 1; transition: translate .55s var(--spring), scale .55s var(--spring), opacity .15s ease; }
 .toast svg { width: 22px; height: 22px; }
+.toast span { white-space: nowrap; }
 .toast .yes { stroke-width: 2.6; stroke-dasharray: 22; }
 .toast.on .yes { animation: write .4s .22s ease-out backwards; }
 @keyframes write { from { stroke-dashoffset: 22; } }

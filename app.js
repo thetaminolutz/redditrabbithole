@@ -1,15 +1,15 @@
 import {
   buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, queuePrompt, parsePasted, parseQueue, THEMES, getTheme, isSmart, isAdvanced, setTheme,
-} from './lib/generate.js?v=88';
-import { renderPost, loadAssets } from './lib/render.js?v=88';
-import { liquidMenu } from './lib/menu.js?v=88';
-import { lavaLamp } from './lib/lava.js?v=88';
-import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=88';
-import { toast } from './lib/toast.js?v=88';
-import { squircle } from './lib/squircle.js?v=88';
-import { tapHaptic, slideHaptic } from './lib/haptics.js?v=88';
-import { makeZip } from './lib/zip.js?v=88';
+} from './lib/generate.js?v=89';
+import { renderPost, loadAssets } from './lib/render.js?v=89';
+import { liquidMenu } from './lib/menu.js?v=89';
+import { lavaLamp } from './lib/lava.js?v=89';
+import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=89';
+import { toast } from './lib/toast.js?v=89';
+import { squircle } from './lib/squircle.js?v=89';
+import { tapHaptic, slideHaptic } from './lib/haptics.js?v=89';
+import { makeZip } from './lib/zip.js?v=89';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -42,7 +42,7 @@ function setBusy(on, text) {
   showTimes();
   els.generate.disabled = on;
   els.save.disabled = on || !post;
-  $('ears').disabled = $('queue').disabled = $('topic').disabled = on;
+  $('ears').disabled = $('queue').disabled = $('ad').disabled = $('topic').disabled = on;
   els.clear.disabled = on || (!post && !awaiting);
 }
 
@@ -150,6 +150,7 @@ function showTimes() {
   [...$('times').children].forEach((el, i) => {
     const used = queue && i < queue.posts.length;
     el.className = !queue ? '' : i === queue.at ? 'now' : i < queue.at || !used ? 'past' : '';
+    el.classList.toggle('ad', !!used && hasAd(queue.posts[i])); // a small book: this one is an ad on TikTok
     el.onclick = used && !awaiting ? () => goTo(i) : null;
   });
 }
@@ -164,6 +165,22 @@ $('queue').onclick = () => {
   showQueueButton();
 };
 showQueueButton();
+
+// ---------- the ad for the book, only with the rabbit ----------
+
+const AD_AT = 3; // in a queue only one slideshow gets it: the one at 19:00
+const adOn = () => localStorage.getItem('bookAd') === '1' && logo() === 'rabbit';
+const hasAd = (p) => !!p?.ad && logo() === 'rabbit';
+function showAdButton() {
+  $('ad').setAttribute('aria-pressed', String(adOn()));
+}
+let logoChanged = -1e4;
+$('ad').onclick = () => {
+  // It has just slid in under a finger that is tapping through the logos
+  if (performance.now() - logoChanged < 800) return $('ears').click();
+  localStorage.setItem('bookAd', adOn() ? '0' : '1');
+  showAdButton();
+};
 
 // ---------- free mode: Claude chat ----------
 
@@ -191,6 +208,7 @@ function finishPaste(text) {
   return run('Rendering…', async () => {
     const wanted = queueOn() ? POST_TIMES.length : 1;
     const posts = kind === 'same' ? [parsePasted(text, post.question)] : parseQueue(text).slice(0, POST_TIMES.length);
+    if (adOn() && posts.length) posts[posts.length > 1 ? Math.min(AD_AT, posts.length - 1) : 0].ad = true;
     awaiting = null;
     setQueue(posts.length > 1 ? { posts, at: 0 } : null);
     if (posts.length < wanted) note = `Only ${posts.length} of ${wanted} slideshows arrived.`;
@@ -247,7 +265,7 @@ els.save.onclick = async () => {
   if (navigator.canShare && navigator.canShare({ files: shareFiles })) {
     try {
       await navigator.share({ files: shareFiles });
-      toast('save', 'Saved');
+      saved();
     } catch (err) {
       if (err.name !== 'AbortError') showError(err.message);
     }
@@ -255,6 +273,9 @@ els.save.onclick = async () => {
     downloadZip();
   }
 };
+
+// TikTok wants ads for your own things marked as such.
+const saved = () => (hasAd(post) ? toast('ad', 'Turn on "Your brand"', true) : toast('save', 'Saved'));
 
 async function downloadZip() {
   if (!files.length) return;
@@ -266,7 +287,7 @@ async function downloadZip() {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-  toast('save', 'Saved');
+  saved();
 }
 
 // Copies right away with a hidden text box (works on iOS while the tap is still active).
@@ -382,10 +403,12 @@ function showEars() {
   $('mark').innerHTML = `<svg viewBox="-243 -46 486 60">${window.WORDMARKS?.[on] || ''}</svg>`;
   $('mark').setAttribute('aria-label', { rabbit: 'redditrabbithole', plane: 'readventure' }[on] || 'redditstories');
   els.chat.href = chatLink();
+  showAdButton();
 }
 $('ears').onclick = () => {
   if (busy) return;
   localStorage.setItem('slideStyle', LOGOS[(LOGOS.indexOf(logo()) + 1) % LOGOS.length] || 'classic');
+  logoChanged = performance.now();
   showEars();
   if (post) run('Rendering…', async () => post);
 };
