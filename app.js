@@ -1,15 +1,15 @@
 import {
   buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, queuePrompt, parsePasted, parseQueue, THEMES, getTheme, isSmart, isAdvanced, setTheme,
-} from './lib/generate.js?v=90';
-import { renderPost, loadAssets } from './lib/render.js?v=90';
-import { liquidMenu } from './lib/menu.js?v=90';
-import { lavaLamp } from './lib/lava.js?v=90';
-import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=90';
-import { toast } from './lib/toast.js?v=90';
-import { squircle } from './lib/squircle.js?v=90';
-import { tapHaptic, slideHaptic } from './lib/haptics.js?v=90';
-import { makeZip } from './lib/zip.js?v=90';
+} from './lib/generate.js?v=91';
+import { renderPost, loadAssets } from './lib/render.js?v=91';
+import { liquidMenu } from './lib/menu.js?v=91';
+import { lavaLamp } from './lib/lava.js?v=91';
+import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=91';
+import { toast } from './lib/toast.js?v=91';
+import { squircle } from './lib/squircle.js?v=91';
+import { tapHaptic, slideHaptic } from './lib/haptics.js?v=91';
+import { makeZip } from './lib/zip.js?v=91';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -150,7 +150,6 @@ function showTimes() {
   [...$('times').children].forEach((el, i) => {
     const used = queue && i < queue.posts.length;
     el.className = !queue ? '' : i === queue.at ? 'now' : i < queue.at || !used ? 'past' : '';
-    el.classList.toggle('ad', !!used && hasAd(queue.posts[i])); // a small book: this one is an ad on TikTok
     el.onclick = used && !awaiting ? () => goTo(i) : null;
   });
 }
@@ -168,7 +167,6 @@ showQueueButton();
 
 // ---------- the ad for the book, only with the rabbit ----------
 
-const AD_AT = 3; // in a queue only one slideshow gets it: the one at 19:00
 const adOn = () => localStorage.getItem('bookAd') === '1' && logo() === 'rabbit';
 const hasAd = (p) => !!p?.ad && logo() === 'rabbit';
 function showAdButton() {
@@ -208,7 +206,7 @@ function finishPaste(text) {
   return run('Rendering…', async () => {
     const wanted = queueOn() ? POST_TIMES.length : 1;
     const posts = kind === 'same' ? [parsePasted(text, post.question)] : parseQueue(text).slice(0, POST_TIMES.length);
-    if (adOn() && posts.length) posts[posts.length > 1 ? Math.min(AD_AT, posts.length - 1) : 0].ad = true;
+    if (adOn()) for (const p of posts) p.ad = true;
     awaiting = null;
     setQueue(posts.length > 1 ? { posts, at: 0 } : null);
     if (posts.length < wanted) note = `Only ${posts.length} of ${wanted} slideshows arrived.`;
