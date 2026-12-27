@@ -14,10 +14,10 @@
 <link rel="icon" href="icons/icon-192.png?v=6">
 <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <title>Redditrabbithole</title>
-<link rel="stylesheet" href="style.css?v=96">
+<link rel="stylesheet" href="style.css?v=97">
 </head>
 <body>
-<script src="splash.js?v=96"></script>
+<script src="splash.js?v=97"></script>
 
 <canvas class="lava" id="lava" aria-hidden="true"></canvas>
 
@@ -25,6 +25,7 @@
   <header class="top">
     <div class="mark" id="mark" role="img" aria-label="redditrabbithole"></div>
     <div class="times" id="times" aria-label="Posting times (German time)"></div>
+    <div class="slots glass" id="slots" role="group" aria-label="Slideshows by posting time"><i aria-hidden="true"></i></div>
   </header>
 
   <section class="viewer">
@@ -103,6 +104,8 @@
   <symbol id="s-day" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3.5"/><path d="M8.500 3.500v3.200M15.500 3.500v3.200M10.700 11.300 12.500 10v6.500"/></symbol>
   <symbol id="s-week" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3.5"/><path d="M8.500 3.500v3.200M15.500 3.500v3.200M9.700 10.200h4.700l-2.900 6.400"/></symbol>
   <symbol id="s-all" viewBox="0 0 24 24"><path d="M12 12c-1.800-2.600-3.300-3.800-5-3.800a3.800 3.800 0 0 0 0 7.600c1.700 0 3.200-1.200 5-3.800s3.300-3.800 5-3.800a3.800 3.800 0 0 1 0 7.600c-1.700 0-3.200-1.200-5-3.800Z"/></symbol>
+  <symbol id="s-topics" viewBox="0 0 24 24"><path d="M4 12.200V6a2 2 0 0 1 2-2h6.200a2 2 0 0 1 1.400.6l5.800 5.800a2 2 0 0 1 0 2.800l-6.200 6.200a2 2 0 0 1-2.800 0L4.600 13.600A2 2 0 0 1 4 12.200ZM8.600 8.600h.01"/></symbol>
+  <symbol id="s-shuffle" viewBox="0 0 24 24"><path d="M3.500 7h2.700c4.800 0 6.300 10 11.300 10h3M3.500 17h2.700c1.700 0 3-1.200 4-2.900M13.300 9.700C14.400 8.200 15.700 7 17.500 7h3M18 4.500 20.500 7 18 9.500M18 14.500l2.500 2.500-2.500 2.500"/></symbol>
   <symbol id="s-new" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.500V12l3 2"/></symbol>
 </defs></svg>
 <section class="stats" id="statsPage" aria-label="Stats" hidden>
@@ -130,9 +133,10 @@
     <div class="glass s-card" role="group" aria-label="Shares"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-shares"/></svg><b id="sShares">–</b></div>
   </div>
   <div class="glass s-card">
-    <div class="s-pick" id="orders" style="--n:2">
+    <div class="s-pick" id="orders" style="--n:3">
       <button type="button" data-order="best" aria-label="Best slideshows"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-best"/></svg></button>
       <button type="button" data-order="new" aria-label="Newest slideshows"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-new"/></svg></button>
+      <button type="button" data-order="topics" aria-label="Best topics"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-topics"/></svg></button>
     </div>
     <div class="s-list" id="sList"></div>
   </div>
@@ -158,6 +162,7 @@
     <div role="group" aria-label="Comments"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-comments"/></svg><b id="pComments"></b></div>
     <div role="group" aria-label="Shares"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-shares"/></svg><b id="pShares"></b></div>
   </div>
+  <button class="more" id="pLike" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500c.8 4.700 3 7 7.500 8-4.500 1-6.700 3.300-7.500 8-.8-4.700-3-7-7.500-8 4.500-1 6.700-3.300 7.500-8Z"/></svg>More like this</button>
 </section>
 
 <div class="scrim" id="scrim" hidden></div>
@@ -184,7 +189,7 @@
     el.hidden = false;
   });
 </script>
-<script src="glass.js?v=96"></script>
-<script type="module" src="app.js?v=96"></script>
+<script src="glass.js?v=97"></script>
+<script type="module" src="app.js?v=97"></script>
 </body>
 </html>

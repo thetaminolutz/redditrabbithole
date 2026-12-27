@@ -1,15 +1,17 @@
 import {
   buildCaption, normalise,
-  newThreadPrompt, sameQuestionPrompt, queuePrompt, parsePasted, parseQueue, THEMES, getTheme, isSmart, isAdvanced, setTheme,
-} from './lib/generate.js?v=96';
-import { renderPost, loadAssets } from './lib/render.js?v=96';
-import { liquidMenu } from './lib/menu.js?v=96';
-import { lavaLamp } from './lib/lava.js?v=96';
-import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=96';
-import { toast } from './lib/toast.js?v=96';
-import { squircle } from './lib/squircle.js?v=96';
-import { tapHaptic, slideHaptic } from './lib/haptics.js?v=96';
-import { makeZip } from './lib/zip.js?v=96';
+  newThreadPrompt, likePrompt, sameQuestionPrompt, queuePrompt, parsePasted, parseQueue, THEMES, getTheme, isSmart, isAdvanced, setTheme,
+} from './lib/generate.js?v=97';
+import { renderPost, loadAssets } from './lib/render.js?v=97';
+import { glassTabs } from './lib/tabs.js?v=97';
+import { liquidMenu } from './lib/menu.js?v=97';
+import { lavaLamp } from './lib/lava.js?v=97';
+import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=97';
+import { closePost } from './lib/post.js?v=97';
+import { toast } from './lib/toast.js?v=97';
+import { squircle } from './lib/squircle.js?v=97';
+import { tapHaptic, slideHaptic } from './lib/haptics.js?v=97';
+import { makeZip } from './lib/zip.js?v=97';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -52,8 +54,42 @@ function showError(msg) {
   els.error.hidden = !msg;
 }
 
+// The slideshows of a queue are drawn ahead, one slide at a time and only while no finger is on the screen.
+const drawn = new Map(); // post -> { logo, hurry, blobs }
+let touched = -1e4, fingers = false, round = 0;
+for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) addEventListener(type, (e) => {
+  touched = performance.now();
+  if (type !== 'pointermove') fingers = type === 'pointerdown';
+}, { capture: true, passive: true });
+els.track.addEventListener('scroll', () => (touched = performance.now()), { passive: true });
+function slidesOf(p, hurry) {
+  if (!queue?.posts.includes(p)) return renderPost(p, logo());
+  let r = drawn.get(p);
+  if (r?.logo !== logo()) {
+    r = { logo: logo(), hurry };
+    drawn.set(p, r);
+    const quiet = async () => {
+      while (!r.hurry && (busy || fingers || performance.now() - touched < 400)) await new Promise((go) => setTimeout(go, 50));
+      if (!r.hurry && drawn.get(p) !== r) throw new Error('Not needed any more');
+      if (!r.hurry) await new Promise((go) => setTimeout(go, 30));
+    };
+    r.blobs = renderPost(p, r.logo, quiet);
+    r.blobs.catch(() => drawn.get(p) === r && drawn.delete(p));
+  }
+  if (hurry) r.hurry = true; // somebody is waiting for it now
+  return r.blobs;
+}
+async function drawAhead() {
+  const mine = ++round, q = queue;
+  if (!q) return drawn.clear();
+  for (const p of [...q.posts.slice(q.at + 1), ...q.posts.slice(0, q.at)]) {
+    if (mine !== round) return;
+    try { await slidesOf(p); } catch {}
+  }
+}
+
 async function show(newPost) {
-  const blobs = await renderPost(newPost, logo());
+  const blobs = await slidesOf(newPost, true);
   post = newPost;
   localStorage.setItem('lastPost', JSON.stringify(post));
   urls.forEach(URL.revokeObjectURL);
@@ -70,7 +106,7 @@ async function show(newPost) {
   first.complete ? ready() : first.addEventListener('load', ready, { once: true });
 
   const cap = buildCaption(post);
-  rememberTitle(cap);
+  rememberTitle(cap, post.question);
   els.title.textContent = cap.title;
   els.desc.textContent = cap.description;
   els.caption.hidden = false;
@@ -88,6 +124,7 @@ async function run(text, task) {
     showError(err.message || 'Something went wrong.');
   } finally {
     setBusy(false);
+    drawAhead();
   }
 }
 
@@ -116,6 +153,7 @@ function reset() {
   files = [];
   urls.forEach(URL.revokeObjectURL);
   urls = [];
+  drawAhead();
   localStorage.removeItem('lastPost');
   els.track.innerHTML = '';
   els.dots.innerHTML = '';
@@ -134,25 +172,41 @@ function setQueue(q) {
   q ? localStorage.setItem('queue', JSON.stringify(q)) : localStorage.removeItem('queue');
 }
 // Stays on the same slideshow if the next one can't be drawn.
+let wanted = null; // tapped while another one was still on its way
 function goTo(i) {
-  if (busy || i === queue.at) return;
+  if (busy) { wanted = i; return; }
+  if (i === queue.at) return;
   const from = queue.at;
   return run('Rendering…', async () => {
     setQueue({ ...queue, at: i });
     return queue.posts[i];
   }).then(() => {
     if (post !== queue.posts[i]) { setQueue({ ...queue, at: from }); setBusy(false); }
+    const next = wanted;
+    wanted = null;
+    if (next != null && queue) goTo(next);
   });
 }
 
-// Without a queue just the times. With one: orange = the slideshow on screen, dim = done. A tap goes to that one.
+// Without a queue just the times. With one a glass bar: the field is on the slideshow on screen, dim = done or empty.
 function showTimes() {
-  [...$('times').children].forEach((el, i) => {
-    const used = queue && i < queue.posts.length;
-    el.className = !queue ? '' : i === queue.at ? 'now' : i < queue.at || !used ? 'past' : '';
-    el.onclick = used && !awaiting ? () => goTo(i) : null;
+  if (!queue) return;
+  let changed = false;
+  [...$('slots').querySelectorAll('button')].forEach((el, i) => {
+    const past = i < queue.at || i >= queue.posts.length;
+    changed ||= el.classList.contains('past') !== past;
+    el.classList.toggle('past', past);
+    el.toggleAttribute('aria-current', i === queue.at);
   });
+  $('slots').style.setProperty('--at', queue.at);
+  if (changed) moveSlot.marks();
+  if (wanted == null) moveSlot(queue.at);
 }
+$('slots').insertAdjacentHTML('beforeend', POST_TIMES.map((t) => `<button type="button">${t}</button>`).join(''));
+const moveSlot = glassTabs($('slots'), (i) => {
+  if (queue && !awaiting && i < queue.posts.length) goTo(i);
+  else moveSlot(queue ? queue.at : 0);
+});
 $('times').innerHTML = POST_TIMES.map((t, i) => `<span style="--i:${i}">${t}</span>`).join('');
 
 function showQueueButton() {
@@ -187,8 +241,8 @@ const RABBIT_CHAT = 'https://claude.ai/chat/2e3128e5-ba92-3a6a-a567-c654dd99a944
 const PLANE_CHAT = 'https://claude.ai/chat/64821517-3a42-3ab1-926c-3bf6eae6f86e';
 const chatLink = () => (logo() === 'rabbit' ? RABBIT_CHAT : PLANE_CHAT);
 
-async function copyPrompt(kind) {
-  const prompt = kind === 'same' ? sameQuestionPrompt(post) : queueOn() ? queuePrompt(POST_TIMES.length) : newThreadPrompt();
+async function copyPrompt(kind, like) {
+  const prompt = kind === 'like' ? likePrompt(like) : kind === 'same' ? sameQuestionPrompt(post) : queueOn() ? queuePrompt(POST_TIMES.length) : newThreadPrompt();
   // Copy synchronously first: once the chat opens, this page loses focus and iOS refuses a late copy.
   const copied = copySync(prompt) || (await copyText(prompt));
   if (!copied) return showError('Could not copy. Try again.');
@@ -200,16 +254,26 @@ async function copyPrompt(kind) {
   setBusy(false);
 }
 
+// "More like this" in the stats: one new slideshow on the topic of that one
+addEventListener('morelike', (e) => {
+  if (busy) return;
+  const left = queue && !isLast() ? queue.posts.length - queue.at : 0;
+  if (left && !confirm(`The new slideshow replaces the ${left} that are left. Go on?`)) return;
+  copyPrompt('like', e.detail);
+  closePost();
+  openStats(false);
+});
+
 function finishPaste(text) {
   const kind = awaiting;
   let note = '';
   return run('Rendering…', async () => {
-    const wanted = queueOn() ? POST_TIMES.length : 1;
-    const posts = kind === 'same' ? [parsePasted(text, post.question)] : parseQueue(text).slice(0, POST_TIMES.length);
+    const count = queueOn() && kind !== 'like' ? POST_TIMES.length : 1;
+    const posts = kind === 'same' ? [parsePasted(text, post.question)] : parseQueue(text).slice(0, kind === 'like' ? 1 : POST_TIMES.length);
     if (adOn()) for (const p of posts) p.ad = true;
     awaiting = null;
     setQueue(posts.length > 1 ? { posts, at: 0 } : null);
-    if (posts.length < wanted) note = `Only ${posts.length} of ${wanted} slideshows arrived.`;
+    if (posts.length < count) note = `Only ${posts.length} of ${count} slideshows arrived.`;
     return posts[0];
   }).then(() => note && post && showError(note));
 }
