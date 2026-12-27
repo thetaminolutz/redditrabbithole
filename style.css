@@ -188,7 +188,8 @@ body:not(.rabbit) .pill #ad { visibility: hidden; }
 .pill #topic svg { stroke-width: 3; }
 body:not(.home) .pill, .waiting .pill { scale: .4; opacity: 0; pointer-events: none; }
 /* The topic menu comes out of it */
-.pill.melted { visibility: hidden; }
+/* invisible, but it can be tapped again while the glass is still settling */
+.pill.melted { opacity: 0; transition: none; }
 .i-queue { stroke-linecap: butt; }
 /* ---------- The two sections, always at the bottom: the same distance to the edge on three sides ---------- */
 .tabs {
@@ -261,7 +262,7 @@ main {
 .menu-back { position: fixed; inset: 0; z-index: 14; }
 .menu { position: fixed; top: 0; left: 0; z-index: 15; padding: 16px; pointer-events: none; }
 .menu canvas { position: absolute; left: 0; bottom: 0; }
-.menu.leaving canvas { opacity: 0; transition: opacity .16s ease; }
+.menu.leaving canvas { opacity: 0; transition: opacity .09s linear; }
 .menu-list {
   position: relative;
   width: 250px;
