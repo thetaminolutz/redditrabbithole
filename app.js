@@ -1,15 +1,15 @@
 import {
   buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, queuePrompt, parsePasted, parseQueue, THEMES, getTheme, isSmart, isAdvanced, setTheme,
-} from './lib/generate.js?v=89';
-import { renderPost, loadAssets } from './lib/render.js?v=89';
-import { liquidMenu } from './lib/menu.js?v=89';
-import { lavaLamp } from './lib/lava.js?v=89';
-import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=89';
-import { toast } from './lib/toast.js?v=89';
-import { squircle } from './lib/squircle.js?v=89';
-import { tapHaptic, slideHaptic } from './lib/haptics.js?v=89';
-import { makeZip } from './lib/zip.js?v=89';
+} from './lib/generate.js?v=90';
+import { renderPost, loadAssets } from './lib/render.js?v=90';
+import { liquidMenu } from './lib/menu.js?v=90';
+import { lavaLamp } from './lib/lava.js?v=90';
+import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=90';
+import { toast } from './lib/toast.js?v=90';
+import { squircle } from './lib/squircle.js?v=90';
+import { tapHaptic, slideHaptic } from './lib/haptics.js?v=90';
+import { makeZip } from './lib/zip.js?v=90';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -423,7 +423,7 @@ function showTheme() {
   const now = isAdvanced() ? 'advanced' : isSmart() ? 'smart' : getTheme()?.id || '';
   const row = (id, name) => `<button type="button" role="menuitemradio" data-theme="${id}" aria-checked="${id === now}">` +
     `<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>${name.replace('&', '&amp;')}</button>`;
-  $('menuList').innerHTML = '<i></i>' + row('', 'Shuffle') + row('smart', 'Smart Shuffle') + row('advanced', 'Shuffle Advanced (Beta)') + '<hr>' + THEMES.map((t) => row(t.id, t.name)).join('');
+  $('menuList').innerHTML = '<i></i>' + row('', 'Shuffle') + row('smart', 'Smart Shuffle') + row('advanced', 'Advanced Shuffle (Beta)') + '<hr>' + THEMES.map((t) => row(t.id, t.name)).join('');
   $('topic').classList.toggle('on', !!now);      // orange dots for a chosen theme
 }
 const lava = lavaLamp($('lava'));
@@ -468,7 +468,7 @@ $('menuBack').onclick = () => openMenu(false);
 }
 document.addEventListener('keydown', (e) => e.key === 'Escape' && openMenu(false));
 showTheme();
-// The newest numbers, for Shuffle Advanced and for milestones; after the intro, so the rabbit has the stage.
+// The newest numbers, for Advanced Shuffle and for milestones; after the intro, so the rabbit has the stage.
 if (document.querySelector('.splash:not(.done)')) addEventListener('splashdone', () => setTimeout(loadStats, 1800), { once: true });
 else loadStats();
 menuHaptic = slideHaptic($('menuList'));
