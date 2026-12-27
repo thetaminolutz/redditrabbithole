@@ -47,6 +47,8 @@ How it gets the text:
 | `splash.js` | The opening animation: the hole opens, the rabbit pops up, blinks and slips back in. With the fox two glowing eyes open in the dark, he steps out, blinks and disappears again. With the airplane logo a book opens and the airplane flies out. A tap skips it. |
 | `app.js` | Buttons, preview, saving and settings. |
 | `lib/generate.js` | The prompt and the Claude API call. Edit the prompt here to change the writing style. The last 50 questions are sent with each request so topics don't repeat. |
+| `lib/ask.js` | The glass card that asks before slideshows of a queue are lost. |
+| `lib/toast.js` | The small bubble at the top: copied, saved, something switched on (check) or off (cross). |
 | `lib/learn.js` | Advanced Shuffle: works out from the posts' hashtags and views how likely each theme is. |
 | `lib/roll.js`, `lib/toast.js`, `lib/curve.js`, `lib/post.js`, `lib/milestone.js` | Rolling digits, the bubble after copying or saving, the curves, one slideshow close up, the follower milestones. |
 | `lib/human.js` | About one answer in six gets one tiny mistake; at most two per slideshow keep a blank line. |

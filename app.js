@@ -1,17 +1,18 @@
 import {
   buildCaption, normalise,
   newThreadPrompt, likePrompt, sameQuestionPrompt, queuePrompt, parsePasted, parseQueue, THEMES, getTheme, isSmart, isAdvanced, setTheme,
-} from './lib/generate.js?v=98';
-import { renderPost, loadAssets } from './lib/render.js?v=98';
-import { glassTabs } from './lib/tabs.js?v=98';
-import { liquidMenu } from './lib/menu.js?v=98';
-import { lavaLamp } from './lib/lava.js?v=98';
-import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=98';
-import { closePost } from './lib/post.js?v=98';
-import { toast } from './lib/toast.js?v=98';
-import { squircle } from './lib/squircle.js?v=98';
-import { tapHaptic, slideHaptic } from './lib/haptics.js?v=98';
-import { makeZip } from './lib/zip.js?v=98';
+} from './lib/generate.js?v=99';
+import { renderPost, loadAssets } from './lib/render.js?v=99';
+import { glassTabs } from './lib/tabs.js?v=99';
+import { liquidMenu } from './lib/menu.js?v=99';
+import { lavaLamp } from './lib/lava.js?v=99';
+import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=99';
+import { closePost } from './lib/post.js?v=99';
+import { toast } from './lib/toast.js?v=99';
+import { ask } from './lib/ask.js?v=99';
+import { squircle } from './lib/squircle.js?v=99';
+import { tapHaptic, slideHaptic } from './lib/haptics.js?v=99';
+import { makeZip } from './lib/zip.js?v=99';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -142,8 +143,8 @@ els.clear.onclick = () => {
     return setBusy(false);
   }
   const left = queue ? queue.posts.length - queue.at : 1;
-  if (left > 1 && !confirm(`Delete all ${left} slideshows that are left?`)) return;
-  reset();
+  if (left > 1) ask('delete', left, `Delete all ${left} slideshows that are left?`, reset, els.clear);
+  else reset();
 };
 
 function reset() {
@@ -216,6 +217,7 @@ function showQueueButton() {
 $('queue').onclick = () => {
   localStorage.setItem('queueOn', queueOn() ? '0' : '1');
   showQueueButton();
+  toast('queue', queueOn() ? 'Queue on' : 'Queue off', false, !queueOn());
 };
 showQueueButton();
 
@@ -232,6 +234,7 @@ $('ad').onclick = () => {
   if (performance.now() - logoChanged < 800) return $('ears').click();
   localStorage.setItem('bookAd', adOn() ? '0' : '1');
   showAdButton();
+  toast('book', adOn() ? 'Book ad on' : 'Book ad off', false, !adOn());
 };
 
 // ---------- free mode: Claude chat ----------
@@ -258,10 +261,12 @@ async function copyPrompt(kind, like) {
 addEventListener('morelike', (e) => {
   if (busy) return;
   const left = queue && !isLast() ? queue.posts.length - queue.at : 0;
-  if (left && !confirm(`The new slideshow replaces the ${left} that are left. Go on?`)) return;
-  copyPrompt('like', e.detail);
-  closePost();
-  openStats(false);
+  const go = () => {
+    copyPrompt('like', e.detail);
+    closePost();
+    openStats(false);
+  };
+  left ? ask('replace', left, `The new slideshow replaces the ${left} that are left. Go on?`, go, $('pLike')) : go();
 });
 
 function finishPaste(text) {
@@ -471,6 +476,7 @@ $('ears').onclick = () => {
   localStorage.setItem('slideStyle', LOGOS[(LOGOS.indexOf(logo()) + 1) % LOGOS.length] || 'classic');
   logoChanged = performance.now();
   showEars();
+  toast(logo() || 'plain', logo() ? $('ears').getAttribute('aria-label') : 'Logo off', false, !logo());
   if (post) run('Rendering…', async () => post);
 };
 showEars();
@@ -511,6 +517,7 @@ $('menuBack').onclick = () => openMenu(false);
   };
   const choose = (row) => {
     setTheme(row.dataset.theme);
+    toast('topic', row.textContent.replace('&', '&amp;'), true);
     if (isAdvanced()) loadStats(); // it learns from the newest numbers
     for (const r of list.querySelectorAll('[data-theme]')) r.setAttribute('aria-checked', String(r === row));
     $('topic').classList.toggle('on', !!row.dataset.theme);
