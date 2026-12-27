@@ -65,7 +65,7 @@ How it gets the text:
 | `lib/zip.js` | Builds the zip in the browser. |
 | `tracker.html`, `tracker/collect.mjs`, `.github/workflows/stats.yml` | The TikTok numbers: log in once on the page, then GitHub fetches them every half hour into the `stats` branch (`data.json`). Needs the secrets `TIKTOK_KEY` and `TIKTOK_SECRET`. |
 | `assets/` | `avatar_question.png` and `avatar_user.png` (transparent). Replace them to change the avatars. |
-| `assets/book-ad.png` | The finished ad slide for the book. Replace it (1080×1920) to change the ad. |
+| `assets/book-ad.png` | The finished ad slide for the book. It shows the price ($2.99): replace it (1080×1920) if that changes. |
 | `vendor/anthropic.mjs` | The official Anthropic TypeScript SDK, bundled for the browser (Apache-2.0, see `vendor/anthropic-LICENSE.txt`). |
 | `fonts/` | Inter (SIL Open Font License, see `fonts/LICENSE.txt`). |
 
