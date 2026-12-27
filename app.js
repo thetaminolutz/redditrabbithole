@@ -1,15 +1,15 @@
 import {
   buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, queuePrompt, parsePasted, parseQueue, THEMES, getTheme, isSmart, isAdvanced, setTheme,
-} from './lib/generate.js?v=85';
-import { renderPost, loadAssets } from './lib/render.js?v=85';
-import { liquidMenu } from './lib/menu.js?v=85';
-import { lavaLamp } from './lib/lava.js?v=85';
-import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=85';
-import { toast } from './lib/toast.js?v=85';
-import { squircle } from './lib/squircle.js?v=85';
-import { tapHaptic, slideHaptic } from './lib/haptics.js?v=85';
-import { makeZip } from './lib/zip.js?v=85';
+} from './lib/generate.js?v=86';
+import { renderPost, loadAssets } from './lib/render.js?v=86';
+import { liquidMenu } from './lib/menu.js?v=86';
+import { lavaLamp } from './lib/lava.js?v=86';
+import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=86';
+import { toast } from './lib/toast.js?v=86';
+import { squircle } from './lib/squircle.js?v=86';
+import { tapHaptic, slideHaptic } from './lib/haptics.js?v=86';
+import { makeZip } from './lib/zip.js?v=86';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -219,7 +219,8 @@ $('pasteDone').onclick = () => els.pasteSheet.requestSubmit();
 els.pasteCancel.onclick = closeSheets;
 
 // Save to Photos through the iOS share sheet; zip as a fallback.
-// Saved after the last slide: a big red X, so two posts in a row are easy to tell apart in Photos. Not for posting.
+// Saved after the last slide: left a red X (this one ends here), right a green arrow (the next one starts here), so posts
+// are easy to tell apart in Photos. All of it in the middle, because the thumbnails there are square. Not for posting.
 let stopSign;
 (() => {
   const c = document.createElement('canvas');
@@ -228,10 +229,14 @@ let stopSign;
   const ctx = c.getContext('2d');
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, 1080, 1920);
+  ctx.lineWidth = 100;
+  ctx.lineCap = ctx.lineJoin = 'round';
   ctx.strokeStyle = '#FF1F1F';
-  ctx.lineWidth = 150;
-  ctx.lineCap = 'round';
-  ctx.stroke(new Path2D('M220 640 860 1280M860 640 220 1280'));
+  ctx.stroke(new Path2D('M110 800 430 1120M430 800 110 1120'));
+  ctx.strokeStyle = '#1FD655';
+  ctx.stroke(new Path2D('M640 960H970M810 800 970 960 810 1120'));
+  ctx.fillStyle = '#333';
+  ctx.fillRect(537, 660, 6, 600);
   c.toBlob((blob) => (stopSign = blob), 'image/png');
 })();
 
