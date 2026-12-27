@@ -1,15 +1,15 @@
 import {
   buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, queuePrompt, parsePasted, parseQueue, THEMES, getTheme, isSmart, isAdvanced, setTheme,
-} from './lib/generate.js?v=86';
-import { renderPost, loadAssets } from './lib/render.js?v=86';
-import { liquidMenu } from './lib/menu.js?v=86';
-import { lavaLamp } from './lib/lava.js?v=86';
-import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=86';
-import { toast } from './lib/toast.js?v=86';
-import { squircle } from './lib/squircle.js?v=86';
-import { tapHaptic, slideHaptic } from './lib/haptics.js?v=86';
-import { makeZip } from './lib/zip.js?v=86';
+} from './lib/generate.js?v=87';
+import { renderPost, loadAssets } from './lib/render.js?v=87';
+import { liquidMenu } from './lib/menu.js?v=87';
+import { lavaLamp } from './lib/lava.js?v=87';
+import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=87';
+import { toast } from './lib/toast.js?v=87';
+import { squircle } from './lib/squircle.js?v=87';
+import { tapHaptic, slideHaptic } from './lib/haptics.js?v=87';
+import { makeZip } from './lib/zip.js?v=87';
 
 const $ = (id) => document.getElementById(id);
 const els = {
