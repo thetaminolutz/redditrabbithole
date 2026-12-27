@@ -498,6 +498,7 @@ main { transition: opacity .3s ease, scale .5s cubic-bezier(.3, 1.2, .5, 1); }
 .s-list b { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
 .s-list small { font-size: 12px; color: rgba(255, 255, 255, .6); font-variant-numeric: tabular-nums; }
 .s-list .hearts { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+.s-list .left { justify-content: flex-start; }
 .s-list .hearts svg { width: 12px; height: 12px; stroke-width: 2.2; }
 .s-list i { grid-column: 1 / -1; height: 3px; margin-top: 6px; border-radius: 2px; background: linear-gradient(90deg, var(--orange), var(--orange-2)) 0 / calc(var(--part) * 100%) 100% no-repeat, rgba(255, 255, 255, .08); }
 
@@ -536,16 +537,12 @@ main { transition: opacity .3s ease, scale .5s cubic-bezier(.3, 1.2, .5, 1); }
 .post header div { flex: 1; min-width: 0; }
 .post h2 { margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 19px; font-weight: 600; line-height: 1.3; }
 .post time { font-size: 13px; color: rgba(255, 255, 255, .6); font-variant-numeric: tabular-nums; }
-.post header a { width: 44px; height: 44px; }
-.post header a svg { width: 21px; height: 21px; }
+.post header .btn { width: 44px; height: 44px; }
+.post header .btn svg { width: 21px; height: 21px; }
+#pLike[hidden] { display: none; }
 .post .s-big { margin: 14px 0 0; }
 .s-big svg { flex: none; align-self: center; width: 26px; height: 26px; margin-right: -2px; }
 .p-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
-/* A new slideshow on the same topic */
-.more { --mid: 50px; position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 50px; margin-top: 14px; border: 0; border-radius: 25px; font: inherit; font-size: 16px; font-weight: 600; color: #fff; background: linear-gradient(120deg, rgb(var(--rgb)) 15%, rgb(var(--rgb-2)) 95%); text-shadow: 0 1px 3px rgba(0, 0, 0, .3); cursor: pointer; }
-.more[hidden] { display: none; }
-.more:active { opacity: .75; }
-.more svg { width: 20px; height: 20px; }
 .p-tiles > div { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 13px 6px 11px; border-radius: 22px; background: rgba(255, 255, 255, .07); }
 .p-tiles svg { width: 21px; height: 21px; }
 .p-tiles b { font-size: 17px; font-weight: 600; }

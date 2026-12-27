@@ -1,17 +1,17 @@
 import {
   buildCaption, normalise,
   newThreadPrompt, likePrompt, sameQuestionPrompt, queuePrompt, parsePasted, parseQueue, THEMES, getTheme, isSmart, isAdvanced, setTheme,
-} from './lib/generate.js?v=97';
-import { renderPost, loadAssets } from './lib/render.js?v=97';
-import { glassTabs } from './lib/tabs.js?v=97';
-import { liquidMenu } from './lib/menu.js?v=97';
-import { lavaLamp } from './lib/lava.js?v=97';
-import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=97';
-import { closePost } from './lib/post.js?v=97';
-import { toast } from './lib/toast.js?v=97';
-import { squircle } from './lib/squircle.js?v=97';
-import { tapHaptic, slideHaptic } from './lib/haptics.js?v=97';
-import { makeZip } from './lib/zip.js?v=97';
+} from './lib/generate.js?v=98';
+import { renderPost, loadAssets } from './lib/render.js?v=98';
+import { glassTabs } from './lib/tabs.js?v=98';
+import { liquidMenu } from './lib/menu.js?v=98';
+import { lavaLamp } from './lib/lava.js?v=98';
+import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=98';
+import { closePost } from './lib/post.js?v=98';
+import { toast } from './lib/toast.js?v=98';
+import { squircle } from './lib/squircle.js?v=98';
+import { tapHaptic, slideHaptic } from './lib/haptics.js?v=98';
+import { makeZip } from './lib/zip.js?v=98';
 
 const $ = (id) => document.getElementById(id);
 const els = {

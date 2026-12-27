@@ -14,10 +14,10 @@
 <link rel="icon" href="icons/icon-192.png?v=6">
 <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <title>Redditrabbithole</title>
-<link rel="stylesheet" href="style.css?v=97">
+<link rel="stylesheet" href="style.css?v=98">
 </head>
 <body>
-<script src="splash.js?v=97"></script>
+<script src="splash.js?v=98"></script>
 
 <canvas class="lava" id="lava" aria-hidden="true"></canvas>
 
@@ -153,6 +153,7 @@
   <i class="grab" aria-hidden="true"></i>
   <header>
     <div><h2 id="pName"></h2><time id="pTime"></time></div>
+    <button class="glass btn orange" id="pLike" type="button" aria-label="More like this"><svg viewBox="0 0 24 24"><rect x="8" y="3.500" width="12.500" height="12.500" rx="3"/><path d="M4 8.500v8.700A3.300 3.300 0 0 0 7.300 20.500H16M14.250 6.900v5.700M11.400 9.750h5.700"/></svg></button>
     <a class="glass btn" id="pOpen" target="_blank" rel="noopener" aria-label="Open on TikTok"><svg viewBox="0 0 24 24"><path d="M7.5 16.5 16.5 7.5M9 7.500h7.500V15"/></svg></a>
   </header>
   <p class="s-big"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-views"/></svg><b id="pBig"></b><span id="pMore"></span></p>
@@ -162,7 +163,6 @@
     <div role="group" aria-label="Comments"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-comments"/></svg><b id="pComments"></b></div>
     <div role="group" aria-label="Shares"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-shares"/></svg><b id="pShares"></b></div>
   </div>
-  <button class="more" id="pLike" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500c.8 4.700 3 7 7.500 8-4.500 1-6.700 3.300-7.500 8-.8-4.700-3-7-7.500-8 4.500-1 6.700-3.300 7.500-8Z"/></svg>More like this</button>
 </section>
 
 <div class="scrim" id="scrim" hidden></div>
@@ -189,7 +189,7 @@
     el.hidden = false;
   });
 </script>
-<script src="glass.js?v=97"></script>
-<script type="module" src="app.js?v=97"></script>
+<script src="glass.js?v=98"></script>
+<script type="module" src="app.js?v=98"></script>
 </body>
 </html>
