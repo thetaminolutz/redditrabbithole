@@ -434,7 +434,7 @@ main { transition: opacity .3s ease, scale .5s cubic-bezier(.3, 1.2, .5, 1); }
 .s-pick svg { width: 21px; height: 21px; }
 .s-big { display: flex; align-items: baseline; gap: 10px; margin: 16px 4px 0; line-height: 1.1; }
 .s-big b { --ink: var(--cream); font-size: 40px; font-weight: 700; letter-spacing: -.02em; color: var(--cream); }
-.s-big > span { font-size: 16px; font-weight: 600; color: rgba(255, 255, 255, .6); }
+.s-big > span { flex: none; white-space: nowrap; font-size: 16px; font-weight: 600; color: rgba(255, 255, 255, .6); }
 .s-big .plus { color: var(--cream); }
 .s-big .plus::before { content: "\25B2"; margin-right: 5px; font-size: 11px; vertical-align: 2px; color: var(--orange); }
 .s-chart { display: block; width: 100%; margin-top: 10px; overflow: visible; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
