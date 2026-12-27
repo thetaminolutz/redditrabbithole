@@ -6,7 +6,7 @@ Everything runs on the phone. There is no server: the page is static files on Gi
 
 How it gets the text:
 
-- **Claude chat (free):** tap the middle button (two squares): it copies the prompt and opens the Claude chat: REDDITRABBITHOLE with the rabbit, the Readventure account's chat with the paper airplane or no logo. Paste it there, copy Claude's whole reply, come back and tap the middle button again (now a clipboard). Safari asks to paste: tap **Paste**. If you dismiss that, a box opens to paste into instead.
+- **Claude chat (free):** tap the middle button (two squares): it copies the prompt and opens the Claude chat: REDDITRABBITHOLE with the rabbit, the other account's chat with the fox, the paper airplane or no logo. Paste it there, copy Claude's whole reply, come back and tap the middle button again (now a clipboard). Safari asks to paste: tap **Paste**. If you dismiss that, a box opens to paste into instead.
 - **API key (paid, one tap):** Claude is called directly from the phone with your own API key and **Generate** does everything.
 
 ## Install on your iPhone
@@ -30,7 +30,7 @@ How it gets the text:
 | Title and hashtags | Shown on one line each; a tap copies the whole text. |
 | ⋯ (left in the pill, start screen) | Topic menu; tap a row, or slide over the rows and let go: Shuffle (grey button), Smart Shuffle (more family, love, friends, neighbours and nurses), Advanced Shuffle (Beta) (learns from the views of your own posts which themes do best; needs the rabbit logo, otherwise like Smart Shuffle) or one fixed theme (orange button) for the next prompts. Each phone remembers its own choice. |
 | Book (in the pill, only with the rabbit) | Orange = on. The ad for the book comes after the third reply. In a queue all five get it. After saving, the app reminds you to turn on "Your brand" on TikTok. |
-| Logo (right in the pill, start screen) | Each tap goes one step on: rabbit (orange ears) → paper airplane for Readventure (orange airplane) → none (grey plain card). Rabbit: he looks over the top of every slide except the first, the question comes from r/redditrabbithole and the REDDITRABBITHOLE chat opens. Airplane: every card is in a night sky that goes on from slide to slide; the airplane takes off from a book on the second slide and comes down into one on the last, with r/readventure and that account's chat. The name at the top and the opening animation change with it. None: no logo, r/readventure and the same chat. None by default; each phone remembers its own choice. |
+| Logo (right in the pill, start screen) | Each tap goes one step on: rabbit (orange ears) → fox (orange fox) → paper airplane for Readventure (orange airplane) → none (grey plain card). Rabbit: he looks over the top of every slide except the first, the question comes from r/redditrabbithole and the REDDITRABBITHOLE chat opens. Fox: every card is in a night forest that goes on from slide to slide, and he walks along the card (not on the first slide), with r/redditfox. Airplane: every card is in a night sky that goes on from slide to slide; the airplane takes off from a book on the second slide and comes down into one on the last, with r/readventure and that account's chat. The name at the top and the opening animation change with it. None: no logo, r/readventure and the same chat. None by default; each phone remembers its own choice. |
 
 ## Privacy
 
@@ -52,12 +52,14 @@ How it gets the text:
 | `lib/human.js` | About one answer in six gets one tiny mistake; at most two per slideshow keep a blank line. |
 | `lib/names.js` | Rolls the usernames: random letters and odd words that never appear in the story. |
 | `lib/menu.js` | The topic menu's Liquid Glass: drawn with WebGL in a worker, so it can reach 120 frames a second on an iPhone (page scripts stop at 60). |
-| `lib/render.js` | Draws the slides on a canvas and adds "follow for daily slideshows" to the last one (🐰 with the rabbit, ✈️ otherwise). Long answers shrink until they fit, and text stays clear of the right 150 px and bottom 420 px where TikTok's buttons and caption sit. |
+| `lib/render.js` | Draws the slides on a canvas and adds "follow for daily slideshows" to the last one (🐰 with the rabbit, 🦊 with the fox, ✈️ otherwise). Long answers shrink until they fit, and text stays clear of the right 150 px and bottom 420 px where TikTok's buttons and caption sit. |
 | `lib/tabs.js` | The bar at the bottom with its drop of Liquid Glass. Motion and optics follow values measured on Apple's own tab bar (from [liquid_glass_widgets](https://pub.dev/packages/liquid_glass_widgets), MIT). |
 | `lib/rainbow.js` | The accent colours: they start in the logo's orange and wander slowly through the full, bright rainbow of an RGB keyboard, one round in two minutes. Slides and saved images are not touched. |
 | `lib/haptics.js` | The small taps under the finger on iPhones, with Apple's own invisible switch. The idea is from [ios-haptics](https://github.com/tijnjh/ios-haptics) (MIT). |
 | `lib/squircle.js` | Apple's continuous corners for every rounded rectangle. Circles and pills stay as they are, as in iOS. |
 | `lib/lava.js` | The lava lamp behind the app, in the accent colours. It rests only while the app is in the background. |
+| `lib/fox.js` | The fox: standing, walking and as a round picture. |
+| `lib/forest.js` | The night forest around the fox's cards. |
 | `lib/sky.js` | Readventure: the paper airplane, its book, the round picture and the night sky around the cards. |
 | `lib/stats.js` | The stats section. TikTok returns only hashtags, so the app remembers which title it made with which hashtags. |
 | `lib/zip.js` | Builds the zip in the browser. |

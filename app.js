@@ -1,15 +1,15 @@
 import {
   buildCaption, normalise,
   newThreadPrompt, sameQuestionPrompt, queuePrompt, parsePasted, parseQueue, THEMES, getTheme, isSmart, isAdvanced, setTheme,
-} from './lib/generate.js?v=91';
-import { renderPost, loadAssets } from './lib/render.js?v=91';
-import { liquidMenu } from './lib/menu.js?v=91';
-import { lavaLamp } from './lib/lava.js?v=91';
-import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=91';
-import { toast } from './lib/toast.js?v=91';
-import { squircle } from './lib/squircle.js?v=91';
-import { tapHaptic, slideHaptic } from './lib/haptics.js?v=91';
-import { makeZip } from './lib/zip.js?v=91';
+} from './lib/generate.js?v=92';
+import { renderPost, loadAssets } from './lib/render.js?v=92';
+import { liquidMenu } from './lib/menu.js?v=92';
+import { lavaLamp } from './lib/lava.js?v=92';
+import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=92';
+import { toast } from './lib/toast.js?v=92';
+import { squircle } from './lib/squircle.js?v=92';
+import { tapHaptic, slideHaptic } from './lib/haptics.js?v=92';
+import { makeZip } from './lib/zip.js?v=92';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -182,7 +182,7 @@ $('ad').onclick = () => {
 
 // ---------- free mode: Claude chat ----------
 
-// The chat opened after Copy prompt: rabbit = REDDITRABBITHOLE, airplane or no logo = the Readventure account's chat.
+// The chat opened after Copy prompt: rabbit = REDDITRABBITHOLE, fox, airplane or no logo = the other account's chat.
 const RABBIT_CHAT = 'https://claude.ai/chat/2e3128e5-ba92-3a6a-a567-c654dd99a944';
 const PLANE_CHAT = 'https://claude.ai/chat/64821517-3a42-3ab1-926c-3bf6eae6f86e';
 const chatLink = () => (logo() === 'rabbit' ? RABBIT_CHAT : PLANE_CHAT);
@@ -382,10 +382,9 @@ document.addEventListener('keydown', (e) => {
   if (dir) els.track.scrollBy({ left: dir * (img.offsetWidth + 14), behavior: 'smooth' });
 });
 
-// ---------- logo on the slides: rabbit, paper airplane (Readventure) or none ----------
+// ---------- logo on the slides: rabbit, fox, paper airplane (Readventure) or none ----------
 
-const LOGOS = ['', 'rabbit', 'plane'];
-if (localStorage.getItem('slideStyle') === 'fox') localStorage.setItem('slideStyle', 'plane'); // the airplane took the fox's place
+const LOGOS = ['', 'rabbit', 'fox', 'plane'];
 // None by default; each phone remembers its own choice.
 function logo() {
   const saved = localStorage.getItem('slideStyle');
@@ -399,7 +398,7 @@ function showEars() {
   $('ears').setAttribute('aria-label', `Logo on slides: ${on === 'plane' ? 'paper airplane' : on || 'none'}`);
   // The name at the top goes with the logo
   $('mark').innerHTML = `<svg viewBox="-243 -46 486 60">${window.WORDMARKS?.[on] || ''}</svg>`;
-  $('mark').setAttribute('aria-label', { rabbit: 'redditrabbithole', plane: 'readventure' }[on] || 'redditstories');
+  $('mark').setAttribute('aria-label', { rabbit: 'redditrabbithole', fox: 'redditrabbithole', plane: 'readventure' }[on] || 'redditstories');
   els.chat.href = chatLink();
   showAdButton();
 }

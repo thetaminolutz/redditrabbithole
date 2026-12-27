@@ -255,7 +255,7 @@ main {
 /* The logo: only the chosen one shows */
 .ears svg { grid-area: 1 / 1; transition: opacity .2s, scale .3s; }
 .ears svg { opacity: 0; scale: .4; }
-.ears[data-logo="rabbit"] .i-rabbit, .ears[data-logo="plane"] .i-plane, .ears[data-logo=""] .i-plain { opacity: 1; scale: 1; }
+.ears[data-logo="rabbit"] .i-rabbit, .ears[data-logo="fox"] .i-fox, .ears[data-logo="plane"] .i-plane, .ears[data-logo=""] .i-plain { opacity: 1; scale: 1; }
 
 /* Topic menu: the pill melts into it and it grows upwards. lib/menu.js places it, draws the glass and, while it moves, the text. */
 .menu-back { position: fixed; inset: 0; z-index: 14; }

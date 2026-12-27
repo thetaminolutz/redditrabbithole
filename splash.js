@@ -46,7 +46,7 @@
   const GOLD = '#FFB23E';
   const word = (a, b, colour) => `<path d="${a}" fill="${C}"/><path d="${b}" fill="${colour}"/>`;
   // Also used at the top of the app.
-  window.WORDMARKS = { rabbit: word(REDDIT, RABBITHOLE, O), plane: word(READ, VENTURE, GOLD), '': word(REDDIT_, STORIES, O) };
+  window.WORDMARKS = { rabbit: word(REDDIT, RABBITHOLE, O), fox: word(REDDIT, RABBITHOLE, O), plane: word(READ, VENTURE, GOLD), '': word(REDDIT_, STORIES, O) };
 
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
@@ -268,7 +268,7 @@
   };
   }
 
-  const plane = /^(plane|fox)$/.test(localStorage.getItem('slideStyle')); // 'fox': the airplane's name before
+  const plane = localStorage.getItem('slideStyle') === 'plane';
   const el = document.createElement('div');
   el.className = 'splash';
   el.setAttribute('aria-hidden', 'true');
