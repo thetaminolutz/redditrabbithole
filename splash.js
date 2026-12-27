@@ -1,5 +1,6 @@
 // Opening animation: the hole bounces open, the logo's rabbit pops up like in the TikTok banner and slips back in, the hole
-// closes and the home screen bounces in. With the airplane logo, the Readventure logo comes to life instead.
+// closes and the home screen bounces in. With the fox, his eyes light up in the dark and he steps out for a moment; with the
+// airplane, the Readventure logo comes to life.
 // Plays once per app start; a tap skips it.
 (() => {
   // iPhones run page scripts at 60 frames a second at most. A canvas drawn by a worker with its own timer is not held
@@ -43,10 +44,13 @@
   // "redditstories", for no logo
   const REDDIT_ = 'M-187.6 0V-29.8H-180.2V-26.4H-179.1Q-178.4 -28.2 -176.9 -29Q-175.4 -29.9 -173.3 -29.9H-169.7V-23.2H-173.5Q-176.3 -23.2 -178.2 -21.6Q-180.1 -20.1 -180.1 -16.9V0ZM-150.1 0.8Q-154.6 0.8 -157.9 -1.1Q-161.3 -2.9 -163.2 -6.4Q-165.1 -9.8 -165.1 -14.5V-15.2Q-165.1 -19.9 -163.2 -23.4Q-161.4 -26.8 -158 -28.7Q-154.7 -30.6 -150.2 -30.6Q-145.8 -30.6 -142.6 -28.6Q-139.4 -26.7 -137.6 -23.2Q-135.8 -19.8 -135.8 -15.2V-12.7H-157.4Q-157.3 -9.6 -155.2 -7.7Q-153 -5.8 -149.9 -5.8Q-146.7 -5.8 -145.2 -7.1Q-143.7 -8.5 -142.9 -10.2L-136.7 -7Q-137.6 -5.4 -139.2 -3.6Q-140.8 -1.7 -143.4 -0.5Q-146 0.8 -150.1 0.8ZM-157.4 -18.3H-143.5Q-143.7 -20.9 -145.5 -22.4Q-147.3 -24 -150.3 -24Q-153.3 -24 -155.2 -22.4Q-157 -20.9 -157.4 -18.3ZM-116.9 0.8Q-120.4 0.8 -123.5 -0.9Q-126.6 -2.7 -128.4 -6.1Q-130.3 -9.5 -130.3 -14.4V-15.4Q-130.3 -20.2 -128.4 -23.6Q-126.6 -27.1 -123.5 -28.8Q-120.5 -30.6 -116.9 -30.6Q-114.2 -30.6 -112.3 -30Q-110.5 -29.3 -109.4 -28.4Q-108.2 -27.4 -107.6 -26.3H-106.5V-42H-99V0H-106.4V-3.6H-107.5Q-108.5 -1.9 -110.7 -0.5Q-112.8 0.8 -116.9 0.8ZM-114.6 -5.8Q-111.1 -5.8 -108.8 -8Q-106.4 -10.3 -106.4 -14.6V-15.2Q-106.4 -19.5 -108.7 -21.8Q-111 -24 -114.6 -24Q-118.1 -24 -120.4 -21.8Q-122.7 -19.5 -122.7 -15.2V-14.6Q-122.7 -10.3 -120.4 -8Q-118.1 -5.8 -114.6 -5.8ZM-78.4 0.8Q-81.9 0.8 -85 -0.9Q-88.1 -2.7 -90 -6.1Q-91.8 -9.5 -91.8 -14.4V-15.4Q-91.8 -20.2 -90 -23.6Q-88.1 -27.1 -85.1 -28.8Q-82 -30.6 -78.4 -30.6Q-75.7 -30.6 -73.9 -30Q-72 -29.3 -70.9 -28.4Q-69.8 -27.4 -69.2 -26.3H-68.1V-42H-60.5V0H-68V-3.6H-69Q-70.1 -1.9 -72.2 -0.5Q-74.3 0.8 -78.4 0.8ZM-76.1 -5.8Q-72.6 -5.8 -70.3 -8Q-68 -10.3 -68 -14.6V-15.2Q-68 -19.5 -70.3 -21.8Q-72.6 -24 -76.1 -24Q-79.6 -24 -81.9 -21.8Q-84.3 -19.5 -84.3 -15.2V-14.6Q-84.3 -10.3 -81.9 -8Q-79.6 -5.8 -76.1 -5.8ZM-51.9 0V-29.8H-44.4V0ZM-48.1 -33.2Q-50.2 -33.2 -51.6 -34.6Q-53 -35.9 -53 -38Q-53 -40.2 -51.6 -41.5Q-50.2 -42.8 -48.1 -42.8Q-46 -42.8 -44.7 -41.5Q-43.3 -40.2 -43.3 -38Q-43.3 -35.9 -44.7 -34.6Q-46 -33.2 -48.1 -33.2ZM-24.4 0Q-27.3 0 -29.1 -1.8Q-31 -3.7 -31 -6.7V-23.5H-38.4V-29.8H-31V-39H-23.4V-29.8H-15.2V-23.5H-23.4V-8Q-23.4 -6.2 -21.7 -6.2H-16V0Z';
   const STORIES = 'M4.1 0.8Q-1.7 0.8 -5.4 -1.7Q-9.1 -4.2 -9.9 -8.9L-2.9 -10.7Q-2.5 -8.6 -1.5 -7.4Q-0.5 -6.2 0.9 -5.7Q2.4 -5.2 4.1 -5.2Q6.8 -5.2 8 -6.1Q9.3 -7 9.3 -8.4Q9.3 -9.8 8.1 -10.5Q6.9 -11.3 4.3 -11.8L2.6 -12.1Q-0.5 -12.7 -3.1 -13.7Q-5.7 -14.8 -7.3 -16.6Q-8.8 -18.5 -8.8 -21.4Q-8.8 -25.9 -5.6 -28.2Q-2.3 -30.6 2.9 -30.6Q7.9 -30.6 11.2 -28.4Q14.5 -26.2 15.5 -22.6L8.5 -20.4Q8 -22.7 6.6 -23.6Q5.1 -24.6 2.9 -24.6Q0.8 -24.6 -0.4 -23.8Q-1.5 -23.1 -1.5 -21.8Q-1.5 -20.3 -0.3 -19.6Q0.9 -19 2.9 -18.6L4.6 -18.3Q8 -17.7 10.7 -16.7Q13.4 -15.7 15 -13.9Q16.6 -12.1 16.6 -8.9Q16.6 -4.3 13.2 -1.7Q9.8 0.8 4.1 0.8ZM34.8 0Q31.9 0 30 -1.8Q28.2 -3.7 28.2 -6.7V-23.5H20.8V-29.8H28.2V-39H35.8V-29.8H43.9V-23.5H35.8V-8Q35.8 -6.2 37.5 -6.2H43.2V0ZM65.1 0.8Q60.7 0.8 57.1 -1Q53.6 -2.8 51.6 -6.2Q49.5 -9.6 49.5 -14.4V-15.4Q49.5 -20.2 51.6 -23.6Q53.6 -27 57.1 -28.8Q60.7 -30.6 65.1 -30.6Q69.6 -30.6 73.1 -28.8Q76.6 -27 78.7 -23.6Q80.7 -20.2 80.7 -15.4V-14.4Q80.7 -9.6 78.7 -6.2Q76.6 -2.8 73.1 -1Q69.6 0.8 65.1 0.8ZM65.1 -5.9Q68.6 -5.9 70.9 -8.1Q73.2 -10.4 73.2 -14.6V-15.2Q73.2 -19.4 70.9 -21.6Q68.7 -23.9 65.1 -23.9Q61.6 -23.9 59.4 -21.6Q57.1 -19.4 57.1 -15.2V-14.6Q57.1 -10.4 59.4 -8.1Q61.6 -5.9 65.1 -5.9ZM87.9 0V-29.8H95.3V-26.4H96.4Q97.1 -28.2 98.6 -29Q100.1 -29.9 102.2 -29.9H105.8V-23.2H102Q99.2 -23.2 97.3 -21.6Q95.4 -20.1 95.4 -16.9V0ZM111.8 0V-29.8H119.4V0ZM115.6 -33.2Q113.6 -33.2 112.2 -34.6Q110.7 -35.9 110.7 -38Q110.7 -40.2 112.2 -41.5Q113.6 -42.8 115.6 -42.8Q117.7 -42.8 119.1 -41.5Q120.5 -40.2 120.5 -38Q120.5 -35.9 119.1 -34.6Q117.7 -33.2 115.6 -33.2ZM141.5 0.8Q137.1 0.8 133.7 -1.1Q130.3 -2.9 128.4 -6.4Q126.5 -9.8 126.5 -14.5V-15.2Q126.5 -19.9 128.4 -23.4Q130.2 -26.8 133.6 -28.7Q137 -30.6 141.4 -30.6Q145.8 -30.6 149 -28.6Q152.3 -26.7 154.1 -23.2Q155.9 -19.8 155.9 -15.2V-12.7H134.2Q134.3 -9.6 136.5 -7.7Q138.7 -5.8 141.8 -5.8Q145 -5.8 146.5 -7.1Q148 -8.5 148.7 -10.2L154.9 -7Q154.1 -5.4 152.5 -3.6Q150.9 -1.7 148.2 -0.5Q145.6 0.8 141.5 0.8ZM134.3 -18.3H148.2Q148 -20.9 146.1 -22.4Q144.3 -24 141.4 -24Q138.3 -24 136.5 -22.4Q134.7 -20.9 134.3 -18.3ZM175.1 0.8Q169.3 0.8 165.6 -1.7Q161.9 -4.2 161.1 -8.9L168.1 -10.7Q168.5 -8.6 169.5 -7.4Q170.5 -6.2 171.9 -5.7Q173.4 -5.2 175.1 -5.2Q177.8 -5.2 179 -6.1Q180.3 -7 180.3 -8.4Q180.3 -9.8 179.1 -10.5Q177.9 -11.3 175.3 -11.8L173.6 -12.1Q170.5 -12.7 167.9 -13.7Q165.3 -14.8 163.7 -16.6Q162.2 -18.5 162.2 -21.4Q162.2 -25.9 165.4 -28.2Q168.7 -30.6 173.9 -30.6Q178.9 -30.6 182.2 -28.4Q185.5 -26.2 186.5 -22.6L179.5 -20.4Q179 -22.7 177.6 -23.6Q176.1 -24.6 173.9 -24.6Q171.8 -24.6 170.6 -23.8Q169.5 -23.1 169.5 -21.8Q169.5 -20.3 170.7 -19.6Q171.9 -19 173.9 -18.6L175.6 -18.3Q179 -17.7 181.7 -16.7Q184.4 -15.7 186 -13.9Q187.6 -12.1 187.6 -8.9Q187.6 -4.3 184.2 -1.7Q180.8 0.8 175.1 0.8Z';
+  // "redditfox"
+  const REDDIT__ = 'M-136.2 0V-29.8H-128.8V-26.4H-127.7Q-127 -28.2 -125.5 -29Q-124 -29.9 -121.9 -29.9H-118.3V-23.2H-122Q-124.9 -23.2 -126.8 -21.6Q-128.7 -20.1 -128.7 -16.9V0ZM-98.7 0.8Q-103.1 0.8 -106.5 -1.1Q-109.9 -2.9 -111.8 -6.4Q-113.7 -9.8 -113.7 -14.5V-15.2Q-113.7 -19.9 -111.8 -23.4Q-110 -26.8 -106.6 -28.7Q-103.3 -30.6 -98.8 -30.6Q-94.4 -30.6 -91.2 -28.6Q-88 -26.7 -86.2 -23.2Q-84.4 -19.8 -84.4 -15.2V-12.7H-106Q-105.9 -9.6 -103.7 -7.7Q-101.6 -5.8 -98.5 -5.8Q-95.3 -5.8 -93.8 -7.1Q-92.3 -8.5 -91.5 -10.2L-85.3 -7Q-86.2 -5.4 -87.8 -3.6Q-89.3 -1.7 -92 -0.5Q-94.6 0.8 -98.7 0.8ZM-106 -18.3H-92Q-92.3 -20.9 -94.1 -22.4Q-95.9 -24 -98.9 -24Q-101.9 -24 -103.7 -22.4Q-105.5 -20.9 -106 -18.3ZM-65.4 0.8Q-69 0.8 -72.1 -0.9Q-75.2 -2.7 -77 -6.1Q-78.9 -9.5 -78.9 -14.4V-15.4Q-78.9 -20.2 -77 -23.6Q-75.2 -27.1 -72.1 -28.8Q-69 -30.6 -65.4 -30.6Q-62.7 -30.6 -60.9 -30Q-59.1 -29.3 -57.9 -28.4Q-56.8 -27.4 -56.2 -26.3H-55.1V-42H-47.6V0H-55V-3.6H-56.1Q-57.1 -1.9 -59.2 -0.5Q-61.4 0.8 -65.4 0.8ZM-63.2 -5.8Q-59.7 -5.8 -57.3 -8Q-55 -10.3 -55 -14.6V-15.2Q-55 -19.5 -57.3 -21.8Q-59.6 -24 -63.2 -24Q-66.6 -24 -69 -21.8Q-71.3 -19.5 -71.3 -15.2V-14.6Q-71.3 -10.3 -69 -8Q-66.6 -5.8 -63.2 -5.8ZM-27 0.8Q-30.5 0.8 -33.6 -0.9Q-36.7 -2.7 -38.6 -6.1Q-40.4 -9.5 -40.4 -14.4V-15.4Q-40.4 -20.2 -38.6 -23.6Q-36.7 -27.1 -33.6 -28.8Q-30.6 -30.6 -27 -30.6Q-24.3 -30.6 -22.4 -30Q-20.6 -29.3 -19.5 -28.4Q-18.3 -27.4 -17.7 -26.3H-16.7V-42H-9.1V0H-16.5V-3.6H-17.6Q-18.6 -1.9 -20.8 -0.5Q-22.9 0.8 -27 0.8ZM-24.7 -5.8Q-21.2 -5.8 -18.9 -8Q-16.5 -10.3 -16.5 -14.6V-15.2Q-16.5 -19.5 -18.8 -21.8Q-21.2 -24 -24.7 -24Q-28.2 -24 -30.5 -21.8Q-32.9 -19.5 -32.9 -15.2V-14.6Q-32.9 -10.3 -30.5 -8Q-28.2 -5.8 -24.7 -5.8ZM-0.5 0V-29.8H7.1V0ZM3.3 -33.2Q1.2 -33.2 -0.2 -34.6Q-1.6 -35.9 -1.6 -38Q-1.6 -40.2 -0.2 -41.5Q1.2 -42.8 3.3 -42.8Q5.4 -42.8 6.8 -41.5Q8.1 -40.2 8.1 -38Q8.1 -35.9 6.8 -34.6Q5.4 -33.2 3.3 -33.2ZM27 0Q24.1 0 22.3 -1.8Q20.4 -3.7 20.4 -6.7V-23.5H13V-29.8H20.4V-39H28V-29.8H36.2V-23.5H28V-8Q28 -6.2 29.7 -6.2H35.4V0Z';
+  const FOX = 'M48.1 0V-23.5H40.6V-29.8H48.1V-35.3Q48.1 -38.3 49.9 -40.2Q51.8 -42 54.7 -42H62.5V-35.8H57.4Q55.7 -35.8 55.7 -34V-29.8H63.5V-23.5H55.7V0ZM83.7 0.8Q79.3 0.8 75.7 -1Q72.2 -2.8 70.1 -6.2Q68.1 -9.6 68.1 -14.4V-15.4Q68.1 -20.2 70.1 -23.6Q72.2 -27 75.7 -28.8Q79.3 -30.6 83.7 -30.6Q88.1 -30.6 91.7 -28.8Q95.2 -27 97.3 -23.6Q99.3 -20.2 99.3 -15.4V-14.4Q99.3 -9.6 97.3 -6.2Q95.2 -2.8 91.7 -1Q88.1 0.8 83.7 0.8ZM83.7 -5.9Q87.2 -5.9 89.5 -8.1Q91.7 -10.4 91.7 -14.6V-15.2Q91.7 -19.4 89.5 -21.6Q87.2 -23.9 83.7 -23.9Q80.2 -23.9 77.9 -21.6Q75.7 -19.4 75.7 -15.2V-14.6Q75.7 -10.4 77.9 -8.1Q80.2 -5.9 83.7 -5.9ZM103.8 0 114.6 -15 103.9 -29.8H112.7L119.5 -19.9H120.6L127.3 -29.8H136.1L125.4 -15L136.2 0H127.3L120.6 -10H119.5L112.7 0Z';
   const GOLD = '#FFB23E';
   const word = (a, b, colour) => `<path d="${a}" fill="${C}"/><path d="${b}" fill="${colour}"/>`;
   // Also used at the top of the app.
-  window.WORDMARKS = { rabbit: word(REDDIT, RABBITHOLE, O), fox: word(REDDIT, RABBITHOLE, O), plane: word(READ, VENTURE, GOLD), '': word(REDDIT_, STORIES, O) };
+  window.WORDMARKS = { rabbit: word(REDDIT, RABBITHOLE, O), fox: word(REDDIT__, FOX, O), plane: word(READ, VENTURE, GOLD), '': word(REDDIT_, STORIES, O) };
 
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
@@ -268,7 +272,105 @@
   };
   }
 
-  const plane = localStorage.getItem('slideStyle') === 'plane';
+  // The fox: two eyes light up in the dark, come closer and blink. Then the light finds his face, from the nose to the ears,
+  // he tilts his head, blinks and steps back until only his eyes are left, and they close. Shapes as in lib/fox.js.
+  function prowl(canvas, post, nextFrame) {
+  const ORANGE = '#FF4D0A', WHITE = '#FFFFFF', GREY = '#DCDDE0', INK = '#101114';
+  const ctx = canvas.getContext('2d');
+  const FACE = new Path2D('M0 -72C10 -73 20 -76 28 -82C38 -106 54 -126 76 -138C84 -112 84 -86 78 -62C86 -46 92 -28 104 -12C98 -12 94 -12 90 -13C94 -3 96 5 101 13C94 12 89 10 84 8C85 17 85 24 88 32C80 29 74 26 69 22C56 34 40 44 27 58C18 68 9 73 0 74Z');
+  const CHEEK = new Path2D('M0 50C12 46 18 34 26 22C36 8 50 -2 66 -4C64 2 63 5 60 9C70 4 80 -4 90 -13C94 -3 96 5 101 13C94 12 89 10 84 8C85 17 85 24 88 32C80 29 74 26 69 22C56 34 40 44 27 58C18 68 9 73 0 74Z');
+  const JAW = new Path2D('M0 74C9 73 18 68 27 58C40 44 56 34 69 22C74 26 80 29 88 32C85 24 85 17 84 8C74 16 60 22 46 32C32 42 20 58 0 62Z');
+  const EAR = new Path2D('M42 -76C46 -94 56 -108 69 -119C72 -100 71 -84 66 -68C58 -74 50 -77 42 -76Z');
+  const EYE = new Path2D('M21 -7C28 -21 46 -26 60 -14C52 -3 34 0 21 -7Z');
+  const NOSE = new Path2D('M-13 46C-6 42 6 42 13 46C11 54 5 59 0 61C-5 59-11 54-13 46Z');
+  const fill = (path, colour) => { ctx.fillStyle = colour; ctx.fill(path); };
+  const group = (paint) => { ctx.save(); paint(); ctx.restore(); };
+  const both = (paint) => { for (const side of [1, -1]) group(() => { ctx.scale(side, 1); paint(); }); };
+  const seg = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+  const ease = (x) => x * x * (3 - 2 * x);
+  const mix = (a, b, x) => a + (b - a) * x;
+
+  const WAKE = 0.2, COME = 1.05, THERE = 1.8, BACK = 2.6, DARK = 3.1, SHUT = 3.4, END = 3.65;
+  // How far the lids are open: they wake slowly, blink twice and close at the end.
+  const blink = (t, at) => 1 - 0.94 * Math.max(0, 1 - Math.abs(t - at) / 0.085);
+  const lids = (t) => ease(seg(t, WAKE, WAKE + 0.3)) * blink(t, 0.86) * blink(t, 2.26) * (1 - ease(seg(t, SHUT, END - 0.06)));
+  const LID = new Path2D('M21 -9C31 -4 47 -4 60 -13');
+  let k, dpr, midX, midY, name;
+  function draw(t) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const near = ease(seg(t, WAKE, THERE)) * (1 - ease(seg(t, BACK, SHUT)));
+    const light = ease(seg(t, COME, THERE)) * (1 - ease(seg(t, BACK, DARK)));
+    // Four soft steps towards us, and back: his head goes up and down and a little from side to side.
+    const walk = seg(t, WAKE, THERE) * (1 - seg(t, THERE - 0.15, THERE)) + 0.7 * seg(t, BACK, BACK + 0.1) * (1 - seg(t, SHUT - 0.2, SHUT));
+    const u = t - THERE - 0.05, tilt = u > 0 ? 0.1 * (1 - Math.exp(-7 * u) * Math.cos(10 * u)) * (1 - ease(seg(t, BACK - 0.1, BACK + 0.25))) : 0;
+    const open = lids(t), size = mix(0.62, 1.45, near);
+    group(() => {
+      // His eyes start and end where the main button will be.
+      ctx.translate(midX + k * 5 * walk * Math.sin(t * 8.5), midY + k * (mix(12.5 * 0.62, -48, near) - 5 * walk * Math.abs(Math.sin(t * 8.5))));
+      ctx.scale(k * size, k * size); ctx.rotate(tilt);
+      if (light > 0) {
+        both(() => fill(FACE, ORANGE));
+        ctx.fillStyle = ORANGE; ctx.fillRect(-3, -71, 6, 116);
+        both(() => { fill(CHEEK, WHITE); fill(JAW, GREY); fill(EAR, INK); });
+        ctx.fillStyle = WHITE; ctx.fillRect(-1, 50, 2, 12);
+        ctx.fillStyle = GREY; ctx.fillRect(-1, 62, 2, 11);
+        fill(NOSE, INK);
+        // The dark lies over him and gives way from the nose outwards.
+        const g = ctx.createRadialGradient(0, 34, 0, 0, 10, 175);
+        g.addColorStop(0, `rgba(0,0,0,${1 - seg(light, 0, 0.55)})`);
+        g.addColorStop(0.5, `rgba(0,0,0,${1 - seg(light, 0.15, 0.85)})`);
+        g.addColorStop(1, `rgba(0,0,0,${1 - seg(light, 0.35, 1)})`);
+        ctx.globalCompositeOperation = 'source-atop';
+        ctx.fillStyle = g; ctx.fillRect(-120, -150, 240, 240);
+        ctx.globalCompositeOperation = 'source-over';
+      }
+      if (light > 0.5 && open < 0.5) { // the closed eye
+        ctx.globalAlpha = 1 - open * 2; ctx.strokeStyle = INK; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
+        both(() => ctx.stroke(LID));
+        ctx.globalAlpha = 1;
+      }
+      if (open < 0.01) return;
+      const glow = 1 - ease(seg(light, 0.3, 1));
+      both(() => {
+        ctx.translate(41, -11);
+        if (glow > 0) for (const [r, a] of [[78, 0.3], [34, 0.5]]) {
+          const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r), s = glow * open * a * (0.94 + 0.06 * Math.sin(t * 13));
+          g.addColorStop(0, `rgba(255,150,30,${s})`); g.addColorStop(0.35, `rgba(255,120,20,${s * 0.45})`); g.addColorStop(1, 'rgba(255,95,10,0)');
+          ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(-r, -r, 2 * r, 2 * r); ctx.globalCompositeOperation = 'source-over';
+        }
+        ctx.scale(1, open); ctx.translate(-41, 11);
+        if (light > 0.5) ctx.globalAlpha = seg(open, 0.1, 0.45); // the closed eye takes over
+        fill(EYE, `rgb(255,${mix(255, 196, glow)},${mix(255, 74, glow)})`);
+        // Slits in the dark, round in the light
+        ctx.beginPath(); ctx.ellipse(41, -12.5, mix(7.6, 2.8, glow), mix(7.6, 8.6, glow), 0, 0, 7); ctx.fillStyle = INK; ctx.fill();
+      });
+    });
+    ctx.globalAlpha = ease(seg(t, 1.5, 1.85)) * (1 - ease(seg(t, BACK, BACK + 0.35)));
+    if (ctx.globalAlpha) group(() => {
+      ctx.translate(midX, midY + 125 * k); ctx.scale(k * 0.9, k * 0.9);
+      fill(name[0], '#F4EFE6'); fill(name[1], '#FF5F1F');
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  let start = 0;
+  function frame(now) {
+    start ||= now;
+    const t = self.splashTime ?? (now - start) / 1000;
+    if (t >= END) return post('end');
+    draw(t);
+    nextFrame(frame);
+  }
+  return (m) => {
+    ({ k, dpr, midX, midY } = m);
+    name = m.name.map((d) => new Path2D(d));
+    canvas.width = m.w * dpr; canvas.height = m.h * dpr;
+    nextFrame(frame);
+  };
+  }
+
+  const logo = localStorage.getItem('slideStyle'), plane = logo === 'plane', fox = logo === 'fox';
   const el = document.createElement('div');
   el.className = 'splash';
   el.setAttribute('aria-hidden', 'true');
@@ -290,8 +392,8 @@
     setTimeout(() => { el.remove(); show.stop(); }, 250);
     setTimeout(() => document.body.classList.remove('arriving'), 1700);
   }
-  const show = window.offMain(plane ? flight : scene, canvas, finish);
-  show.post({ k, w, h, midX: w / 2, midY: up, dpr: Math.min(devicePixelRatio, 3), name: plane ? [READ, VENTURE] : [REDDIT, RABBITHOLE] });
+  const show = window.offMain(plane ? flight : fox ? prowl : scene, canvas, finish);
+  show.post({ k, w, h, midX: w / 2, midY: up, dpr: Math.min(devicePixelRatio, 3), name: plane ? [READ, VENTURE] : fox ? [REDDIT__, FOX] : [REDDIT, RABBITHOLE] });
   el.addEventListener('pointerdown', finish);
   setTimeout(finish, 6500);
 })();
