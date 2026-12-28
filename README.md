@@ -22,7 +22,7 @@ How it gets the text:
 | Orange button: two squares → clipboard | Copy prompt and open Claude, then paste Claude's reply: new question, new answers, new slides. In the middle of the screen until there are slides. |
 | Queue symbol (middle of the pill under it, start screen) | Orange = on. The prompt then asks for five slideshows at once. After pasting, the app shows one at a time; its posting time at the top is orange. The main button turns into → for the next one and ✓ after the last. A tap on a time jumps to that slideshow. |
 | ✕ | While a prompt is waiting: cancel it. Otherwise: remove the slides and start blank. |
-| Arrow down | Save all slides to Photos, and after them a big red X and green arrow on black that marks where the post ends (don't post it). |
+| Arrow down | Save all slides to Photos, and after them a big red X and green arrow on black that marks where the post ends (don't post it). A post saved alone, and the first one saved from a queue, also gets a green arrow before its slides. |
 | Speech bubble (while a prompt is waiting) | Open the Claude chat again. |
 | Times at the top | The five daily posting times in German time (00:30, 03:30, 16:00, 19:00, 21:30). With a queue they become a glass bar: tap or slide to a slideshow. The others are drawn ahead in the background. |
 | Bar at the bottom | Two sections: + = create, chart = stats. Tap, or hold the glass drop and pull it over. It makes room while slides are on screen. |
@@ -53,7 +53,7 @@ How it gets the text:
 | `lib/toast.js` | The small bubble at the top: copied, saved, something switched on (check) or off (cross). |
 | `lib/learn.js` | Advanced Shuffle: works out from the posts' hashtags and views how likely each theme is. |
 | `lib/roll.js`, `lib/toast.js`, `lib/curve.js`, `lib/post.js`, `lib/milestone.js` | Rolling digits, the bubble after copying or saving, the curves, one slideshow close up, the follower milestones. |
-| `lib/human.js` | How the answers are typed: about 40 % all in lowercase, a third with few full stops, the rest neat; some abbreviations (idk, bc, tho), one tiny mistake in about one answer in six, at most two blank lines per slideshow. |
+| `lib/human.js` | How the answers are typed: a third all in lowercase, a third with few full stops, the rest neat. Some abbreviations (idk, bc, tho), a tiny mistake at most once per slideshow, at most two blank lines. |
 | `lib/names.js` | Rolls the usernames: random letters and odd words that never appear in the story. |
 | `lib/menu.js` | The topic menu's Liquid Glass: drawn with WebGL in a worker, so it can reach 120 frames a second on an iPhone (page scripts stop at 60). |
 | `lib/render.js` | Draws the slides on a canvas and adds "follow for daily slideshows" to the last one (🐰 with the rabbit, 🦊 with the fox, ✈️ otherwise). Long answers shrink until they fit, and text stays clear of the right 150 px and bottom 420 px where TikTok's buttons and caption sit. |

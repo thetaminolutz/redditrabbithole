@@ -1,18 +1,18 @@
 import {
   buildCaption, normalise,
   newThreadPrompt, likePrompt, sameQuestionPrompt, queuePrompt, videoPrompt, parsePasted, parseQueue, THEMES, getTheme, isSmart, isAdvanced, setTheme,
-} from './lib/generate.js?v=114';
-import { renderPost, loadAssets } from './lib/render.js?v=114';
-import { glassTabs } from './lib/tabs.js?v=114';
-import { liquidMenu } from './lib/menu.js?v=114';
-import { lavaLamp } from './lib/lava.js?v=114';
-import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=114';
-import { closePost } from './lib/post.js?v=114';
-import { toast } from './lib/toast.js?v=114';
-import { ask } from './lib/ask.js?v=114';
-import { squircle } from './lib/squircle.js?v=114';
-import { tapHaptic, slideHaptic } from './lib/haptics.js?v=114';
-import { makeZip } from './lib/zip.js?v=114';
+} from './lib/generate.js?v=115';
+import { renderPost, loadAssets } from './lib/render.js?v=115';
+import { glassTabs } from './lib/tabs.js?v=115';
+import { liquidMenu } from './lib/menu.js?v=115';
+import { lavaLamp } from './lib/lava.js?v=115';
+import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=115';
+import { closePost } from './lib/post.js?v=115';
+import { toast } from './lib/toast.js?v=115';
+import { ask } from './lib/ask.js?v=115';
+import { squircle } from './lib/squircle.js?v=115';
+import { tapHaptic, slideHaptic } from './lib/haptics.js?v=115';
+import { makeZip } from './lib/zip.js?v=115';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -320,8 +320,9 @@ els.pasteCancel.onclick = closeSheets;
 // Save to Photos through the iOS share sheet; zip as a fallback.
 // Saved after the last slide: left a red X (this one ends here), right a green arrow (the next one starts here), so posts
 // are easy to tell apart in Photos. All of it in the middle, because the thumbnails there are square. Not for posting.
-let stopSign;
-(() => {
+// Before the first post that is saved there is one with only the green arrow.
+let stopSign, startSign;
+for (const start of [false, true]) {
   const c = document.createElement('canvas');
   c.width = 1080;
   c.height = 1920;
@@ -330,22 +331,31 @@ let stopSign;
   ctx.fillRect(0, 0, 1080, 1920);
   ctx.lineWidth = 100;
   ctx.lineCap = ctx.lineJoin = 'round';
-  ctx.strokeStyle = '#FF1F1F';
-  ctx.stroke(new Path2D('M110 800 430 1120M430 800 110 1120'));
+  if (!start) {
+    ctx.strokeStyle = '#FF1F1F';
+    ctx.stroke(new Path2D('M110 800 430 1120M430 800 110 1120'));
+    ctx.fillStyle = '#333';
+    ctx.fillRect(537, 660, 6, 600);
+  }
   ctx.strokeStyle = '#1FD655';
+  ctx.translate(start ? 540 - 805 : 0, 0);
   ctx.stroke(new Path2D('M640 960H970M810 800 970 960 810 1120'));
-  ctx.fillStyle = '#333';
-  ctx.fillRect(537, 660, 6, 600);
-  c.toBlob((blob) => (stopSign = blob), 'image/png');
-})();
+  c.toBlob((blob) => { if (start) startSign = blob; else stopSign = blob; }, 'image/png');
+}
+// Alone, or the first one of this queue that is really saved (again, too), whatever its posting time
+const opens = () => !queue || (queue.first ?? queue.at) === queue.at;
 
 els.save.onclick = async () => {
   if (!files.length) return;
-  const all = stopSign ? [...files, { name: String(files.length + 1).padStart(2, '0') + '-stop.png', blob: stopSign }] : files;
+  const all = [...files];
+  if (startSign && opens()) all.unshift({ name: '00-start.png', blob: startSign });
+  if (stopSign) all.push({ name: String(files.length + 1).padStart(2, '0') + '-stop.png', blob: stopSign });
+  const from = queue;
   const shareFiles = all.map((f) => new File([f.blob], f.name, { type: 'image/png' }));
   if (navigator.canShare && navigator.canShare({ files: shareFiles })) {
     try {
       await navigator.share({ files: shareFiles });
+      if (from && queue?.posts === from.posts && queue.first == null) setQueue({ ...queue, first: from.at });
       saved();
     } catch (err) {
       if (err.name !== 'AbortError') showError(err.message);
