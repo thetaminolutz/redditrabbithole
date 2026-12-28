@@ -368,11 +368,11 @@ main {
 .slide img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 20px; transition: opacity .3s ease; }
 .slide::after { content: ""; position: absolute; inset: 0; background: rgba(255, 255, 255, .14); -webkit-mask: var(--edge) 0 0 / 100% 100% no-repeat; mask: var(--edge) 0 0 / 100% 100% no-repeat; pointer-events: none; }
 .loading .slide img { opacity: .35; }
-.dots { flex: none; height: 6px; display: flex; justify-content: center; gap: 6px; }
+.dots { flex: none; height: 6px; display: flex; justify-content: center; gap: 6px; position: relative; }
 .dots i { width: 6px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .22); }
-/* the one of the slide on screen is in the accent */
-.dots i::after { content: ""; display: block; height: 100%; border-radius: inherit; background: var(--orange); opacity: 0; transition: opacity .2s ease; }
-.dots .now::after { opacity: 1; }
+/* A single dot in the accent runs over the grey ones. Colouring each one left some of them orange on older iPhones. */
+.dots { width: max-content; align-self: center; }
+.dots b { position: absolute; left: 0; top: 0; width: 6px; height: 6px; border-radius: 3px; background: var(--orange); transform: translateX(calc(var(--now, 0) * 12px)); transition: transform .2s ease; }
 
 /* ---------- Title and description: one line each, a tap copies all of it ---------- */
 .caption { --r: 24px; flex: none; width: min(440px, calc(100vw - 32px)); }
@@ -567,7 +567,8 @@ main { transition: opacity .3s ease, scale .5s cubic-bezier(.3, 1.2, .5, 1); }
   height: 44px;
   padding: 0 17px;
   align-items: center;
-  translate: -50% calc(-8.5px - var(--safe-t));
+  /* With a notch (47 to 50 points) or none there is no island to hide behind: all the way out of the screen. */
+  translate: -50% calc(-8.5px - var(--safe-t) - clamp(0px, (55px - var(--safe-t)) * 100, 60px));
   scale: .5;
   opacity: 0;
   pointer-events: none;

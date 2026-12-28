@@ -1,18 +1,18 @@
 import {
   buildCaption, normalise,
   newThreadPrompt, likePrompt, sameQuestionPrompt, queuePrompt, videoPrompt, parsePasted, parseQueue, THEMES, getTheme, isSmart, isAdvanced, setTheme,
-} from './lib/generate.js?v=111';
-import { renderPost, loadAssets } from './lib/render.js?v=111';
-import { glassTabs } from './lib/tabs.js?v=111';
-import { liquidMenu } from './lib/menu.js?v=111';
-import { lavaLamp } from './lib/lava.js?v=111';
-import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=111';
-import { closePost } from './lib/post.js?v=111';
-import { toast } from './lib/toast.js?v=111';
-import { ask } from './lib/ask.js?v=111';
-import { squircle } from './lib/squircle.js?v=111';
-import { tapHaptic, slideHaptic } from './lib/haptics.js?v=111';
-import { makeZip } from './lib/zip.js?v=111';
+} from './lib/generate.js?v=112';
+import { renderPost, loadAssets } from './lib/render.js?v=112';
+import { glassTabs } from './lib/tabs.js?v=112';
+import { liquidMenu } from './lib/menu.js?v=112';
+import { lavaLamp } from './lib/lava.js?v=112';
+import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=112';
+import { closePost } from './lib/post.js?v=112';
+import { toast } from './lib/toast.js?v=112';
+import { ask } from './lib/ask.js?v=112';
+import { squircle } from './lib/squircle.js?v=112';
+import { tapHaptic, slideHaptic } from './lib/haptics.js?v=112';
+import { makeZip } from './lib/zip.js?v=112';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -28,6 +28,7 @@ let files = [];    // [{ name, blob }]
 let urls = [];     // object URLs for the preview
 let busy = false;
 let queue = null;  // { posts, at }: several slideshows, shown one at a time
+let wanted = null; // the one tapped while another was still on its way
 let awaiting = null; // free mode: null, 'new' or 'same' (a prompt was copied, waiting for the reply)
 
 // ---------- state ----------
@@ -47,6 +48,12 @@ function setBusy(on, text) {
   els.save.disabled = on || !post;
   $('ears').disabled = $('queue').disabled = $('ad').disabled = $('video').disabled = $('topic').disabled = on;
   els.clear.disabled = on || (!post && !awaiting);
+  if (on || wanted == null) return;
+  // Something in the bar was tapped meanwhile, whatever it was that kept the app busy
+  const next = wanted;
+  wanted = null;
+  if (queue && !awaiting && next < queue.posts.length && next !== queue.at) queueMicrotask(() => queue && goTo(next));
+  else showTimes();
 }
 
 
@@ -100,7 +107,7 @@ async function show(newPost) {
   els.track.innerHTML = urls
     .map((src, i) => `<div class="slide"><img src="${src}" alt="Slide ${i + 1}" draggable="false"></div>`)
     .join('');
-  els.dots.innerHTML = '<i></i>'.repeat(urls.length);
+  els.dots.innerHTML = '<i></i>'.repeat(urls.length) + '<b></b>';
   squircle(els.track);
   const first = els.track.querySelector('img');
   const ready = () => { layout(); els.track.scrollLeft = 0; updateDots(); };
@@ -149,6 +156,7 @@ els.clear.onclick = () => {
 
 function reset() {
   showError('');
+  wanted = null;
   setQueue(null);
   post = null;
   files = [];
@@ -173,19 +181,14 @@ function setQueue(q) {
   q ? localStorage.setItem('queue', JSON.stringify(q)) : localStorage.removeItem('queue');
 }
 // Stays on the same slideshow if the next one can't be drawn.
-let wanted = null; // tapped while another one was still on its way
 function goTo(i) {
   if (busy) { wanted = i; return; }
-  if (i === queue.at) return;
+  if (i === queue.at) return moveSlot(i);
   const from = queue.at;
+  setQueue({ ...queue, at: i });
   return run('Rendering…', async () => {
-    setQueue({ ...queue, at: i });
+    try { await slidesOf(queue.posts[i], true); } catch (err) { setQueue({ ...queue, at: from }); throw err; }
     return queue.posts[i];
-  }).then(() => {
-    if (post !== queue.posts[i]) { setQueue({ ...queue, at: from }); setBusy(false); }
-    const next = wanted;
-    wanted = null;
-    if (next != null && queue) goTo(next);
   });
 }
 
@@ -450,7 +453,7 @@ function updateDots() {
     const c = imgs[i].offsetLeft + imgs[i].offsetWidth / 2;
     if (Math.abs(c - mid) < best) { best = Math.abs(c - mid); idx = i; }
   }
-  [...els.dots.children].forEach((dot, i) => dot.classList.toggle('now', i === idx));
+  els.dots.style.setProperty('--now', idx);
 }
 els.track.addEventListener('scroll', () => requestAnimationFrame(updateDots), { passive: true });
 
