@@ -53,7 +53,7 @@ How it gets the text:
 | `lib/toast.js` | The small bubble at the top: copied, saved, something switched on (check) or off (cross). |
 | `lib/learn.js` | Advanced Shuffle: works out from the posts' hashtags and views how likely each theme is. |
 | `lib/roll.js`, `lib/toast.js`, `lib/curve.js`, `lib/post.js`, `lib/milestone.js` | Rolling digits, the bubble after copying or saving, the curves, one slideshow close up, the follower milestones. |
-| `lib/human.js` | About one answer in six gets one tiny mistake; at most two per slideshow keep a blank line. |
+| `lib/human.js` | How the answers are typed: about 40 % all in lowercase, a third with few full stops, the rest neat; some abbreviations (idk, bc, tho), one tiny mistake in about one answer in six, at most two blank lines per slideshow. |
 | `lib/names.js` | Rolls the usernames: random letters and odd words that never appear in the story. |
 | `lib/menu.js` | The topic menu's Liquid Glass: drawn with WebGL in a worker, so it can reach 120 frames a second on an iPhone (page scripts stop at 60). |
 | `lib/render.js` | Draws the slides on a canvas and adds "follow for daily slideshows" to the last one (🐰 with the rabbit, 🦊 with the fox, ✈️ otherwise). Long answers shrink until they fit, and text stays clear of the right 150 px and bottom 420 px where TikTok's buttons and caption sit. |
