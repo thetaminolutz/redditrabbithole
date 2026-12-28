@@ -31,7 +31,7 @@ How it gets the text:
 | ⋯ (left in the pill, start screen) | Topic menu; tap a row, or slide over the rows and let go: Shuffle (grey button), Smart Shuffle (more family, love, friends, neighbours and nurses), Advanced Shuffle (Beta) (learns from the views of your own posts which themes do best; needs the rabbit logo, otherwise like Smart Shuffle) or one fixed theme (orange button) for the next prompts. Each phone remembers its own choice. |
 | Phone with a play sign (in the pill, only with the rabbit) | A new story video: copies the prompt and opens the Claude Code chat for videos. Paste it there and send it; after 15 to 20 minutes the chat sends the finished video. The topic menu counts here too. |
 | Book (in the pill, only with the rabbit) | Orange = on. The ad for the book comes after the third reply. In a queue all five get it. After saving, the app reminds you to turn on "Your brand" on TikTok. |
-| Logo (right in the pill, start screen) | Each tap goes one step on: rabbit (orange ears) → fox (orange fox) → paper airplane for Readventure (orange airplane) → none (grey plain card). Rabbit: he looks over the top of every slide except the first, the question comes from r/redditrabbithole and the REDDITRABBITHOLE chat opens. Fox: every card is in a night forest that goes on from slide to slide, and he walks along the card (not on the first slide), with r/redditfox. Airplane: every card is in a night sky that goes on from slide to slide; the airplane takes off from a book on the second slide and comes down into one on the last, with r/readventure and that account's chat. The name at the top and the opening animation change with it. None: no logo, r/readventure and the same chat. None by default; each phone remembers its own choice. |
+| Logo (right in the pill, start screen) | Each tap goes one step on: rabbit (orange ears) → fox (orange fox) → paper airplane for Readventure (orange airplane) → none (grey plain card). Rabbit: he looks over the top of every slide except the first, the question comes from r/redditrabbithole and the REDDITRABBITHOLE chat opens. Fox: rounded cards with his picture, r/redditfox and @the.reddit.fox above and a page number. Airplane: every card is in a night sky that goes on from slide to slide; the airplane takes off from a book on the second slide and comes down into one on the last, with r/readventure and that account's chat. The name at the top and the opening animation change with it. None: the same cards as the fox with a plain avatar in place of his picture, and the same chat as the airplane. None by default; each phone remembers its own choice. |
 
 ## Privacy
 
@@ -63,7 +63,7 @@ How it gets the text:
 | `lib/squircle.js` | Apple's continuous corners for every rounded rectangle. Circles and pills stay as they are, as in iOS. |
 | `lib/lava.js` | The lava lamp behind the app, in the accent colours. It rests only while the app is in the background. |
 | `lib/fox.js` | The fox: standing, walking and as a round picture. |
-| `lib/forest.js` | The night forest around the fox's cards. |
+| `lib/card.js` | The rounded cards used with the fox and without a logo, in Selawik (Microsoft's free twin of Segoe UI). |
 | `lib/sky.js` | Readventure: the paper airplane, its book, the round picture and the night sky around the cards. |
 | `lib/stats.js` | The stats section. TikTok returns only hashtags, so the app remembers which title it made with which hashtags. |
 | `lib/zip.js` | Builds the zip in the browser. |
