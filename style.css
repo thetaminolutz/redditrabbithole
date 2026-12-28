@@ -555,9 +555,10 @@ main { transition: opacity .3s ease, scale .5s cubic-bezier(.3, 1.2, .5, 1); }
 .p-tiles b { font-size: 17px; font-weight: 600; }
 
 /* ---------- Done: a glass bubble from the top (lib/toast.js) ---------- */
+/* It grows in place: iOS blurs everything that passes behind the clock */
 .toast {
   position: fixed;
-  top: calc(8px + var(--safe-t));
+  top: calc(16px + var(--safe-t));
   left: 50%;
   z-index: 60;
   display: flex;
@@ -566,8 +567,8 @@ main { transition: opacity .3s ease, scale .5s cubic-bezier(.3, 1.2, .5, 1); }
   padding: 0 17px;
   align-items: center;
   transform: translateX(-50%);
-  translate: 0 -70px;
-  scale: .5;
+  translate: 0 0;
+  scale: .3;
   opacity: 0;
   pointer-events: none;
   background: rgba(52, 52, 54, .8);
