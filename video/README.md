@@ -1,0 +1,61 @@
+# Story videos
+
+Makes one narrated TikTok video (1080×1920, 60 fps, 62 to 85 seconds): a question and its replies as a scrolling Reddit-style page, read aloud by an AI voice. The spoken word is orange, and the rabbit sits in his hole under the text and reacts.
+
+This is for a Claude Code chat with Linux, Chromium with Playwright, ffmpeg, 4 cores, 15 GB of memory and 20 GB of free disk. It needs `huggingface.co`, `us.aws.cdn.hf.co` and `cas-bridge.xethub.hf.co`. Not for a phone.
+
+## Steps
+
+Work in `/tmp/story-video`, never in the repository: **stories, recordings and videos are never committed.** Do everything without asking in between. Long steps run in the background; look at them now and then.
+
+1. `bash video/setup.sh` (3 minutes the first time, nothing to do after that). Start it first, and write the story while it runs.
+2. Write `/tmp/story-video/<name>/story.json`, see below.
+3. `node video/prep.mjs <folder>/story.json <folder>` checks it, rolls names, ages and votes, and estimates the length. Aim for 68 to 80 seconds. It must end up over 62.
+4. `cd /tmp/story-video && py/bin/python <repo>/video/voice.py <folder>` records and mixes (about 7 times as long as the audio). It listens to every part itself and repeats it when a word is wrong. If a part says `CHECK`, or something needs another take, run it again with that part's id: `voice.py <folder> 1_3`. Reword a sentence the voice can't manage.
+5. `node video/sheet.js <folder>`, then **look at `sheet.png`**: text inside the frame, nothing cut off, the rabbit's reactions fit, the end is dark and then lights up.
+6. `bash video/film.sh <folder>` renders `video.mp4` (about 4 minutes).
+7. Check that it is over 62 seconds and look at a few frames. Then send the file into the chat, and with it, each ready to copy:
+   - a **title** (2 to 4 words, no emojis),
+   - a **description**: 5 lowercase hashtags (#redditstories, two plain ones for the topic, #storytime, #fyp), and on its own line the credit the voice's licence asks for: `This audio was created with Boson AI's Higgs Audio, https://www.boson.ai/higgs-audio`
+   - the reminder to turn on TikTok's AI label.
+
+Keep the message to the user short and simple. No book ad in videos.
+
+## The story
+
+- All invented. One question that thousands of people could answer, 7 to 12 words, with a dark pull. Never reuse one from the list in the prompt or one already made in the chat.
+- Three replies, about 175 to 200 words in total. The first is short and creepy and must grip at once. The second is short with a cold last line. The third is the longest and the best: it starts warm, one detail is off, and one sentence turns everything around. End it in the middle of danger, unresolved. All of them really answer the question.
+- Twists come from people, not ghosts: a lie kept for years, a kind person with a terrible reason, a harmless habit that was a warning. Never announce the twist. After the reveal, one short sentence that makes sure everyone gets it.
+- It is read aloud: short, plain sentences, one thought each. First person, sounds like a real person. No em dashes, no quotation marks, no emojis, no abbreviations, numbers as words ("eight fifty-nine").
+- TikTok-safe: imply, don't show. No gore, no sexual content, no self-harm, no abuse of children, no real people.
+- Nothing about upvotes, forums or AI in the story.
+
+## story.json
+
+```json
+{
+  "question": { "say": "<|prosody:expressive_high|>What is the question?" },
+  "replies": [
+    { "parts": [
+      { "say": "First sentence. Second sentence.", "rabbit": [["left", "second"]] },
+      { "say": "<|emotion:fear|>The cold last line.", "para": true, "rabbit": [["shock", "last"]] }
+    ] },
+    { "parts": [
+      { "say": "<|emotion:sadness|>It starts like this.", "rabbit": [["sad"]] },
+      { "say": "<|emotion:fear|><|prosody:speed_slow|>And this turns it around.", "para": true, "twist": true, "gap": 1.1, "rabbit": [["shock", "around"]] },
+      { "say": "<|emotion:fear|><|style:whispering|>The very last sentence." }
+    ] }
+  ]
+}
+```
+
+- A **part** is recorded in one go, one to four sentences with the same feeling. Give the important sentences around the twist a part of their own. The first word of a part shouldn't be one that is easily swallowed; "Tonight" needs `<|prosody:expressive_high|>`.
+- **Tags** are for the voice only. At the start of a sentence: `<|emotion:…|>` (sadness, fear, contemplation, confusion, affection, surprise, relief, bitterness, shame, anger, longing, awe), `<|prosody:speed_slow|>`, `<|prosody:expressive_high|>`, `<|style:whispering|>` (once at most, for the last sentence). Between phrases: `<|prosody:pause|>`, `<|prosody:long_pause|>`. One or two per sentence, and none where it can be told plainly.
+- `para`: a new paragraph starts here. `gap`: silence after it in seconds (default 0.45; about 1 before and after the twist).
+- `twist`: once, in the last reply, on the part that turns it around. From the end of the part before it, the picture gets darker and closer and the music sinks to a hum.
+- `rabbit`: moods, each with the word it starts at (none = at the start): `calm`, `curious` (ears up), `left` and `right` (tilts his head), `sad` (ears back), `shock` (big eyes), `look` (glances around), `worried`, `scared` (ducks), `gone`. Two to four per reply, on the words that matter. He starts every reply calm; hiding at the end, his eyes in the dark and coming back are automatic.
+- `end` (optional): exactly two sentences. Default: "What would you do? Follow for the next story."
+
+## The voice
+
+[Higgs Audio](https://huggingface.co/bosonai/higgs-tts-3-4b) by Boson AI. Its licence allows videos that earn money as long as Higgs Audio is credited in the description. The speaker in `voice.wav` was made up by [Qwen3-TTS VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign) (Apache 2.0), spoken by Higgs Audio, and belongs to no real person. Never replace it with a recording of a real person.

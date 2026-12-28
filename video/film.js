@@ -1,0 +1,5 @@
+// film.js fps k n: part k of n of the pictures, straight into the encoder
+const{chromium}=require('playwright'),{spawn}=require('child_process');process.chdir(__dirname);(async()=>{const[F,k,n]=process.argv.slice(2).map(Number),b=await chromium.launch(),p=await b.newPage({viewport:{width:1080,height:1920}}),m=require('./page.js');await m(p);const N=Math.round(m.T.dur*F),a=Math.round(N*k/n),z=Math.round(N*(k+1)/n);
+const e=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-c:v','mjpeg','-r',F,'-i','-','-c:v','libx264','-preset','veryfast','-crf','16','-pix_fmt','yuv420p','-threads','1','-r',F,process.env.DIR+`/p${k}.mp4`],{stdio:['pipe','inherit','inherit']});
+const c=await p.context().newCDPSession(p);for(let i=a;i<z;i++){await p.evaluate(t=>draw(t),i/F);const s=await c.send('Page.captureScreenshot',{format:'jpeg',quality:95});if(!e.stdin.write(Buffer.from(s.data,'base64')))await new Promise(r=>e.stdin.once('drain',r))}
+e.stdin.end();await new Promise(r=>e.on('close',r));await b.close()})()

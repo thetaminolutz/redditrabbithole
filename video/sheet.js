@@ -1,0 +1,5 @@
+// sheet.js folder: 15 moments of the video as one picture, to check before the long rendering
+process.env.DIR=process.argv[2];const{chromium}=require('playwright'),{execSync}=require('child_process'),fs=require('fs');
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1080,height:1920}});p.on('pageerror',e=>console.log(e.message));const m=require('./page.js'),T=m.T,D=process.argv[2];await m(p);
+const L=T.r.at(-1).at(-1).at(-1)[1],E=T.out[0][0][0],c=T.cues.map(x=>x[0]+.35),ts=[.9,...T.r.map(r=>r[0].at(-1)[0]+.05)];for(const x of c)if(ts.length<11&&ts.every(y=>Math.abs(y-x)>1.2))ts.push(x);ts.push(L-.1,L+1.1,E+.7,T.dur-.3);ts.sort((a,b)=>a-b);
+fs.rmSync(D+'/s',{recursive:true,force:true});fs.mkdirSync(D+'/s');let i=0;for(const t of ts){await p.evaluate(t=>draw(t),t);await p.screenshot({path:`${D}/s/${i++}.png`})}await b.close();execSync(`ffmpeg -v error -y -i ${D}/s/%d.png -frames:v 1 -vf scale=400:-1,tile=5x${Math.ceil(ts.length/5)}:padding=6 ${D}/sheet.png`)})()
