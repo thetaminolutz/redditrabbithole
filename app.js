@@ -1,18 +1,18 @@
 import {
   buildCaption, normalise,
-  newThreadPrompt, likePrompt, sameQuestionPrompt, queuePrompt, parsePasted, parseQueue, THEMES, getTheme, isSmart, isAdvanced, setTheme,
-} from './lib/generate.js?v=109';
-import { renderPost, loadAssets } from './lib/render.js?v=109';
-import { glassTabs } from './lib/tabs.js?v=109';
-import { liquidMenu } from './lib/menu.js?v=109';
-import { lavaLamp } from './lib/lava.js?v=109';
-import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=109';
-import { closePost } from './lib/post.js?v=109';
-import { toast } from './lib/toast.js?v=109';
-import { ask } from './lib/ask.js?v=109';
-import { squircle } from './lib/squircle.js?v=109';
-import { tapHaptic, slideHaptic } from './lib/haptics.js?v=109';
-import { makeZip } from './lib/zip.js?v=109';
+  newThreadPrompt, likePrompt, sameQuestionPrompt, queuePrompt, videoPrompt, parsePasted, parseQueue, THEMES, getTheme, isSmart, isAdvanced, setTheme,
+} from './lib/generate.js?v=110';
+import { renderPost, loadAssets } from './lib/render.js?v=110';
+import { glassTabs } from './lib/tabs.js?v=110';
+import { liquidMenu } from './lib/menu.js?v=110';
+import { lavaLamp } from './lib/lava.js?v=110';
+import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=110';
+import { closePost } from './lib/post.js?v=110';
+import { toast } from './lib/toast.js?v=110';
+import { ask } from './lib/ask.js?v=110';
+import { squircle } from './lib/squircle.js?v=110';
+import { tapHaptic, slideHaptic } from './lib/haptics.js?v=110';
+import { makeZip } from './lib/zip.js?v=110';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -45,7 +45,7 @@ function setBusy(on, text) {
   showTimes();
   els.generate.disabled = on;
   els.save.disabled = on || !post;
-  $('ears').disabled = $('queue').disabled = $('ad').disabled = $('topic').disabled = on;
+  $('ears').disabled = $('queue').disabled = $('ad').disabled = $('video').disabled = $('topic').disabled = on;
   els.clear.disabled = on || (!post && !awaiting);
 }
 
@@ -242,6 +242,8 @@ $('ad').onclick = () => {
 // The chat opened after Copy prompt: rabbit = REDDITRABBITHOLE, fox, airplane or no logo = the other account's chat.
 const RABBIT_CHAT = 'https://claude.ai/chat/2e3128e5-ba92-3a6a-a567-c654dd99a944';
 const PLANE_CHAT = 'https://claude.ai/chat/64821517-3a42-3ab1-926c-3bf6eae6f86e';
+// Story videos are made by a Claude Code chat with the video maker in video/.
+const VIDEO_CHAT = 'https://claude.ai/code/session_01TmkYFkfTvNgzMa8ueydjcr';
 const chatLink = () => (logo() === 'rabbit' ? RABBIT_CHAT : PLANE_CHAT);
 
 async function copyPrompt(kind, like) {
@@ -256,6 +258,15 @@ async function copyPrompt(kind, like) {
   showError('');
   setBusy(false);
 }
+
+// A new story video: that chat writes, reads, draws and sends it, so nothing has to come back into the app.
+$('video').onclick = async () => {
+  if (performance.now() - logoChanged < 800) return $('ears').click(); // see the book
+  const prompt = videoPrompt();
+  if (!copySync(prompt) && !(await copyText(prompt))) return showError('Could not copy. Try again.');
+  toast('video', 'Copied');
+  openLink(VIDEO_CHAT);
+};
 
 // "More like this" in the stats: one new slideshow on the topic of that one
 addEventListener('morelike', (e) => {

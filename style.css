@@ -156,7 +156,7 @@ body:not(.loading, .waiting, .queued):is(.home, :not(.queue-on)) .primary .i-cop
 .home:not(.waiting) .side.left { translate: 78px 0; }
 .home:not(.waiting) .side.right { translate: -78px 0; }
 .home:not(.waiting) .bar .side { scale: .4; opacity: 0; pointer-events: none; }
-/* Under the main button on the start screen: ⋯ = topic, queue on or off, with the rabbit also the book ad, and the logo, in one piece of glass. Gone once a prompt is copied. */
+/* Under the main button on the start screen: ⋯ = topic, queue on or off, with the rabbit also a new video and the book ad, and the logo, in one piece of glass. Gone once a prompt is copied. */
 .pill {
   position: fixed;
   left: calc(50% - 81px);
@@ -165,10 +165,10 @@ body:not(.loading, .waiting, .queued):is(.home, :not(.queue-on)) .primary .i-cop
   height: 50px;
   z-index: 10;
   display: grid;
-  grid-template-columns: 1fr 1fr 0fr 1fr;
+  grid-template-columns: 1fr 1fr 0fr 0fr 1fr;
   transition: scale .6s var(--spring), translate .6s var(--spring), opacity .3s ease, left .35s ease, width .35s ease, grid-template-columns .35s ease;
 }
-.rabbit .pill { left: calc(50% - 108px); width: 216px; grid-template-columns: 1fr 1fr 1fr 1fr; }
+.rabbit .pill { left: calc(50% - 135px); width: 270px; grid-template-columns: 1fr 1fr 1fr 1fr 1fr; }
 .pill button {
   display: grid;
   place-items: center;
@@ -182,8 +182,8 @@ body:not(.loading, .waiting, .queued):is(.home, :not(.queue-on)) .primary .i-cop
   -webkit-user-select: none;
 }
 .pill button + button { background: linear-gradient(rgba(255, 255, 255, .14) 0 0) 0 50% / 1px 22px no-repeat; }
-.pill #ad { min-width: 0; overflow: hidden; }
-body:not(.rabbit) .pill #ad { visibility: hidden; }
+.pill :is(#ad, #video) { min-width: 0; overflow: hidden; }
+body:not(.rabbit) .pill :is(#ad, #video) { visibility: hidden; }
 .pill svg { width: 22px; height: 22px; }
 .pill #topic svg { stroke-width: 3; }
 body:not(.home) .pill, .waiting .pill { scale: .4; opacity: 0; pointer-events: none; }
