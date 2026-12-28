@@ -516,6 +516,10 @@ main { transition: opacity .3s ease, scale .5s cubic-bezier(.3, 1.2, .5, 1); }
 }
 .roll.still .digit i { transition: none; }
 
+/* Only until this phone has a key for live numbers */
+.s-key { position: absolute; top: calc(28px + var(--safe-t)); right: 14px; width: 44px; height: 44px; padding: 0; border: 0; background: none; display: grid; place-items: center; color: rgba(255, 255, 255, .6); cursor: pointer; }
+.s-key[hidden], .stats.empty .s-key { display: none; }
+.s-key svg { width: 21px; height: 21px; }
 /* Pulled down: the time makes room for a ring */
 .stats > .s-ring { position: absolute; top: calc(38px + var(--safe-t)); left: 50%; width: 24px; height: 24px; margin-left: -12px; stroke-width: 2.4; opacity: 0; translate: none; rotate: -90deg; pointer-events: none; }
 .s-ring circle:first-child { stroke: rgba(255, 255, 255, .14); }
