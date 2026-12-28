@@ -523,15 +523,13 @@ main { transition: opacity .3s ease, scale .5s cubic-bezier(.3, 1.2, .5, 1); }
 /* Pulled down: the time makes room for a ring */
 .stats > .s-ring { position: absolute; top: calc(38px + var(--safe-t)); left: 50%; width: 24px; height: 24px; margin-left: -12px; stroke-width: 2.4; opacity: 0; translate: none; rotate: -90deg; pointer-events: none; }
 .s-ring circle:first-child { stroke: rgba(255, 255, 255, .14); }
-.s-ring circle:last-child { stroke-dasharray: var(--k, 0) 2; }
+.s-ring circle:last-child { stroke-dasharray: var(--k, 0) 2; transition: stroke-dasharray var(--fill, 0s); }
 .stats-open .stats:is(.pulled, .refreshing) > time { opacity: 0; transition-duration: .12s; }
 .stats-open .stats > .s-ring { opacity: 0; translate: none; transition: opacity .2s; }
 .stats-open .stats:is(.pulled, .refreshing) > .s-ring { opacity: 1; }
 .stats-open .stats > .s-ring { transition: opacity .2s, scale .35s var(--spring); }
 .stats.armed > .s-ring { scale: 1.35; }
-.stats.refreshing > .s-ring { animation: turn .8s linear infinite; }
-.stats.refreshing > .s-ring circle:last-child { stroke-dasharray: .3 2; }
-@keyframes turn { from { rotate: -90deg; } to { rotate: 270deg; } }
+.stats.complete > .s-ring { scale: 1.35; }
 
 /* ---------- One slideshow close up (lib/post.js) ---------- */
 .scrim.soft { transition: opacity .3s ease; animation: fade .3s ease; }
