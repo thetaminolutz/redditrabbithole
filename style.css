@@ -516,8 +516,10 @@ main { transition: opacity .3s ease, scale .5s cubic-bezier(.3, 1.2, .5, 1); }
 }
 .roll.still .digit i { transition: none; }
 
+/* The strip at the top, where pulling down can be felt */
+.stats > .s-pull { position: absolute; inset: 0 0 auto; width: auto; height: calc(72px + var(--safe-t)); translate: none; }
 /* Only until this phone has a key for live numbers */
-.s-key { position: absolute; top: calc(28px + var(--safe-t)); right: 14px; width: 44px; height: 44px; padding: 0; border: 0; background: none; display: grid; place-items: center; color: rgba(255, 255, 255, .6); cursor: pointer; }
+.s-key { z-index: 3; position: absolute; top: calc(28px + var(--safe-t)); right: 14px; width: 44px; height: 44px; padding: 0; border: 0; background: none; display: grid; place-items: center; color: rgba(255, 255, 255, .6); cursor: pointer; }
 .s-key[hidden], .stats.empty .s-key { display: none; }
 .s-key svg { width: 21px; height: 21px; }
 /* Pulled down: the time makes room for a ring */
