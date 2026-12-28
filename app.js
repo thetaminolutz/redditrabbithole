@@ -1,18 +1,18 @@
 import {
   buildCaption, normalise,
   newThreadPrompt, likePrompt, sameQuestionPrompt, queuePrompt, videoPrompt, parsePasted, parseQueue, THEMES, getTheme, isSmart, isAdvanced, setTheme,
-} from './lib/generate.js?v=112';
-import { renderPost, loadAssets } from './lib/render.js?v=112';
-import { glassTabs } from './lib/tabs.js?v=112';
-import { liquidMenu } from './lib/menu.js?v=112';
-import { lavaLamp } from './lib/lava.js?v=112';
-import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=112';
-import { closePost } from './lib/post.js?v=112';
-import { toast } from './lib/toast.js?v=112';
-import { ask } from './lib/ask.js?v=112';
-import { squircle } from './lib/squircle.js?v=112';
-import { tapHaptic, slideHaptic } from './lib/haptics.js?v=112';
-import { makeZip } from './lib/zip.js?v=112';
+} from './lib/generate.js?v=113';
+import { renderPost, loadAssets } from './lib/render.js?v=113';
+import { glassTabs } from './lib/tabs.js?v=113';
+import { liquidMenu } from './lib/menu.js?v=113';
+import { lavaLamp } from './lib/lava.js?v=113';
+import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=113';
+import { closePost } from './lib/post.js?v=113';
+import { toast } from './lib/toast.js?v=113';
+import { ask } from './lib/ask.js?v=113';
+import { squircle } from './lib/squircle.js?v=113';
+import { tapHaptic, slideHaptic } from './lib/haptics.js?v=113';
+import { makeZip } from './lib/zip.js?v=113';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -494,8 +494,6 @@ $('ears').onclick = () => {
   if (post) run('Rendering…', async () => post);
 };
 showEars();
-// The name at the top opens the stats too, so they are also there while slides are on screen.
-$('mark').onclick = () => logo() === 'rabbit' && openStats(true);
 
 // ---------- topic menu ----------
 
