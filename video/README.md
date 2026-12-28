@@ -14,7 +14,7 @@ Work in `/tmp/story-video`, never in the repository: **stories, recordings and v
 4. `cd /tmp/story-video && py/bin/python <repo>/video/voice.py <folder>` records and mixes (about 7 times as long as the audio). It listens to every part itself and repeats it when a word is wrong. If a part says `CHECK`, or something needs another take, run it again with that part's id: `voice.py <folder> 1_3`. Reword a sentence the voice can't manage.
 5. `node video/sheet.js <folder>`, then **look at `sheet.png`**: text inside the frame, nothing cut off, the rabbit's reactions fit, the end is dark and then lights up.
 6. `bash video/film.sh <folder>` renders `video.mp4` (about 4 minutes).
-7. Check that it is over 62 seconds and look at a few frames. Then send the file into the chat, and with it, each ready to copy:
+7. Check that it is over 62 seconds and look at a few frames. Then send the file into the chat with `SendUserFile` and `status: "proactive"`, and a push notification with the `PushNotification` tool (load it with ToolSearch if needed): "Your story video is ready 🐰". The user has usually left the app by then. Only notify when the video is there, or when it is stuck and needs them. With the video, each ready to copy:
    - a **title** (2 to 4 words, no emojis),
    - a **description**: 5 lowercase hashtags (#redditstories, two plain ones for the topic, #storytime, #fyp), and on its own line the credit the voice's licence asks for: `This audio was created with Boson AI's Higgs Audio, https://www.boson.ai/higgs-audio`
    - the reminder to turn on TikTok's AI label.
@@ -23,12 +23,22 @@ Keep the message to the user short and simple. No book ad in videos.
 
 ## The story
 
+The most important rule: **a viewer must believe that this happened to a normal person.** Interesting comes from people and their secrets, not from crime-movie plots.
+
 - All invented. One question that thousands of people could answer, 7 to 12 words, with a dark pull. Never reuse one from the list in the prompt or one already made in the chat.
-- Three replies, about 175 to 200 words in total. The first is short and creepy and must grip at once. The second is short with a cold last line. The third is the longest and the best: it starts warm, one detail is off, and one sentence turns everything around. End it in the middle of danger, unresolved. All of them really answer the question.
-- Twists come from people, not ghosts: a lie kept for years, a kind person with a terrible reason, a harmless habit that was a warning. Never announce the twist. After the reveal, one short sentence that makes sure everyone gets it.
-- It is read aloud: short, plain sentences, one thought each. First person, sounds like a real person. No em dashes, no quotation marks, no emojis, no abbreviations, numbers as words ("eight fifty-nine").
+- Three replies, about 175 to 200 words in total. The first is short and must grip at once. The second is short with a cold last line. The third is the longest and the best: it starts warm, one small detail is off, and one sentence turns everything around. All of them really answer the question.
+- **Things that really happen:** a second phone, a hidden debt, a job lost months ago, an affair, a half-sister nobody mentioned, a friend who copied or sabotaged someone, a parent who hid letters, a neighbour who knew too much, a lie that was meant kindly and did damage. At most one reply in a video may involve a crime, and never a murder plot, a body, a secret agent, a stalker with a perfect plan or a chain of coincidences.
+- **How they find out is ordinary:** a bank statement, a shared tablet, a receipt, a slip of the tongue at dinner, an old photo, a form at the doctor's. Something the viewer has at home too.
+- **Real details:** one or two small, slightly boring ones per reply (the brand of cookies, the dentist appointment, the blue car). They make it believable. No names.
+- **People react like people.** They ignore the first sign, feel stupid, say nothing for weeks, still have not told their mother. They don't talk in perfect punchlines, and not every last line may be a one-liner.
+- **The twist is small but hits hard.** It changes what the kind thing at the beginning meant. The viewer should think of someone they know. After the reveal, one short plain sentence that makes sure everyone gets it. Never announce it.
+- **The end** stays open in a believable way: a decision not made yet, a dinner tomorrow, someone who doesn't know that they know. It makes people argue in the comments. Danger in this very second only if the story really leads there, not as a habit.
+- Make the three different: not three affairs, not three creepy ones. One may be sad, one quietly disturbing.
+- It is read aloud: short, plain sentences, one thought each, mixed with a longer one now and then. First person, like someone telling a friend. No em dashes, no quotation marks, no emojis, no abbreviations, numbers as words ("eight fifty-nine").
 - TikTok-safe: imply, don't show. No gore, no sexual content, no self-harm, no abuse of children, no real people.
 - Nothing about upvotes, forums or AI in the story.
+
+**Before recording, check every reply:** Could this have happened to a colleague? Would the people really act like this, and is there no simpler explanation that spoils it? Does the time add up? Is there a reason to keep listening after the first sentence? Would someone retell it to a friend? If one answer is no, write another reply. Think of at least five ideas for the third reply and take the best one, not the first.
 
 ## story.json
 
