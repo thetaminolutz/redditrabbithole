@@ -555,7 +555,8 @@ main { transition: opacity .3s ease, scale .5s cubic-bezier(.3, 1.2, .5, 1); }
 .p-tiles b { font-size: 17px; font-weight: 600; }
 
 /* ---------- Done: a glass bubble from the top (lib/toast.js) ---------- */
-/* It grows in place: iOS blurs everything that passes behind the clock */
+/* Like a notification: it waits small behind the Dynamic Island (11 to 48 points from the top), slides down out of it with
+   Apple's spring and goes back up. It stays off the very edge of the screen, where iOS would start to blur the top. */
 .toast {
   position: fixed;
   top: calc(16px + var(--safe-t));
@@ -566,15 +567,14 @@ main { transition: opacity .3s ease, scale .5s cubic-bezier(.3, 1.2, .5, 1); }
   height: 44px;
   padding: 0 17px;
   align-items: center;
-  transform: translateX(-50%);
-  translate: 0 0;
-  scale: .3;
+  translate: -50% calc(-8.5px - var(--safe-t));
+  scale: .5;
   opacity: 0;
   pointer-events: none;
   background: rgba(52, 52, 54, .8);
-  transition: translate .35s ease-in, scale .35s ease-in, opacity .25s .08s ease;
+  transition: translate .42s cubic-bezier(.45, 0, .55, 1), scale .42s cubic-bezier(.45, 0, .55, 1), opacity .1s .32s linear;
 }
-.toast.on { translate: 0 0; scale: 1; opacity: 1; transition: translate .55s var(--spring), scale .55s var(--spring), opacity .15s ease; }
+.toast.on { translate: -50% 0; scale: 1; opacity: 1; transition: translate .75s linear(0, 0.042, 0.142, 0.269, 0.404, 0.533, 0.647, 0.745, 0.825, 0.887, 0.934, 0.968, 0.991, 1.006, 1.015, 1.019, 1.02, 1.019, 1.017, 1.015, 1.012, 1.009, 1.007, 1.005, 1.003, 1.002, 1.001, 1.001, 1, 1, 1), scale .75s linear(0, 0.042, 0.142, 0.269, 0.404, 0.533, 0.647, 0.745, 0.825, 0.887, 0.934, 0.968, 0.991, 1.006, 1.015, 1.019, 1.02, 1.019, 1.017, 1.015, 1.012, 1.009, 1.007, 1.005, 1.003, 1.002, 1.001, 1.001, 1, 1, 1), opacity .06s linear; }
 .toast svg { width: 22px; height: 22px; }
 .toast span { white-space: nowrap; }
 .toast .yes { stroke-width: 2.6; stroke-dasharray: 22; }
