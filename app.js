@@ -1,20 +1,20 @@
 import {
   buildCaption, normalise,
   newThreadPrompt, likePrompt, sameQuestionPrompt, queuePrompt, videoPrompt, parsePasted, parseQueue, THEMES, getTheme, isSmart, isAdvanced, setTheme, lastThemes,
-} from './lib/generate.js?v=119';
-import { renderPost, loadAssets } from './lib/render.js?v=119';
-import { glassTabs } from './lib/tabs.js?v=119';
-import { liquidMenu } from './lib/menu.js?v=119';
-import { lavaLamp } from './lib/lava.js?v=119';
-import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=119';
-import { closePost } from './lib/post.js?v=119';
-import { toast } from './lib/toast.js?v=119';
-import { rememberUsed, showUsed } from './lib/used.js?v=119';
-import { ask } from './lib/ask.js?v=119';
-import { squircle } from './lib/squircle.js?v=119';
-import { glassSwitch } from './lib/switch.js?v=119';
-import { tapHaptic, slideHaptic } from './lib/haptics.js?v=119';
-import { makeZip } from './lib/zip.js?v=119';
+} from './lib/generate.js?v=120';
+import { renderPost, loadAssets } from './lib/render.js?v=120';
+import { glassTabs } from './lib/tabs.js?v=120';
+import { liquidMenu } from './lib/menu.js?v=120';
+import { lavaLamp } from './lib/lava.js?v=120';
+import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=120';
+import { closePost } from './lib/post.js?v=120';
+import { toast } from './lib/toast.js?v=120';
+import { rememberUsed, showUsed } from './lib/used.js?v=120';
+import { ask } from './lib/ask.js?v=120';
+import { squircle } from './lib/squircle.js?v=120';
+import { glassSwitch } from './lib/switch.js?v=120';
+import { tapHaptic, slideHaptic } from './lib/haptics.js?v=120';
+import { makeZip } from './lib/zip.js?v=120';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -537,7 +537,7 @@ function showTheme() {
 const lava = lavaLamp($('lava'));
 if (document.querySelector('.splash:not(.done)')) addEventListener('splashdone', () => lava.light(), { once: true });
 else lava.light();
-const openMenu = liquidMenu({ menu: $('menu'), button: $('topic'), value: [$('topicName'), $('topic').querySelector('.more')], under: $('times'), back: $('menuBack'), lava, onPlace: (scrolls) => menuHaptic?.rest(scrolls) });
+const openMenu = liquidMenu({ menu: $('menu'), button: $('topic'), card: $('options'), main: $('generate'), under: $('times'), back: $('menuBack'), lava, onPlace: (scrolls) => menuHaptic?.rest(scrolls) });
 let menuHaptic = null;
 $('topic').onclick = () => openMenu(true);
 addEventListener('resize', () => openMenu(false));
