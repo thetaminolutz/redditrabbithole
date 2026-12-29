@@ -188,15 +188,21 @@ body:not(.rabbit) .opt.only { height: 0; opacity: 0; visibility: hidden; transit
 .opt span { font-size: 15px; color: rgba(255, 255, 255, .6); white-space: nowrap; }
 .opt .more { flex: none; width: 15px; height: 15px; margin-left: -6px; stroke-width: 2.4; color: rgba(255, 255, 255, .4); }
 #topic.on .i-shuffle, #topic:not(.on) .i-tag { display: none; }
-/* The switch of iOS 26: a wide knob in a flat track */
-.opt u { flex: none; position: relative; width: 60px; height: 27px; border-radius: 14px; background: rgba(255, 255, 255, .17); text-decoration: none; overflow: hidden; }
-.opt u::before { content: ""; position: absolute; inset: 0; background: linear-gradient(120deg, var(--orange) 15%, var(--orange-2) 95%); opacity: 0; transition: opacity .25s ease; }
-.opt u::after { content: ""; position: absolute; top: 2px; left: 2px; width: 37px; height: 23px; border-radius: 12px; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .25); transition: translate .45s cubic-bezier(.3, 1.3, .5, 1); }
-[aria-pressed="true"] > u::before { opacity: 1; }
-[aria-pressed="true"] > u::after { translate: 19px 0; }
+/* The switch of iOS 26. This is the plain one; lib/switch.js draws the real glass one over it. */
+.opt u { flex: none; position: relative; width: 63px; height: 28px; border-radius: 14px; background: rgba(235, 235, 245, .25); text-decoration: none; transition: background .25s ease; }
+.opt u::after { content: ""; position: absolute; top: 2px; left: 2px; width: 37px; height: 24px; border-radius: 12px; background: #fff; transition: translate .35s cubic-bezier(.3, 1, .5, 1); }
+.opt [aria-pressed="true"] > u { background: #2BCA4E; }
+.opt [aria-pressed="true"] > u::after { translate: 22px 0; }
+.opt u.live { background: none; }
+.opt u.live::after { display: none; }
+.opt u canvas { position: absolute; top: -16px; left: -16px; width: 95px; height: 60px; visibility: hidden; pointer-events: none; }
+.opt u.live canvas { visibility: visible; }
+#queue, #ad { touch-action: pan-y; }
+#queue::before, #ad::before { display: none; }
 body:not(.home) .opts, .waiting .opts { scale: .4; opacity: 0; pointer-events: none; }
-/* The topic menu comes out of its row. Invisible, the row can be tapped again while the glass is still settling. */
-.opt.melted { opacity: 0; transition: none; }
+/* The topic menu comes out of the value in its row, which is gone meanwhile. */
+#topic span, #topic .more { transition: opacity .14s ease; }
+#topic.melted span, #topic.melted .more { opacity: 0; transition-duration: .05s; }
 .i-queue { stroke-linecap: butt; }
 /* ---------- The two sections, always at the bottom: the same distance to the edge on three sides ---------- */
 .tabs {
@@ -282,12 +288,12 @@ main {
 
 /* Topic menu: its row melts into it and it grows upwards. lib/menu.js places it, draws the glass and, while it moves, the text. */
 .menu-back { position: fixed; inset: 0; z-index: 14; }
-.menu { position: fixed; top: 0; left: 0; z-index: 15; padding: 16px 52px; pointer-events: none; }
+.menu { position: fixed; top: 0; left: 0; z-index: 15; padding: 4px; pointer-events: none; }
 .menu canvas { position: absolute; left: 0; bottom: 0; }
 .menu.leaving canvas { opacity: 0; transition: opacity .09s linear; }
 .menu-list {
   position: relative;
-  width: 250px;
+  width: 240px;
   max-height: var(--room, 80dvh);
   padding: 8px 0;
   overflow-y: auto;
@@ -310,23 +316,23 @@ main {
   gap: 10px;
   width: 100%;
   position: relative;
-  height: 38px;
-  padding: 0 18px 0 16px;
+  height: 35px;
+  padding: 0 16px 0 14px;
   border: 0;
   background: none;
-  font-size: 16px;
+  font-size: 15.5px;
   text-align: left;
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
 }
 /* The row under the finger, measured from the Notes app: a capsule as high as the row, 10 points from the sides. It follows the finger. */
-.menu-list > i { position: absolute; left: 10px; right: 10px; top: 0; height: 38px; border-radius: 19px; background: rgba(255, 255, 255, .125); opacity: 0; transition: opacity .2s ease; }
+.menu-list > i { position: absolute; left: 10px; right: 10px; top: 0; height: 35px; border-radius: 17.5px; background: rgba(255, 255, 255, .125); opacity: 0; transition: opacity .2s ease; }
 .menu-list > i.on { opacity: 1; transition: opacity .06s ease, translate .22s cubic-bezier(.25, 1.15, .5, 1); }
 .menu-list svg { flex: none; width: 18px; height: 18px; stroke-width: 2.4; color: var(--orange); visibility: hidden; }
 .menu-list [aria-checked="true"] { font-weight: 600; }
 .menu-list [aria-checked="true"] svg { visibility: visible; }
-.menu-list hr { height: 1px; margin: 8px 24px; border: 0; background: rgba(255, 255, 255, .12); }
+.menu-list hr { height: 1px; margin: 6px 22px; border: 0; background: rgba(255, 255, 255, .12); }
 
 .times {
   display: flex;

@@ -59,6 +59,7 @@ How it gets the text:
 | `lib/menu.js` | The topic menu's Liquid Glass: drawn with WebGL in a worker, so it can reach 120 frames a second on an iPhone (page scripts stop at 60). |
 | `lib/used.js` | The card with the settings of the last copied prompt. |
 | `lib/render.js` | Draws the slides on a canvas and adds "follow for daily slideshows" to the last one (🐰 with the rabbit, 🦊 with the fox, ✈️ otherwise). Long answers shrink until they fit, and text stays clear of the right 150 px and bottom 420 px where TikTok's buttons and caption sit. |
+| `lib/switch.js` | The switches of iOS 26, rebuilt from a screen recording |
 | `lib/tabs.js` | The bar at the bottom with its drop of Liquid Glass. Motion and optics follow values measured on Apple's own tab bar (from [liquid_glass_widgets](https://pub.dev/packages/liquid_glass_widgets), MIT). |
 | `lib/rainbow.js` | The accent colours: they start in the logo's orange and wander slowly through the full, bright rainbow of an RGB keyboard, one round in two minutes. Slides and saved images are not touched. |
 | `lib/haptics.js` | The small taps under the finger on iPhones, with Apple's own invisible switch. The idea is from [ios-haptics](https://github.com/tijnjh/ios-haptics) (MIT). |
