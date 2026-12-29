@@ -20,7 +20,7 @@ How it gets the text:
 | Button | What it does |
 |---|---|
 | Orange button: two squares → clipboard | Copy prompt and open Claude, then paste Claude's reply: new question, new answers, new slides. In the middle of the screen until there are slides. |
-| Last copy (top right) | Which settings the last copied prompt was made with: topic (and the themes a shuffle picked), queue, logo, book ad and when it was copied. While the prompt waits for its reply, the same card stands under the main button. |
+| Card under the main button (while a prompt is waiting) | Which settings the copied prompt was made with: topic (and the themes a shuffle picked), queue, logo, book ad and when it was copied. |
 | Queue symbol (in the list under it, start screen) | A switch. The prompt then asks for five slideshows at once. After pasting, the app shows one at a time; its posting time at the top is orange. The main button turns into → for the next one and ✓ after the last. A tap on a time jumps to that slideshow. |
 | ✕ | While a prompt is waiting: cancel it. Otherwise: remove the slides and start blank. |
 | Arrow down | Save all slides to Photos, and after them a big red X and green arrow on black that marks where the post ends (don't post it). A post saved alone, and the first one saved from a queue, also gets a green arrow before its slides. |

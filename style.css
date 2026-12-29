@@ -270,12 +270,8 @@ main {
 .ears i svg { opacity: 0; scale: .4; transition: opacity .2s, scale .3s; }
 .ears[data-logo="rabbit"] .i-rabbit, .ears[data-logo="fox"] .i-fox, .ears[data-logo="plane"] .i-plane, .ears[data-logo=""] .i-plain { opacity: 1; scale: 1; }
 
-/* What was switched on when the last prompt was copied (lib/used.js). While that prompt waits for its reply it stands under
-   the main button; later the button at the top right opens it. */
-.used-btn { position: absolute; z-index: 2; top: calc(26px + var(--safe-t)); right: 12px; width: 50px; height: 44px; padding: 0; border: 0; background: none; display: grid; place-items: center; align-content: center; gap: 3px; color: rgba(255, 255, 255, .6); cursor: pointer; touch-action: manipulation; }
-.used-btn svg { width: 21px; height: 21px; }
-.used { --r: 26px; position: fixed; z-index: 15; top: calc(80px + var(--safe-t)); right: 14px; width: 286px; padding: 7px 18px; background: rgba(40, 40, 42, .86); -webkit-backdrop-filter: blur(20px) saturate(150%); backdrop-filter: blur(20px) saturate(150%); transform-origin: calc(100% - 24px) 0; animation: unfold .4s cubic-bezier(.25, 1.25, .4, 1); }
-.home.waiting .used { z-index: 9; top: auto; right: auto; bottom: calc(var(--home-y) - 58px); translate: 0 100%; left: calc(50% - 143px); transform-origin: 50% 0; }
+/* What was switched on for the copied prompt (lib/used.js): stands under the main button while it waits for its reply. */
+.used { --r: 26px; position: fixed; z-index: 9; bottom: calc(var(--home-y) - 58px); translate: 0 100%; left: calc(50% - 143px); width: 286px; padding: 7px 18px; background: rgba(40, 40, 42, .86); -webkit-backdrop-filter: blur(20px) saturate(150%); backdrop-filter: blur(20px) saturate(150%); transform-origin: 50% 0; animation: unfold .4s cubic-bezier(.25, 1.25, .4, 1); }
 @keyframes unfold { from { scale: .5; opacity: 0; } }
 .stats-open .used { opacity: 0; pointer-events: none; }
 .used div { display: grid; grid-template-columns: 20px auto 1fr; align-items: center; gap: 0 10px; padding: 7px 0; font-size: 14px; line-height: 1.3; }
