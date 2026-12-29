@@ -56,9 +56,11 @@ for p in todo:
     v,x,hit,sc,h=best;sf.write(file(p['id']),x,24000);print(f"{p['id']}  {len(x)/24000:.1f}s  {'ok' if hit>.985 and sc>.85 else 'CHECK: heard '+h}  ({time.time()-a:.0f}s of work, {n+1} takes)",flush=True)
 
 # mix
-SR=48000;t=.12;clips=[];WT={}
+SR=48000;t=.03;clips=[];WT={}
 for p in parts:
-    x,sr=sf.read(file(p['id']));w,_=words(x,sr,p['text']);y=sosfilt(butter(2,75,'high',fs=SR,output='sos'),resample_poly(x,2,1));y[:200]*=np.linspace(0,1,200);y[-1500:]*=np.linspace(1,0,1500)
+    x,sr=sf.read(file(p['id']))
+    if p['id']=='h':e=np.convolve(np.abs(x),np.ones(240)/240,'same');x=x[max(0,np.argmax(e>.06*e.max())-700):]   # it speaks at once
+    w,_=words(x,sr,p['text']);y=sosfilt(butter(2,75,'high',fs=SR,output='sos'),resample_poly(x,2,1));y[:200]*=np.linspace(0,1,200);y[-1500:]*=np.linspace(1,0,1500)
     y*=.11/np.sqrt(np.mean(y[np.abs(y)>.06*np.abs(y).max()]**2));clips.append((t,y));WT[p['id']]=[[t+a,t+b] for a,b in w];t+=len(x)/sr+p['gap']
 L=t
 for l in WT.values():
@@ -69,8 +71,8 @@ def cut(p):
     o=0;R=[]
     for s in p['sents']:n=len(s.split());R.append(WT[p['id']][o:o+n]);o+=n
     return R
-T=dict(dur=L,q=cut(parts[0]),r=[[] for _ in P['r']],out=cut(parts[-1]),cues=[],parts={p['id']:[WT[p['id']][0][0],WT[p['id']][-1][1]] for p in parts})
-for p in parts[1:-1]:T['r'][int(p['id'].split('_')[0])]+=cut(p)
+T=dict(dur=L,hook=cut(parts[0])[0],q=cut(parts[1]),r=[[] for _ in P['r']],out=cut(parts[-1]),cues=[],parts={p['id']:[WT[p['id']][0][0],WT[p['id']][-1][1]] for p in parts})
+for p in parts[2:-1]:T['r'][int(p['id'].split('_')[0])]+=cut(p)
 for p in parts:
     for mood,k in p['rabbit']:T['cues'].append([WT[p['id']][k][0],mood])
 k=next(i for i,p in enumerate(parts) if p['twist']);T['twist']=T['parts'][parts[k-1]['id']][1];json.dump(T,open(D+'/t.json','w'))
@@ -86,9 +88,9 @@ for b in range(int(L/bar)+2):
         for ch,dt in((A,-.35),(B,.35)):ph=r.uniform(0,6.28);ch+=env*(np.sin(2*np.pi*(f+dt*.5)*tt+ph)+.35*np.sin(2*np.pi*(2*f+dt)*tt+ph*2)*(.6+.4*np.sin(2*np.pi*.11*tt+ph)))*(110/f)**.5
 pad=sosfilt(butter(2,900,fs=SR,output='sos'),np.stack([A,B],1),axis=0);pad/=np.abs(pad).max()
 hum=(np.sin(2*np.pi*46*tt)+.7*np.sin(2*np.pi*46.6*tt)+.35*np.sin(2*np.pi*69*tt))/2;tw=sm((tt-TW)/1.0)*(1-sm((tt-DK-.05)/.25))
-bed=(pad*(.034*(1-sm((tt-TW)/.8))+.026*sm((tt-EN+.3)/.8))[:,None]+(hum*tw*.075)[:,None])*(sm(tt/1.2)*(1-sm((tt-L+.9)/.9)))[:,None]
+bed=(pad*(.034*(1-sm((tt-TW)/.8))+.026*sm((tt-EN+.3)/.8))[:,None]+(hum*tw*.075)[:,None])*(sm(tt/.35)*(1-sm((tt-L+.9)/.9)))[:,None]
 air=sosfilt(butter(2,[2,5500],'band',fs=SR,output='sos'),r.normal(size=(int(.5*SR),2)),axis=0)*np.exp(-np.arange(int(.5*SR))/SR*13)[:,None]
 room=np.stack([fftconvolve(v,air[:,c]/np.sqrt((air[:,c]**2).sum()))[:n] for c in(0,1)],1)
 x=np.tanh((v[:,None]+room*.055+bed)*1.9);x*=.89/np.abs(x).max();sf.write(D+'/mix.wav',x,SR)
 said=' '.join(p['text'] for p in parts);heard=' '.join(hear(sf.read(file(p['id']))[0],24000) for p in parts)
-print(f'{L:.1f} seconds'+('' if L>=62 else '  TOO SHORT: TikTok only pays for more than a minute')+f', words right: {match(said,heard)*100:.0f}%')
+print(f'{L:.1f} seconds'+(f', first story at {T["r"][0][0][0][0]:.1f}')+('  TOO SHORT: TikTok only pays for more than a minute' if L<62 else '  LONG: people leave, cut it to about 65' if L>71 else '')+f', words right: {match(said,heard)*100:.0f}%')
