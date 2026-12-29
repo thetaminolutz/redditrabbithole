@@ -1,18 +1,19 @@
 import {
   buildCaption, normalise,
-  newThreadPrompt, likePrompt, sameQuestionPrompt, queuePrompt, videoPrompt, parsePasted, parseQueue, THEMES, getTheme, isSmart, isAdvanced, setTheme,
-} from './lib/generate.js?v=116';
-import { renderPost, loadAssets } from './lib/render.js?v=116';
-import { glassTabs } from './lib/tabs.js?v=116';
-import { liquidMenu } from './lib/menu.js?v=116';
-import { lavaLamp } from './lib/lava.js?v=116';
-import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=116';
-import { closePost } from './lib/post.js?v=116';
-import { toast } from './lib/toast.js?v=116';
-import { ask } from './lib/ask.js?v=116';
-import { squircle } from './lib/squircle.js?v=116';
-import { tapHaptic, slideHaptic } from './lib/haptics.js?v=116';
-import { makeZip } from './lib/zip.js?v=116';
+  newThreadPrompt, likePrompt, sameQuestionPrompt, queuePrompt, videoPrompt, parsePasted, parseQueue, THEMES, getTheme, isSmart, isAdvanced, setTheme, lastThemes,
+} from './lib/generate.js?v=117';
+import { renderPost, loadAssets } from './lib/render.js?v=117';
+import { glassTabs } from './lib/tabs.js?v=117';
+import { liquidMenu } from './lib/menu.js?v=117';
+import { lavaLamp } from './lib/lava.js?v=117';
+import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=117';
+import { closePost } from './lib/post.js?v=117';
+import { toast } from './lib/toast.js?v=117';
+import { rememberUsed, showUsed } from './lib/used.js?v=117';
+import { ask } from './lib/ask.js?v=117';
+import { squircle } from './lib/squircle.js?v=117';
+import { tapHaptic, slideHaptic } from './lib/haptics.js?v=117';
+import { makeZip } from './lib/zip.js?v=117';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -41,6 +42,11 @@ function setBusy(on, text) {
   els.save.hidden = !!awaiting;
   els.chat.hidden = !awaiting;
   els.generate.setAttribute('aria-label', on ? text : awaiting ? 'Paste reply' : !queue ? 'Copy prompt' : isLast() ? 'Finish' : 'Next slideshow');
+  const word = awaiting ? 'Paste' : !queue ? 'Copy' : isLast() ? 'Done' : 'Next';
+  els.generate.querySelector('.w').textContent = word;
+  els.clear.querySelector('.w').textContent = awaiting ? 'Cancel' : 'Clear';
+  els.clear.setAttribute('aria-label', awaiting ? 'Cancel' : 'Clear');
+  showUsed();
   document.body.classList.toggle('queued', !!queue);
   document.body.classList.toggle('last', !!queue && isLast());
   showTimes();
@@ -220,7 +226,7 @@ function showQueueButton() {
 $('queue').onclick = () => {
   localStorage.setItem('queueOn', queueOn() ? '0' : '1');
   showQueueButton();
-  toast('queue', queueOn() ? 'Queue on' : 'Queue off', false, !queueOn());
+  toast('queue', queueOn() ? 'Queue on' : 'Queue off', !queueOn());
 };
 showQueueButton();
 
@@ -237,7 +243,7 @@ $('ad').onclick = () => {
   if (performance.now() - logoChanged < 800) return $('ears').click();
   localStorage.setItem('bookAd', adOn() ? '0' : '1');
   showAdButton();
-  toast('book', adOn() ? 'Book ad on' : 'Book ad off', false, !adOn());
+  toast('book', adOn() ? 'Book ad on' : 'Book ad off', !adOn());
 };
 
 // ---------- free mode: Claude chat ----------
@@ -249,12 +255,19 @@ const PLANE_CHAT = 'https://claude.ai/chat/64821517-3a42-3ab1-926c-3bf6eae6f86e'
 const VIDEO_CHAT = 'https://claude.ai/code/session_01TmkYFkfTvNgzMa8ueydjcr';
 const chatLink = () => (logo() === 'rabbit' ? RABBIT_CHAT : PLANE_CHAT);
 
+// Kept to look up later which settings a prompt was made with
+function remember(kind, like) {
+  const topic = like ? `Like: ${like.topic}` : isAdvanced() ? 'Advanced Shuffle' : isSmart() ? 'Smart Shuffle' : getTheme()?.name || 'Shuffle';
+  rememberUsed({ what: kind, topic, themes: [...lastThemes()], count: queueOn() && kind === 'new' ? POST_TIMES.length : 1, logo: logo(), ad: adOn() });
+}
+
 async function copyPrompt(kind, like) {
   const prompt = kind === 'like' ? likePrompt(like) : kind === 'same' ? sameQuestionPrompt(post) : queueOn() ? queuePrompt(POST_TIMES.length) : newThreadPrompt();
   // Copy synchronously first: once the chat opens, this page loses focus and iOS refuses a late copy.
   const copied = copySync(prompt) || (await copyText(prompt));
   if (!copied) return showError('Could not copy. Try again.');
   toast('copy', 'Copied');
+  remember(kind, like);
   // Still inside the same tap, so Safari doesn't block it as a pop-up.
   openLink(chatLink());
   awaiting = kind;
@@ -268,6 +281,7 @@ $('video').onclick = async () => {
   const prompt = videoPrompt();
   if (!copySync(prompt) && !(await copyText(prompt))) return showError('Could not copy. Try again.');
   toast('video', 'Copied');
+  remember('video');
   openLink(VIDEO_CHAT);
 };
 
@@ -366,7 +380,7 @@ els.save.onclick = async () => {
 };
 
 // TikTok wants ads for your own things marked as such.
-const saved = () => (hasAd(post) ? toast('ad', 'Turn on "Your brand"', true) : toast('save', 'Saved'));
+const saved = () => (hasAd(post) ? toast('ad', 'Turn on "Your brand"') : toast('save', 'Saved'));
 
 async function downloadZip() {
   if (!files.length) return;
@@ -478,6 +492,7 @@ document.addEventListener('keydown', (e) => {
 // ---------- logo on the slides: rabbit, fox, paper airplane (Readventure) or none ----------
 
 const LOGOS = ['', 'rabbit', 'fox', 'plane'];
+const LOGO_WORDS = { '': 'No logo', rabbit: 'Rabbit', fox: 'Fox', plane: 'Plane' };
 // None by default; each phone remembers its own choice.
 function logo() {
   const saved = localStorage.getItem('slideStyle');
@@ -486,6 +501,7 @@ function logo() {
 function showEars() {
   const on = logo();
   $('ears').dataset.logo = on;
+  $('ears').querySelector('.w').textContent = LOGO_WORDS[on];
   document.body.classList.toggle('rabbit', on === 'rabbit'); // the stats belong to the rabbit's account
   $('ears').setAttribute('aria-pressed', String(!!on));
   $('ears').setAttribute('aria-label', `Logo on slides: ${on === 'plane' ? 'paper airplane' : on || 'none'}`);
@@ -500,7 +516,7 @@ $('ears').onclick = () => {
   localStorage.setItem('slideStyle', LOGOS[(LOGOS.indexOf(logo()) + 1) % LOGOS.length] || 'classic');
   logoChanged = performance.now();
   showEars();
-  toast(logo() || 'plain', logo() ? $('ears').getAttribute('aria-label') : 'Logo off', false, !logo());
+  toast(logo() || 'plain', logo() ? `${LOGO_WORDS[logo()]} logo` : 'Logo off', !logo());
   if (post) run('Rendering…', async () => post);
 };
 showEars();
@@ -539,7 +555,7 @@ $('menuBack').onclick = () => openMenu(false);
   };
   const choose = (row) => {
     setTheme(row.dataset.theme);
-    toast('topic', row.textContent.replace('&', '&amp;'), true);
+    toast('topic', row.textContent.replace('&', '&amp;'));
     if (isAdvanced()) loadStats(); // it learns from the newest numbers
     for (const r of list.querySelectorAll('[data-theme]')) r.setAttribute('aria-checked', String(r === row));
     $('topic').classList.toggle('on', !!row.dataset.theme);
@@ -566,7 +582,7 @@ menuHaptic = slideHaptic($('menuList'));
 // ---------- a small tap for every button ----------
 
 // (not for the link to the chat: a label on top would swallow it)
-for (const el of document.querySelectorAll('button.btn, .pill button, .row')) tapHaptic(el);
+for (const el of document.querySelectorAll('button.btn, .pill button, .row, .used-btn')) tapHaptic(el);
 
 
 // ---------- start ----------

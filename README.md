@@ -20,7 +20,8 @@ How it gets the text:
 | Button | What it does |
 |---|---|
 | Orange button: two squares → clipboard | Copy prompt and open Claude, then paste Claude's reply: new question, new answers, new slides. In the middle of the screen until there are slides. |
-| Queue symbol (middle of the pill under it, start screen) | Orange = on. The prompt then asks for five slideshows at once. After pasting, the app shows one at a time; its posting time at the top is orange. The main button turns into → for the next one and ✓ after the last. A tap on a time jumps to that slideshow. |
+| Settings (top right) | Which settings the last copied prompt was made with: topic (and the themes a shuffle picked), queue, logo, book ad and when it was copied. While the prompt waits for its reply, the same card stands under the main button. |
+| Queue symbol (in the pill under it, start screen) | Orange = on. The prompt then asks for five slideshows at once. After pasting, the app shows one at a time; its posting time at the top is orange. The main button turns into → for the next one and ✓ after the last. A tap on a time jumps to that slideshow. |
 | ✕ | While a prompt is waiting: cancel it. Otherwise: remove the slides and start blank. |
 | Arrow down | Save all slides to Photos, and after them a big red X and green arrow on black that marks where the post ends (don't post it). A post saved alone, and the first one saved from a queue, also gets a green arrow before its slides. |
 | Speech bubble (while a prompt is waiting) | Open the Claude chat again. |
@@ -56,6 +57,7 @@ How it gets the text:
 | `lib/human.js` | How the answers are typed: a third all in lowercase, a third with few full stops, the rest neat. Some abbreviations (idk, bc, tho), one or two tiny mistakes in every five answers, at most two blank lines. |
 | `lib/names.js` | Rolls the usernames: random letters and odd words that never appear in the story. |
 | `lib/menu.js` | The topic menu's Liquid Glass: drawn with WebGL in a worker, so it can reach 120 frames a second on an iPhone (page scripts stop at 60). |
+| `lib/used.js` | The card with the settings of the last copied prompt. |
 | `lib/render.js` | Draws the slides on a canvas and adds "follow for daily slideshows" to the last one (🐰 with the rabbit, 🦊 with the fox, ✈️ otherwise). Long answers shrink until they fit, and text stays clear of the right 150 px and bottom 420 px where TikTok's buttons and caption sit. |
 | `lib/tabs.js` | The bar at the bottom with its drop of Liquid Glass. Motion and optics follow values measured on Apple's own tab bar (from [liquid_glass_widgets](https://pub.dev/packages/liquid_glass_widgets), MIT). |
 | `lib/rainbow.js` | The accent colours: they start in the logo's orange and wander slowly through the full, bright rainbow of an RGB keyboard, one round in two minutes. Slides and saved images are not touched. |

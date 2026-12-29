@@ -14,14 +14,15 @@
 <link rel="icon" href="icons/icon-192.png?v=6">
 <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <title>Redditrabbithole</title>
-<link rel="stylesheet" href="style.css?v=116">
+<link rel="stylesheet" href="style.css?v=117">
 </head>
 <body>
-<script src="splash.js?v=116"></script>
+<script src="splash.js?v=117"></script>
 
 <canvas class="lava" id="lava" aria-hidden="true"></canvas>
 
 <main>
+  <button class="used-btn" id="usedButton" type="button" aria-label="Settings of the last copied prompt" aria-expanded="false" hidden><svg viewBox="0 0 24 24"><path d="M4 7.500h8M17.500 7.500H20M4 16.500h2.500M12 16.500h8"/><circle cx="14.750" cy="7.500" r="2.750"/><circle cx="9.250" cy="16.500" r="2.750"/></svg><em class="w">Settings</em></button>
   <header class="top">
     <div class="mark" id="mark" role="img" aria-label="redditrabbithole"></div>
     <div class="times" id="times" aria-label="Posting times (German time)"></div>
@@ -37,18 +38,17 @@
 
   <section class="caption glass" id="caption" hidden>
     <button class="row" type="button" data-copy="title" aria-label="Copy title"><span id="title"></span>
-      <svg class="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>
-      <svg class="i-done" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
+      <i><svg class="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>
+      <svg class="i-done" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><em class="w i-copy">Copy</em><em class="w i-done">Copied</em></i></button>
     <button class="row" type="button" data-copy="desc" aria-label="Copy description"><span id="desc"></span>
-      <svg class="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>
-      <svg class="i-done" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
+      <i><svg class="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>
+      <svg class="i-done" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><em class="w i-copy">Copy</em><em class="w i-done">Copied</em></i></button>
   </section>
 </main>
 
 <nav class="bar">
   <button class="glass btn side left" id="clear" type="button" aria-label="Clear" disabled>
-    <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
-  </button>
+    <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg><em class="w">Clear</em></button>
   <div class="mid"><i class="ring" aria-hidden="true"></i>
     <button class="glass btn primary" id="generate" type="button">
       <span class="spin" aria-hidden="true"></span>
@@ -56,41 +56,36 @@
       <svg class="i-paste" viewBox="0 0 24 24"><path d="M9 4.5h6v2.5H9z"/><path d="M15 5.5h1.5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2H9"/><path d="M12 10.5v6M9.5 14l2.5 2.5 2.5-2.5"/></svg>
       <svg class="i-queue" viewBox="0 0 24 24"><rect x="4.2" y="4.2" width="15.6" height="4.4" rx="2.2"/><path d="M3.25 14.2h17.5M3.25 19.8h17.5"/></svg>
       <svg class="i-next" viewBox="0 0 24 24"><path d="M4.5 12h15M13 5.5l6.5 6.5-6.5 6.5"/></svg>
-      <svg class="i-end" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
-    </button></div>
+      <svg class="i-end" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><em class="w">Copy</em></button></div>
   <button class="glass btn side right" id="save" type="button" aria-label="Save all slides" disabled>
-    <svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 19h14"/></svg>
-  </button>
+    <svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 19h14"/></svg><em class="w">Save</em></button>
   <a class="glass btn side right" id="chat" target="_blank" rel="noopener" aria-label="Open Claude chat" hidden>
-    <svg viewBox="0 0 24 24"><path d="M12 4.5c4.7 0 8.5 3.1 8.5 7s-3.8 7-8.5 7c-1 0-2-.1-2.9-.4L4.8 20l1.1-3.6c-1.5-1.3-2.4-3-2.4-4.9 0-3.9 3.8-7 8.5-7Z"/></svg>
-  </a>
+    <svg viewBox="0 0 24 24"><path d="M12 4.5c4.7 0 8.5 3.1 8.5 7s-3.8 7-8.5 7c-1 0-2-.1-2.9-.4L4.8 20l1.1-3.6c-1.5-1.3-2.4-3-2.4-4.9 0-3.9 3.8-7 8.5-7Z"/></svg><em class="w">Chat</em></a>
 </nav>
 
 <div class="glass pill" id="options">
   <button id="topic" type="button" aria-label="Story topic" aria-haspopup="menu" aria-expanded="false">
-    <svg viewBox="0 0 24 24"><path d="M5.5 12h.01M12 12h.01M18.5 12h.01"/></svg>
-  </button>
+    <svg viewBox="0 0 24 24"><path d="M5.5 12h.01M12 12h.01M18.5 12h.01"/></svg><em class="w">Topic</em></button>
   <button id="queue" type="button" aria-label="Make a queue of 5" aria-pressed="false">
-    <svg class="i-queue" viewBox="0 0 24 24"><rect x="4.2" y="4.2" width="15.6" height="4.4" rx="2.2"/><path d="M3.25 14.2h17.5M3.25 19.8h17.5"/></svg>
-  </button>
+    <svg class="i-queue" viewBox="0 0 24 24"><rect x="4.2" y="4.2" width="15.6" height="4.4" rx="2.2"/><path d="M3.25 14.2h17.5M3.25 19.8h17.5"/></svg><em class="w">Queue</em></button>
   <button id="video" type="button" aria-label="New story video: copy the prompt and open the video chat">
-    <svg viewBox="0 0 24 24"><rect x="5" y="3.2" width="14" height="17.6" rx="3.6"/><path d="M10.2 9.300v5.400a.6.6 0 0 0 .9.5l4.500-2.700a.6.6 0 0 0 0-1l-4.500-2.700a.6.6 0 0 0-.9.5Z"/></svg>
-  </button>
+    <svg viewBox="0 0 24 24"><rect x="5" y="3.2" width="14" height="17.6" rx="3.6"/><path d="M10.2 9.300v5.400a.6.6 0 0 0 .9.5l4.500-2.700a.6.6 0 0 0 0-1l-4.500-2.700a.6.6 0 0 0-.9.5Z"/></svg><em class="w">Video</em></button>
   <button id="ad" type="button" aria-label="Book ad after the third reply" aria-pressed="false">
-    <svg viewBox="0 0 24 24"><path d="M12 7C10.3 5.7 7.8 5 4.2 5a.7.7 0 0 0-.7.7v11.6c0 .4.3.7.7.7 3.6 0 6.1.7 7.8 2 1.7-1.3 4.2-2 7.8-2a.7.7 0 0 0 .7-.7V5.7a.7.7 0 0 0-.7-.7C16.2 5 13.7 5.7 12 7ZM12 7v13"/></svg>
-  </button>
+    <svg viewBox="0 0 24 24"><path d="M12 7C10.3 5.7 7.8 5 4.2 5a.7.7 0 0 0-.7.7v11.6c0 .4.3.7.7.7 3.6 0 6.1.7 7.8 2 1.7-1.3 4.2-2 7.8-2a.7.7 0 0 0 .7-.7V5.7a.7.7 0 0 0-.7-.7C16.2 5 13.7 5.7 12 7ZM12 7v13"/></svg><em class="w">Book ad</em></button>
   <button class="ears" id="ears" type="button" aria-label="Logo on slides" aria-pressed="false">
     <svg class="i-rabbit" viewBox="0 0 24 24"><path d="M7.5 20 5.2 6.2a2.1 2.1 0 0 1 4.2-.6L11 20M16.5 20l2.3-13.8a2.1 2.1 0 0 0-4.2-.6L13 20"/></svg>
     <svg class="i-fox" viewBox="0 0 24 24"><path d="M4.6 3.8 9.2 7.6h5.6l4.6-3.8.6 8.4L12 20.4 4 12.2ZM9 12.4h.01M15 12.4h.01"/></svg>
     <svg class="i-plane" viewBox="0 0 24 24"><path d="M21 3 3.2 10.4l6 3.4ZM21 3 9.2 13.8l1 6.4 4.1-4.2 4 2.1Z"/></svg>
-    <svg class="i-plain" viewBox="0 0 24 24"><path d="M6.2 5.5h11.6a2.7 2.7 0 0 1 2.7 2.7v7.6a2.7 2.7 0 0 1-2.7 2.7H6.2a2.7 2.7 0 0 1-2.7-2.7V8.2a2.7 2.7 0 0 1 2.7-2.7ZM7.6 10.2h8.8M7.6 13.8h5.2"/></svg>
-  </button>
+    <svg class="i-plain" viewBox="0 0 24 24"><path d="M6.2 5.5h11.6a2.7 2.7 0 0 1 2.7 2.7v7.6a2.7 2.7 0 0 1-2.7 2.7H6.2a2.7 2.7 0 0 1-2.7-2.7V8.2a2.7 2.7 0 0 1 2.7-2.7ZM7.6 10.2h8.8M7.6 13.8h5.2"/></svg><em class="w">Logo</em></button>
 </div>
+
+<div class="menu-back" id="usedBack" hidden></div>
+<section class="used glass" id="used" aria-label="Settings of the last copied prompt" hidden></section>
 
 <nav class="tabs glass" id="tabs" aria-label="Sections">
   <i aria-hidden="true"></i><canvas aria-hidden="true"></canvas>
-  <button type="button" data-tab="create" aria-label="Create" aria-current="page"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-  <button type="button" data-tab="stats" aria-label="Stats"><svg viewBox="0 0 24 24"><path d="M5.5 19v-5M12 19V5M18.5 19v-9.5"/></svg></button>
+  <button type="button" data-tab="create" aria-label="Create" aria-current="page"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><em class="w">Create</em></button>
+  <button type="button" data-tab="stats" aria-label="Stats"><svg viewBox="0 0 24 24"><path d="M5.5 19v-5M12 19V5M18.5 19v-9.5"/></svg><em class="w">Stats</em></button>
 </nav>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -115,34 +110,34 @@
 <section class="stats" id="statsPage" aria-label="Stats" hidden>
   <div class="s-none" role="img" aria-label="No stats yet"><svg viewBox="0 0 24 24"><path d="M5.5 19v-5M12 19V5M18.5 19v-9.5"/></svg></div>
   <time id="sUpdated" aria-label="Updated"></time>
-  <button class="s-key" id="sKey" type="button" aria-label="Turn on live numbers" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-key"/></svg></button>
+  <button class="s-key" id="sKey" type="button" aria-label="Turn on live numbers" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-key"/></svg><em class="w">Live</em></button>
   <div class="s-pull" id="sPull" aria-hidden="true"></div>
   <svg class="s-ring" id="sRing" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9" pathLength="1"/></svg>
   <a class="glass s-card" id="sProblem" href="tracker.html" hidden><span>TikTok needs a new login</span></a>
   <div class="glass s-card">
     <div class="s-pick" id="kinds" style="--n:3">
-      <button type="button" data-kind="followers" aria-label="Followers"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-followers"/></svg></button>
-      <button type="button" data-kind="views" aria-label="Views"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-views"/></svg></button>
-      <button type="button" data-kind="likes" aria-label="Likes"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-heart"/></svg></button>
+      <button type="button" data-kind="followers" aria-label="Followers"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-followers"/></svg><em class="w">Followers</em></button>
+      <button type="button" data-kind="views" aria-label="Views"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-views"/></svg><em class="w">Views</em></button>
+      <button type="button" data-kind="likes" aria-label="Likes"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-heart"/></svg><em class="w">Likes</em></button>
     </div>
     <p class="s-big"><b id="sBig">–</b><span id="sMore"></span></p>
     <svg class="s-chart" id="sChart" viewBox="0 0 320 130" role="img" hidden></svg>
     <div class="s-pick" id="ranges" style="--n:3">
-      <button type="button" data-range="day" aria-label="Per day"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-day"/></svg></button>
-      <button type="button" data-range="week" aria-label="Per week"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-week"/></svg></button>
-      <button type="button" data-range="all" aria-label="All time"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-all"/></svg></button>
+      <button type="button" data-range="day" aria-label="Per day"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-day"/></svg><em class="w">Day</em></button>
+      <button type="button" data-range="week" aria-label="Per week"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-week"/></svg><em class="w">Week</em></button>
+      <button type="button" data-range="all" aria-label="All time"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-all"/></svg><em class="w">All</em></button>
     </div>
   </div>
   <div class="s-tiles">
-    <div class="glass s-card" role="group" aria-label="Posts"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-posts"/></svg><b id="sPosts">–</b></div>
-    <div class="glass s-card" role="group" aria-label="Comments"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-comments"/></svg><b id="sComments">–</b></div>
-    <div class="glass s-card" role="group" aria-label="Shares"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-shares"/></svg><b id="sShares">–</b></div>
+    <div class="glass s-card" role="group" aria-label="Posts"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-posts"/></svg><b id="sPosts">–</b><em class="w">Posts</em></div>
+    <div class="glass s-card" role="group" aria-label="Comments"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-comments"/></svg><b id="sComments">–</b><em class="w">Comments</em></div>
+    <div class="glass s-card" role="group" aria-label="Shares"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-shares"/></svg><b id="sShares">–</b><em class="w">Shares</em></div>
   </div>
   <div class="glass s-card">
     <div class="s-pick" id="orders" style="--n:3">
-      <button type="button" data-order="best" aria-label="Best slideshows"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-best"/></svg></button>
-      <button type="button" data-order="new" aria-label="Newest slideshows"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-new"/></svg></button>
-      <button type="button" data-order="topics" aria-label="Best topics"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-topics"/></svg></button>
+      <button type="button" data-order="best" aria-label="Best slideshows"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-best"/></svg><em class="w">Best</em></button>
+      <button type="button" data-order="new" aria-label="Newest slideshows"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-new"/></svg><em class="w">Newest</em></button>
+      <button type="button" data-order="topics" aria-label="Best topics"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-topics"/></svg><em class="w">Topics</em></button>
     </div>
     <div class="s-list" id="sList"></div>
   </div>
@@ -159,15 +154,15 @@
   <i class="grab" aria-hidden="true"></i>
   <header>
     <div><h2 id="pName"></h2><time id="pTime"></time></div>
-    <button class="glass btn orange" id="pLike" type="button" aria-label="More like this"><svg viewBox="0 0 24 24"><rect x="8" y="3.500" width="12.500" height="12.500" rx="3"/><path d="M4 8.500v8.700A3.300 3.300 0 0 0 7.300 20.500H16M14.250 6.900v5.700M11.400 9.750h5.700"/></svg></button>
-    <a class="glass btn" id="pOpen" target="_blank" rel="noopener" aria-label="Open on TikTok"><svg viewBox="0 0 24 24"><path d="M7.5 16.5 16.5 7.5M9 7.500h7.500V15"/></svg></a>
+    <button class="glass btn orange" id="pLike" type="button" aria-label="More like this"><svg viewBox="0 0 24 24"><rect x="8" y="3.500" width="12.500" height="12.500" rx="3"/><path d="M4 8.500v8.700A3.300 3.300 0 0 0 7.300 20.500H16M14.250 6.900v5.700M11.400 9.750h5.700"/></svg><em class="w">More</em></button>
+    <a class="glass btn" id="pOpen" target="_blank" rel="noopener" aria-label="Open on TikTok"><svg viewBox="0 0 24 24"><path d="M7.5 16.5 16.5 7.5M9 7.500h7.500V15"/></svg><em class="w">TikTok</em></a>
   </header>
   <p class="s-big"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-views"/></svg><b id="pBig"></b><span id="pMore"></span></p>
   <svg class="s-chart" id="pChart" viewBox="0 0 320 130" role="img"></svg>
   <div class="p-tiles">
-    <div role="group" aria-label="Likes"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-heart"/></svg><b id="pLikes"></b></div>
-    <div role="group" aria-label="Comments"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-comments"/></svg><b id="pComments"></b></div>
-    <div role="group" aria-label="Shares"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-shares"/></svg><b id="pShares"></b></div>
+    <div role="group" aria-label="Likes"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-heart"/></svg><b id="pLikes"></b><em class="w">Likes</em></div>
+    <div role="group" aria-label="Comments"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-comments"/></svg><b id="pComments"></b><em class="w">Comments</em></div>
+    <div role="group" aria-label="Shares"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-shares"/></svg><b id="pShares"></b><em class="w">Shares</em></div>
   </div>
 </section>
 
@@ -175,8 +170,8 @@
 <form class="sheet glass" id="pasteSheet" hidden>
   <textarea id="pasteBox" rows="6" placeholder="Hold here, then tap Paste" aria-label="Claude's reply" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
   <div class="sheet-actions">
-    <button class="glass btn side" id="pasteCancel" type="button" aria-label="Cancel"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-    <button class="glass btn side orange" id="pasteDone" type="button" aria-label="Make slides"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
+    <button class="glass btn side" id="pasteCancel" type="button" aria-label="Cancel"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg><em class="w">Cancel</em></button>
+    <button class="glass btn side orange" id="pasteDone" type="button" aria-label="Make slides"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><em class="w">Make</em></button>
   </div>
 </form>
 
@@ -195,7 +190,7 @@
     el.hidden = false;
   });
 </script>
-<script src="glass.js?v=116"></script>
-<script type="module" src="app.js?v=116"></script>
+<script src="glass.js?v=117"></script>
+<script type="module" src="app.js?v=117"></script>
 </body>
 </html>
