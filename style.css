@@ -200,9 +200,9 @@ body:not(.rabbit) .opt.only { height: 0; opacity: 0; visibility: hidden; transit
 #queue, #ad { touch-action: pan-y; }
 #queue::before, #ad::before { display: none; }
 body:not(.home) .opts, .waiting .opts { opacity: 0; pointer-events: none; }
-/* The topic menu comes out of the value in its row, which is gone meanwhile. */
-#topic span, #topic .more { transition: opacity .14s ease; }
-#topic.melted span, #topic.melted .more { opacity: 0; transition-duration: .05s; }
+/* The whole list turns into the topic menu; the main button makes room for it. */
+.opts.melted { opacity: 0; transition: none; }
+#generate.melted { opacity: 0; scale: .9; transition: opacity .12s ease, scale .2s ease; }
 .i-queue { stroke-linecap: butt; }
 /* ---------- The two sections, always at the bottom: the same distance to the edge on three sides ---------- */
 .tabs {
@@ -284,12 +284,12 @@ main {
 
 /* Topic menu: its row melts into it and it grows upwards. lib/menu.js places it, draws the glass and, while it moves, the text. */
 .menu-back { position: fixed; inset: 0; z-index: 14; }
-.menu { position: fixed; top: 0; left: 0; z-index: 15; padding: 4px; pointer-events: none; }
-.menu canvas { position: absolute; left: 0; bottom: 0; }
+.menu { position: fixed; top: 0; left: 0; z-index: 15; pointer-events: none; }
+.menu canvas { position: absolute; }
 .menu.leaving canvas { opacity: 0; transition: opacity .09s linear; }
 .menu-list {
   position: relative;
-  width: 240px;
+  width: 260px;
   max-height: var(--room, 80dvh);
   padding: 8px 0;
   overflow-y: auto;
