@@ -4,19 +4,19 @@ const font=w=>`@font-face{font-family:Inter;font-weight:${w};src:url(${b(R+`font
 const I={up:'M12 2.8 20.4 11.5C21 12.2 20.6 13 19.8 13H15.4V19.4Q15.4 21.2 13.6 21.2H10.4Q8.6 21.2 8.6 19.4V13H4.2C3.4 13 3 12.2 3.6 11.5Z',down:'M12 21.2 20.4 12.5C21 11.8 20.6 11 19.8 11H15.4V4.6Q15.4 2.8 13.6 2.8H10.4Q8.6 2.8 8.6 4.6V11H4.2C3.4 11 3 11.8 3.6 12.5Z',comment:'M12.4 3.2a8.7 8.7 0 1 1-3.6 16.6c-1.7.7-3.7 1-5.8.9 1.2-1.1 1.9-2.4 2-4A8.7 8.7 0 0 1 12.4 3.2Z',reply:'M9.2 3.4 2.8 9.7l6.4 6.3M3.2 9.7H13.4c4.8 0 7.8 2.7 7.8 7.2V20.6',share:'M13.4 4 21.6 11.5 13.4 19V14.9C8.6 14.8 5.4 16.2 2.6 19.8 3.2 13.2 7 8.9 13.4 8.2Z'};
 const ic=(n,c='#8BA2AD')=>`<svg class="ic ${n}" viewBox="0 0 24 24"><path d="${I[n]}" fill="none" stroke="${c}" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 const words=(id,x)=>`<span class="s" id="${id}">`+x.split(' ').map((w,k)=>`<span class="w">${w}</span>`).join(' ')+'</span>';
-const html=`<style>${[400,500,700].map(font).join('')}
+const html=`<style>/* TikTok cuts about 47px off each side on tall iPhones, and its buttons start at 900: words stay between 100 and 900 */${[400,500,700].map(font).join('')}
 *{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;background:#000;overflow:hidden;font-family:Inter;color:#DBE4E9;position:relative}
-#cam{position:absolute;inset:0;transform-origin:460px 720px}#page{position:absolute;left:0;top:0;width:1080px}
+#cam{position:absolute;inset:0;transform-origin:250px 720px}#page{position:absolute;left:0;top:0;width:1080px}
 .post{padding:0 0 46px}.head{display:flex;align-items:center;height:92px}.head img,.av{width:84px;height:84px;border-radius:50%;margin-right:20px;flex:none}.av{position:relative}.av i{position:absolute;inset:0;border-radius:50%}.av img{position:absolute;left:-9px;top:-18px;width:102px;height:102px;margin:0;border-radius:0 0 51px 51px}
-.nm{font:600 36px Inter;color:#EEF1F3}.c .nm{color:#A9BCC6}.age{font:400 34px Inter;color:#8BA2AD;margin-left:14px}
-.post,.c{position:absolute;left:52px;width:868px}.post .tx{font:700 74px/88px Inter;letter-spacing:-1.6px;color:#EEF1F3;margin:26px 0 34px}
+.nm{font:600 36px Inter;color:#EEF1F3}.c .nm{color:#A9BCC6}.age{font:400 34px Inter;color:#8BA2AD;margin-left:14px;white-space:nowrap}.c .nm{min-width:0;overflow:hidden;text-overflow:ellipsis}.v{padding-left:16px}
+.post,.c{position:absolute;left:100px;width:800px}.post .tx{font:700 74px/88px Inter;letter-spacing:-1.6px;color:#EEF1F3;margin:26px 0 34px}
   .c .tx{font:500 57px/80px Inter;letter-spacing:-.6px;margin:20px 0 26px}.s{display:inline;}.w{display:inline-block;position:relative}.p{display:block;margin-bottom:30px}.p:last-child{margin:0}
 .v{margin-left:auto;display:flex;align-items:center;gap:12px;font:600 36px Inter;color:#A9BCC6;font-variant-numeric:tabular-nums}.row{display:flex;align-items:center;height:78px;font:600 34px Inter;color:#A9BCC6;gap:18px}.ic{width:42px;height:42px;flex:none}.pill{display:flex;align-items:center;gap:16px;border:2px solid #2A3236;border-radius:39px;height:78px;padding:0 28px;color:#DBE4E9}.c .row{justify-content:flex-end;gap:22px}
-.line{position:absolute;left:-52px;width:1080px;height:2px;background:#20282c;top:-44px}
+.line{position:absolute;left:-100px;width:1080px;height:2px;background:#20282c;top:-44px}
 #top{position:absolute;left:0;top:0;width:1080px;height:260px;background:linear-gradient(#000 45%,transparent)}
 #bot{position:absolute;left:0;top:1080px;width:1080px;height:840px;background:linear-gradient(transparent,#000 13%)}
 #vig{position:absolute;inset:0;background:radial-gradient(ellipse 620px 480px at 470px 720px,transparent 35%,rgba(0,0,0,.94) 100%)}#glow{position:absolute;left:-114px;top:1020px;width:1200px;height:900px;background:radial-gradient(closest-side,rgba(255,95,31,.30),rgba(255,95,31,.10) 55%,transparent)}#black{position:absolute;inset:0;background:#000}
-#hook{position:absolute;left:52px;top:225px;width:868px;font:700 88px/100px Inter;letter-spacing:-2.2px;color:#F4EFE6}#rab{position:absolute;left:0;top:0}#end{position:absolute;left:0;width:972px;top:560px;text-align:center;font:700 92px/108px Inter;letter-spacing:-2.4px;color:#F4EFE6}#end .o2{display:block;font:500 54px/70px Inter;letter-spacing:-.8px;margin-top:44px;color:#B7CAD4}
+#hook{position:absolute;left:100px;top:225px;width:800px;font:700 88px/100px Inter;letter-spacing:-2.2px;color:#F4EFE6}#rab{position:absolute;left:0;top:0}#end{position:absolute;left:86px;width:800px;top:560px;text-align:center;font:700 82px/98px Inter;letter-spacing:-2.1px;color:#F4EFE6}#end .o2{display:block;font:500 54px/70px Inter;letter-spacing:-.8px;margin-top:44px;color:#B7CAD4}
 </style><div id="cam"><div id="hook">${words('h0',S.hook)}</div><div id="page">
 <div class="post"><div class="head"><img id="logo" src="${b(R+'icons/icon-192.png','image/png')}"><span class="nm">${S.q.name}</span><span class="age">${S.q.age}</span></div><div class="tx">${words('q0',S.q.text)}</div><div class="row"><div class="pill">${ic('up','#DBE4E9')}<span id="qn"></span>${ic('down','#DBE4E9')}</div><div class="pill">${ic('comment','#DBE4E9')}${S.q.comments}</div></div></div>
 ${S.r.map((r,i)=>{let out='<span class="p">';r.text.forEach((x,j)=>{if(r.breaks.includes(j))out+='</span><span class="p">';out+=words(`r${i}_${j}`,x)+' '});return `<div class="c" id="c${i}"><div class="line"></div><div class="head"><div class="av"><i style="background:${r.col}"></i><img src="${b(R+'assets/avatar_user.png','image/png')}"></div><span class="nm">${r.name}</span><span class="age">· ${r.age}</span><span class="v">${ic('up')}<span class="n"></span></span></div><div class="tx">${out}</span></div></div>`}).join('')}
@@ -56,7 +56,7 @@ const rabbit=(t,open,only)=>{g.clearRect(0,0,1080,1920);if(open<=0)return;const 
 const num=n=>n>=1e3?(n/1e3).toFixed(1)+'k':String(Math.round(n));
 const col=(a,b,k)=>`rgb(${a.map((x,i)=>Math.round(mix(x,b[i],k)))})`,LO=[219,228,233],HI=[255,95,31],DONE=[219,228,233];
 window.draw=t=>{
- const p=at(Y,t),tw=sm((t-TW)/1.1)*(1-sm((t-END+.6)/.4)),z=1+.02*sm((t-TW+8)/4)+.11*tw;
+ const p=at(Y,t),tw=sm((t-TW)/1.1)*(1-sm((t-END+.6)/.4)),z=1+.02*sm((t-TW+8)/4)+.06*tw;
  $('page').style.transform=`translateY(${-p}px)`;$('cam').style.transform=`scale(${z})`;$('vig').style.opacity=.9*tw;$('glow').style.opacity=(1-.85*tw)*(.85+.15*Math.sin(t*.9));$('glow').style.transform=`translate(${40*Math.sin(t*.37)}px,${26*Math.cos(t*.51)}px)`;
  const blk=sm((t-DARK-.05)/.28);$('black').style.opacity=t>END-.4?1:blk;
  let cur=-1;for(const s of sent)if(t+.35>=s.times[0][0])cur=s.g;
