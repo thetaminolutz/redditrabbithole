@@ -173,7 +173,7 @@ body:not(.loading, .waiting, .queued):is(.home, :not(.queue-on)) .primary .i-cop
   width: min(345px, 100vw - 32px);
   padding: 3px 0;
   z-index: 9; /* behind the main button, which it comes out of (lib/pour.js) */
-  transition: opacity .18s ease;
+  transition: opacity .18s ease, scale .4s cubic-bezier(.25, .9, .3, 1);
 }
 .opt { position: relative; height: 50px; }
 .opt.only { transition: height .35s cubic-bezier(.3, 1.1, .5, 1), opacity .25s ease; }
@@ -200,9 +200,10 @@ body:not(.rabbit) .opt.only { height: 0; opacity: 0; visibility: hidden; transit
 #queue, #ad { touch-action: pan-y; }
 #queue::before, #ad::before { display: none; }
 body:not(.home) .opts, .waiting .opts { opacity: 0; pointer-events: none; }
-/* The whole list turns into the topic menu; the main button makes room for it. */
-.opts.melted { opacity: 0; transition: none; }
-#generate.melted { opacity: 0; scale: .9; transition: opacity .12s ease, scale .2s ease; }
+/* The topic menu pops out of the value in its row, which is gone meanwhile; the settings stay and step back a little. */
+#topic span, #topic .more { transition: opacity .14s ease; }
+#topic.melted span, #topic.melted .more { opacity: 0; transition-duration: .05s; }
+.opts.behind { scale: .965; }
 .i-queue { stroke-linecap: butt; }
 /* ---------- The two sections, always at the bottom: the same distance to the edge on three sides ---------- */
 .tabs {
@@ -283,13 +284,14 @@ main {
 .used small { grid-column: 2 / -1; font-size: 12px; color: rgba(255, 255, 255, .6); }
 
 /* Topic menu: its row melts into it and it grows upwards. lib/menu.js places it, draws the glass and, while it moves, the text. */
-.menu-back { position: fixed; inset: 0; z-index: 14; }
-.menu { position: fixed; top: 0; left: 0; z-index: 15; pointer-events: none; }
-.menu canvas { position: absolute; }
+.menu-back { position: fixed; inset: 0; z-index: 14; background: rgba(0, 0, 0, .45); opacity: 0; pointer-events: none; transition: opacity .28s ease; }
+.menu-back.on { opacity: 1; pointer-events: auto; }
+.menu { position: fixed; top: 0; left: 0; z-index: 15; padding: 12px; pointer-events: none; }
+.menu canvas { position: absolute; left: 0; bottom: 0; }
 .menu.leaving canvas { opacity: 0; transition: opacity .09s linear; }
 .menu-list {
   position: relative;
-  width: 260px;
+  width: 240px;
   max-height: var(--room, 80dvh);
   padding: 8px 0;
   overflow-y: auto;
