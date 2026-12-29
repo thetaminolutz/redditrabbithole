@@ -152,7 +152,7 @@
     setTimeout(() => { if (held?.el !== el) pull(el, 0, 0, 0, BACK, HOME); }, Math.max(0, 90 - (performance.now() - since)));
   }
   document.addEventListener('pointerdown', (e) => {
-    const el = e.target.closest?.('.btn, .caption, .pill');
+    const el = e.target.closest?.('.btn, .caption');
     if (!el || el.disabled || !e.isPrimary || e.button) return;
     letGo();
     held = { el, id: e.pointerId, x: e.clientX, y: e.clientY, since: performance.now() };

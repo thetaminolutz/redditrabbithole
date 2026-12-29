@@ -379,8 +379,9 @@
     // On the home screen iOS grows the app to the full screen a moment later (see style.css): aim for that from the start.
   const tall = navigator.standalone && innerWidth === screen.width ? Math.max(innerHeight, screen.height) : innerHeight;
   // The airplane leaves over the edge of the screen, so its canvas reaches up there.
-  const k = Math.min(innerWidth, 430) / 560, w = plane ? innerWidth : Math.ceil(560 * k), up = Math.ceil(plane ? tall * 0.54 : 400 * k), h = up + Math.ceil(170 * k);
-  canvas.style.cssText = `position:absolute;left:${(innerWidth - w) / 2}px;top:${tall * 0.54 - up}px;width:${w}px;height:${h}px`;
+  const at = tall - Math.max(tall * .46, 444); // the middle of the hole: where the main button will be, see --home-y in style.css
+  const k = Math.min(innerWidth, 430) / 560, w = plane ? innerWidth : Math.ceil(560 * k), up = Math.ceil(plane ? at : 400 * k), h = up + Math.ceil(170 * k);
+  canvas.style.cssText = `position:absolute;left:${(innerWidth - w) / 2}px;top:${at - up}px;width:${w}px;height:${h}px`;
 
   let over = false;
   function finish() {

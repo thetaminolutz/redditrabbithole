@@ -1,19 +1,19 @@
 import {
   buildCaption, normalise,
   newThreadPrompt, likePrompt, sameQuestionPrompt, queuePrompt, videoPrompt, parsePasted, parseQueue, THEMES, getTheme, isSmart, isAdvanced, setTheme, lastThemes,
-} from './lib/generate.js?v=117';
-import { renderPost, loadAssets } from './lib/render.js?v=117';
-import { glassTabs } from './lib/tabs.js?v=117';
-import { liquidMenu } from './lib/menu.js?v=117';
-import { lavaLamp } from './lib/lava.js?v=117';
-import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=117';
-import { closePost } from './lib/post.js?v=117';
-import { toast } from './lib/toast.js?v=117';
-import { rememberUsed, showUsed } from './lib/used.js?v=117';
-import { ask } from './lib/ask.js?v=117';
-import { squircle } from './lib/squircle.js?v=117';
-import { tapHaptic, slideHaptic } from './lib/haptics.js?v=117';
-import { makeZip } from './lib/zip.js?v=117';
+} from './lib/generate.js?v=118';
+import { renderPost, loadAssets } from './lib/render.js?v=118';
+import { glassTabs } from './lib/tabs.js?v=118';
+import { liquidMenu } from './lib/menu.js?v=118';
+import { lavaLamp } from './lib/lava.js?v=118';
+import { openStats, rememberTitle, load as loadStats } from './lib/stats.js?v=118';
+import { closePost } from './lib/post.js?v=118';
+import { toast } from './lib/toast.js?v=118';
+import { rememberUsed, showUsed } from './lib/used.js?v=118';
+import { ask } from './lib/ask.js?v=118';
+import { squircle } from './lib/squircle.js?v=118';
+import { tapHaptic, slideHaptic } from './lib/haptics.js?v=118';
+import { makeZip } from './lib/zip.js?v=118';
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -237,10 +237,7 @@ const hasAd = (p) => !!p?.ad && logo() === 'rabbit';
 function showAdButton() {
   $('ad').setAttribute('aria-pressed', String(adOn()));
 }
-let logoChanged = -1e4;
 $('ad').onclick = () => {
-  // It has just slid in under a finger that is tapping through the logos
-  if (performance.now() - logoChanged < 800) return $('ears').click();
   localStorage.setItem('bookAd', adOn() ? '0' : '1');
   showAdButton();
   toast('book', adOn() ? 'Book ad on' : 'Book ad off', !adOn());
@@ -257,7 +254,7 @@ const chatLink = () => (logo() === 'rabbit' ? RABBIT_CHAT : PLANE_CHAT);
 
 // Kept to look up later which settings a prompt was made with
 function remember(kind, like) {
-  const topic = like ? `Like: ${like.topic}` : isAdvanced() ? 'Advanced Shuffle' : isSmart() ? 'Smart Shuffle' : getTheme()?.name || 'Shuffle';
+  const topic = like ? `Like: ${like.topic}` : topicName();
   rememberUsed({ what: kind, topic, themes: [...lastThemes()], count: queueOn() && kind === 'new' ? POST_TIMES.length : 1, logo: logo(), ad: adOn() });
 }
 
@@ -277,7 +274,6 @@ async function copyPrompt(kind, like) {
 
 // A new story video: that chat writes, reads, draws and sends it, so nothing has to come back into the app.
 $('video').onclick = async () => {
-  if (performance.now() - logoChanged < 800) return $('ears').click(); // see the book
   const prompt = videoPrompt();
   if (!copySync(prompt) && !(await copyText(prompt))) return showError('Could not copy. Try again.');
   toast('video', 'Copied');
@@ -501,9 +497,8 @@ function logo() {
 function showEars() {
   const on = logo();
   $('ears').dataset.logo = on;
-  $('ears').querySelector('.w').textContent = LOGO_WORDS[on];
+  $('logoName').textContent = on ? LOGO_WORDS[on] : 'None';
   document.body.classList.toggle('rabbit', on === 'rabbit'); // the stats belong to the rabbit's account
-  $('ears').setAttribute('aria-pressed', String(!!on));
   $('ears').setAttribute('aria-label', `Logo on slides: ${on === 'plane' ? 'paper airplane' : on || 'none'}`);
   // The name at the top goes with the logo
   $('mark').innerHTML = `<svg viewBox="-243 -46 486 60">${window.WORDMARKS?.[on] || ''}</svg>`;
@@ -514,7 +509,6 @@ function showEars() {
 $('ears').onclick = () => {
   if (busy) return;
   localStorage.setItem('slideStyle', LOGOS[(LOGOS.indexOf(logo()) + 1) % LOGOS.length] || 'classic');
-  logoChanged = performance.now();
   showEars();
   toast(logo() || 'plain', logo() ? `${LOGO_WORDS[logo()]} logo` : 'Logo off', !logo());
   if (post) run('Rendering…', async () => post);
@@ -524,17 +518,22 @@ showEars();
 // ---------- topic menu ----------
 
 // The chosen theme goes into the next copied prompt. Each phone remembers its own choice.
+const topicName = () => (isAdvanced() ? 'Advanced Shuffle' : isSmart() ? 'Smart Shuffle' : getTheme()?.name || 'Shuffle');
+function nameTheme() {
+  $('topicName').textContent = topicName();
+  $('topic').classList.toggle('on', !isSmart() && !!getTheme()); // a tag for a theme, crossed arrows for the shuffles
+}
 function showTheme() {
   const now = isAdvanced() ? 'advanced' : isSmart() ? 'smart' : getTheme()?.id || '';
   const row = (id, name) => `<button type="button" role="menuitemradio" data-theme="${id}" aria-checked="${id === now}">` +
     `<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>${name.replace('&', '&amp;')}</button>`;
   $('menuList').innerHTML = '<i></i>' + row('', 'Shuffle') + row('smart', 'Smart Shuffle') + row('advanced', 'Advanced Shuffle (Beta)') + '<hr>' + THEMES.map((t) => row(t.id, t.name)).join('');
-  $('topic').classList.toggle('on', !!now);      // orange dots for a chosen theme
+  nameTheme();
 }
 const lava = lavaLamp($('lava'));
 if (document.querySelector('.splash:not(.done)')) addEventListener('splashdone', () => lava.light(), { once: true });
 else lava.light();
-const openMenu = liquidMenu({ menu: $('menu'), button: $('topic'), pill: $('options'), back: $('menuBack'), lava, onPlace: (scrolls) => menuHaptic?.rest(scrolls) });
+const openMenu = liquidMenu({ menu: $('menu'), button: $('topic'), pill: $('topicRow'), back: $('menuBack'), lava, onPlace: (scrolls) => menuHaptic?.rest(scrolls) });
 let menuHaptic = null;
 $('topic').onclick = () => openMenu(true);
 addEventListener('resize', () => openMenu(false));
@@ -558,7 +557,7 @@ $('menuBack').onclick = () => openMenu(false);
     toast('topic', row.textContent.replace('&', '&amp;'));
     if (isAdvanced()) loadStats(); // it learns from the newest numbers
     for (const r of list.querySelectorAll('[data-theme]')) r.setAttribute('aria-checked', String(r === row));
-    $('topic').classList.toggle('on', !!row.dataset.theme);
+    nameTheme();
     setTimeout(() => { openMenu(false); light(null); }, 140); // long enough to see the check move
   };
   const under = (e) => {
@@ -582,7 +581,7 @@ menuHaptic = slideHaptic($('menuList'));
 // ---------- a small tap for every button ----------
 
 // (not for the link to the chat: a label on top would swallow it)
-for (const el of document.querySelectorAll('button.btn, .pill button, .row, .used-btn')) tapHaptic(el);
+for (const el of document.querySelectorAll('button.btn, .opt button, .row, .used-btn')) tapHaptic(el);
 
 
 // ---------- start ----------

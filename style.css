@@ -11,7 +11,7 @@
   --orange: rgb(var(--rgb));
   --orange-2: rgb(var(--rgb-2));
   --mid: 72px;   /* main button */
-  --home-y: 46dvh; /* its height above the bottom on the start screen: where the splash hole closes */
+  --home-y: max(46dvh, 444px); /* its height above the bottom on the start screen, with room for the settings below: where the splash hole closes */
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; color: var(--text); touch-action: pan-x; }
@@ -92,12 +92,12 @@ button { font: inherit; color: inherit; }
   touch-action: none; /* a finger that moves away belongs to the button, not to scrolling */
 }
 /* Glass lights up under the finger. How it swells and stretches: glass.js */
-:is(.btn, .caption, .pill)::after {
+:is(.btn, .caption)::after {
   background: rgba(255, 255, 255, 0);
   transition: background-color .06s ease-out;
 }
 /* On in 150 ms: all of it a little brighter, plus a wide, faint sheen where the finger is. Off in 60. */
-:is(.btn, .caption, .pill).held::after {
+:is(.btn, .caption).held::after {
   background-color: rgba(255, 255, 255, .14);
   background-image: radial-gradient(circle 70px at var(--mx) var(--my), rgba(255, 255, 255, .07), transparent);
   transition-duration: .15s;
@@ -106,7 +106,7 @@ button { font: inherit; color: inherit; }
 /* Symbols and lines in the accent carry the gradient too */
 .one { stop-color: var(--orange); }
 .two { stop-color: var(--orange-2); }
-:is(#queue, #ad, .ears, .s-pick button)[aria-pressed="true"] svg, #topic.on svg, .menu-list svg, .row svg, .s-tiles svg, .p-tiles svg, .s-big svg, .s-ring, .toast .yes, .party p svg { stroke: url(#rainbow) var(--orange); }
+.s-pick button[aria-pressed="true"] svg, .menu-list svg, .row svg, .s-tiles svg, .p-tiles svg, .s-big svg, .s-ring, .toast .yes, .party p svg { stroke: url(#rainbow) var(--orange); }
 /* The second colour is never seen, but because it changes Safari paints the gradient again */
 .mark path + path { fill: url(#rainbowWord) var(--orange); }
 svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -162,42 +162,41 @@ body:not(.loading, .waiting, .queued):is(.home, :not(.queue-on)) .primary .i-cop
 .home:not(.waiting) .side.left { translate: 78px 0; }
 .home:not(.waiting) .side.right { translate: -78px 0; }
 .home:not(.waiting) .bar .side { scale: .4; opacity: 0; pointer-events: none; }
-/* Under the main button on the start screen: ⋯ = topic, queue on or off, with the rabbit also a new video and the book ad, and the logo, in one piece of glass. Gone once a prompt is copied. */
-.pill {
+/* Under the main button on the start screen: the settings as a list, like in Apple's Settings app, with its switches.
+   The book ad and the videos belong to the rabbit. Gone once a prompt is copied. */
+.opts {
+  --r: 28px;
   position: fixed;
-  left: calc(50% - 96px);
-  bottom: calc(var(--home-y) - 148px);
-  width: 192px;
-  height: 60px;
+  left: calc(50% - min(345px, 100vw - 32px) / 2);
+  bottom: calc(var(--home-y) - 80px);
+  translate: 0 100%;
+  width: min(345px, 100vw - 32px);
+  padding: 3px 0;
   z-index: 10;
-  display: grid;
-  grid-template-columns: 1fr 1fr 0fr 0fr 1fr;
-  transition: scale .6s var(--spring), translate .6s var(--spring), opacity .3s ease, left .35s ease, width .35s ease, grid-template-columns .35s ease;
+  transform-origin: 50% 0;
 }
-.rabbit .pill { left: calc(50% - 135px); width: 270px; grid-template-columns: 1fr 1fr 1fr 1fr 1fr; }
-.pill button {
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 4px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: rgba(255, 255, 255, .6);
-  cursor: pointer;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.pill button + button { background: linear-gradient(rgba(255, 255, 255, .14) 0 0) 0 50% / 1px 22px no-repeat; }
-.pill :is(#ad, #video) { min-width: 0; overflow: hidden; }
-body:not(.rabbit) .pill :is(#ad, #video) { visibility: hidden; }
-.pill svg { width: 22px; height: 22px; }
-.pill #topic svg { stroke-width: 3; }
-body:not(.home) .pill, .waiting .pill { scale: .4; opacity: 0; pointer-events: none; }
-/* The topic menu comes out of it */
-/* invisible, but it can be tapped again while the glass is still settling */
-.pill.melted { opacity: 0; transition: none; }
+.opt { position: relative; height: 50px; }
+.opt.only { transition: height .35s cubic-bezier(.3, 1.1, .5, 1), opacity .25s ease; }
+body:not(.rabbit) .opt.only { height: 0; opacity: 0; visibility: hidden; transition: height .35s cubic-bezier(.3, 1.1, .5, 1), opacity .15s ease, visibility 0s .35s; }
+.opt + .opt::before { content: ""; position: absolute; top: 0; left: 52px; right: 0; height: 1px; background: rgba(255, 255, 255, .09); }
+.opt button { position: relative; display: flex; align-items: center; gap: 13px; width: 100%; height: 50px; padding: 0 16px 0 17px; border: 0; background: none; font-size: 16px; text-align: left; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.opt button::before { content: ""; position: absolute; inset: 3px 6px; border-radius: 22px; background: rgba(255, 255, 255, .1); opacity: 0; transition: opacity .3s ease; }
+.opt button:active::before { opacity: 1; transition-duration: .05s; }
+.opt i { flex: none; display: grid; width: 22px; height: 22px; }
+.opt i svg { grid-area: 1 / 1; width: 22px; height: 22px; stroke: url(#rainbow) var(--orange); }
+.opt b { flex: 1; font-weight: 500; }
+.opt span { font-size: 15px; color: rgba(255, 255, 255, .6); white-space: nowrap; }
+.opt .more { flex: none; width: 15px; height: 15px; margin-left: -6px; stroke-width: 2.4; color: rgba(255, 255, 255, .4); }
+#topic.on .i-shuffle, #topic:not(.on) .i-tag { display: none; }
+/* The switch of iOS 26: a wide knob in a flat track */
+.opt u { flex: none; position: relative; width: 60px; height: 27px; border-radius: 14px; background: rgba(255, 255, 255, .17); text-decoration: none; overflow: hidden; }
+.opt u::before { content: ""; position: absolute; inset: 0; background: linear-gradient(120deg, var(--orange) 15%, var(--orange-2) 95%); opacity: 0; transition: opacity .25s ease; }
+.opt u::after { content: ""; position: absolute; top: 2px; left: 2px; width: 37px; height: 23px; border-radius: 12px; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .25); transition: translate .45s cubic-bezier(.3, 1.3, .5, 1); }
+[aria-pressed="true"] > u::before { opacity: 1; }
+[aria-pressed="true"] > u::after { translate: 19px 0; }
+body:not(.home) .opts, .waiting .opts { scale: .4; opacity: 0; pointer-events: none; }
+/* The topic menu comes out of its row. Invisible, the row can be tapped again while the glass is still settling. */
+.opt.melted { opacity: 0; transition: none; }
 .i-queue { stroke-linecap: butt; }
 /* ---------- The two sections, always at the bottom: the same distance to the edge on three sides ---------- */
 .tabs {
@@ -262,9 +261,7 @@ main {
 .mark svg { display: block; width: 216px; height: auto; stroke: none; }
 
 /* The logo: only the chosen one shows */
-.ears .w { grid-area: 2 / 1; }
-.ears svg { grid-area: 1 / 1; transition: opacity .2s, scale .3s; }
-.ears svg { opacity: 0; scale: .4; }
+.ears i svg { opacity: 0; scale: .4; transition: opacity .2s, scale .3s; }
 .ears[data-logo="rabbit"] .i-rabbit, .ears[data-logo="fox"] .i-fox, .ears[data-logo="plane"] .i-plane, .ears[data-logo=""] .i-plain { opacity: 1; scale: 1; }
 
 /* What was switched on when the last prompt was copied (lib/used.js). While that prompt waits for its reply it stands under
@@ -272,7 +269,7 @@ main {
 .used-btn { position: absolute; z-index: 2; top: calc(26px + var(--safe-t)); right: 12px; width: 50px; height: 44px; padding: 0; border: 0; background: none; display: grid; place-items: center; align-content: center; gap: 3px; color: rgba(255, 255, 255, .6); cursor: pointer; touch-action: manipulation; }
 .used-btn svg { width: 21px; height: 21px; }
 .used { --r: 26px; position: fixed; z-index: 15; top: calc(80px + var(--safe-t)); right: 14px; width: 286px; padding: 7px 18px; background: rgba(40, 40, 42, .86); -webkit-backdrop-filter: blur(20px) saturate(150%); backdrop-filter: blur(20px) saturate(150%); transform-origin: calc(100% - 24px) 0; animation: unfold .4s cubic-bezier(.25, 1.25, .4, 1); }
-@media (min-height: 740px) { .home.waiting .used { z-index: 9; top: calc(100dvh - var(--home-y) + 58px); right: auto; left: calc(50% - 143px); transform-origin: 50% 0; } }
+.home.waiting .used { z-index: 9; top: auto; right: auto; bottom: calc(var(--home-y) - 58px); translate: 0 100%; left: calc(50% - 143px); transform-origin: 50% 0; }
 @keyframes unfold { from { scale: .5; opacity: 0; } }
 .stats-open .used { opacity: 0; pointer-events: none; }
 .used div { display: grid; grid-template-columns: 20px auto 1fr; align-items: center; gap: 0 10px; padding: 7px 0; font-size: 14px; line-height: 1.3; }
@@ -283,9 +280,9 @@ main {
 .used b { min-width: 0; font-weight: 600; text-align: right; }
 .used small { grid-column: 2 / -1; font-size: 12px; color: rgba(255, 255, 255, .6); }
 
-/* Topic menu: the pill melts into it and it grows upwards. lib/menu.js places it, draws the glass and, while it moves, the text. */
+/* Topic menu: its row melts into it and it grows upwards. lib/menu.js places it, draws the glass and, while it moves, the text. */
 .menu-back { position: fixed; inset: 0; z-index: 14; }
-.menu { position: fixed; top: 0; left: 0; z-index: 15; padding: 16px; pointer-events: none; }
+.menu { position: fixed; top: 0; left: 0; z-index: 15; padding: 16px 52px; pointer-events: none; }
 .menu canvas { position: absolute; left: 0; bottom: 0; }
 .menu.leaving canvas { opacity: 0; transition: opacity .09s linear; }
 .menu-list {
@@ -435,7 +432,7 @@ main {
 
 /* ---------- Stats (lib/stats.js): takes the place of everything but the lava ---------- */
 main { transition: opacity .3s ease, scale .5s cubic-bezier(.3, 1.2, .5, 1); }
-.stats-open :is(main, .bar, .pill) { opacity: 0; pointer-events: none; }
+.stats-open :is(main, .bar, .opts) { opacity: 0; pointer-events: none; }
 .stats-open main { scale: .94; }
 .stats {
   position: fixed;
@@ -722,7 +719,7 @@ main { transition: opacity .3s ease, scale .5s cubic-bezier(.3, 1.2, .5, 1); }
 .arriving .side.right { --from: -78px; }
 .arriving .mark { animation: fade .6s .2s ease-out backwards; }
 .arriving.home .tabs { animation: rise-in .7s .5s cubic-bezier(.3, 1.4, .5, 1) backwards; }
-.arriving.home .pill { animation: pop .6s .55s cubic-bezier(.3, 1.9, .5, 1) backwards; }
+.arriving.home .opts { animation: pop .6s .55s cubic-bezier(.3, 1.9, .5, 1) backwards; }
 .arriving .times span { animation: drop .5s calc(.35s + var(--i) * .07s) cubic-bezier(.3, 1.6, .5, 1) backwards; }
 .arriving :is(.viewer, .caption) { animation: rise-in .7s .3s cubic-bezier(.3, 1.4, .5, 1) backwards; }
 @keyframes pop { from { scale: 0; } }
