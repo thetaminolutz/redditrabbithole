@@ -172,8 +172,8 @@ body:not(.loading, .waiting, .queued):is(.home, :not(.queue-on)) .primary .i-cop
   translate: 0 100%;
   width: min(345px, 100vw - 32px);
   padding: 3px 0;
-  z-index: 10;
-  transform-origin: 50% 0;
+  z-index: 9; /* behind the main button, which it comes out of (lib/pour.js) */
+  transition: opacity .18s ease;
 }
 .opt { position: relative; height: 50px; }
 .opt.only { transition: height .35s cubic-bezier(.3, 1.1, .5, 1), opacity .25s ease; }
@@ -199,7 +199,7 @@ body:not(.rabbit) .opt.only { height: 0; opacity: 0; visibility: hidden; transit
 .opt u.live canvas { visibility: visible; }
 #queue, #ad { touch-action: pan-y; }
 #queue::before, #ad::before { display: none; }
-body:not(.home) .opts, .waiting .opts { scale: .4; opacity: 0; pointer-events: none; }
+body:not(.home) .opts, .waiting .opts { opacity: 0; pointer-events: none; }
 /* The topic menu comes out of the value in its row, which is gone meanwhile. */
 #topic span, #topic .more { transition: opacity .14s ease; }
 #topic.melted span, #topic.melted .more { opacity: 0; transition-duration: .05s; }
@@ -713,7 +713,8 @@ main { transition: opacity .3s ease, scale .5s cubic-bezier(.3, 1.2, .5, 1); }
 /* ---------- Opening animation (splash.js) ---------- */
 .splash { position: fixed; inset: 0; z-index: 100; background: #000; overflow: hidden; transition: opacity .2s; }
 .splash.done { opacity: 0; pointer-events: none; }
-/* Then the main button pops out where the hole closed, sends out a ring, and the others slide out from behind it. */
+/* Then the main button pops out where the hole closed, sends out a ring, and the others slide out from behind it.
+   So do the settings, see lib/pour.js. */
 .arriving .primary { animation: pop .7s cubic-bezier(.3, 1.9, .5, 1) both; }
 .arriving .ring { animation: ring .9s .16s ease-out; }
 .arriving .bar .side { animation: slide .7s .3s cubic-bezier(.3, 1.6, .5, 1) both; }
@@ -721,7 +722,6 @@ main { transition: opacity .3s ease, scale .5s cubic-bezier(.3, 1.2, .5, 1); }
 .arriving .side.right { --from: -78px; }
 .arriving .mark { animation: fade .6s .2s ease-out backwards; }
 .arriving.home .tabs { animation: rise-in .7s .5s cubic-bezier(.3, 1.4, .5, 1) backwards; }
-.arriving.home .opts { animation: pop .6s .55s cubic-bezier(.3, 1.9, .5, 1) backwards; }
 .arriving .times span { animation: drop .5s calc(.35s + var(--i) * .07s) cubic-bezier(.3, 1.6, .5, 1) backwards; }
 .arriving :is(.viewer, .caption) { animation: rise-in .7s .3s cubic-bezier(.3, 1.4, .5, 1) backwards; }
 @keyframes pop { from { scale: 0; } }

@@ -12,6 +12,7 @@ import { toast } from './lib/toast.js?v=120';
 import { rememberUsed, showUsed } from './lib/used.js?v=120';
 import { ask } from './lib/ask.js?v=120';
 import { squircle } from './lib/squircle.js?v=120';
+import './lib/pour.js?v=120';
 import { glassSwitch } from './lib/switch.js?v=120';
 import { tapHaptic, slideHaptic } from './lib/haptics.js?v=120';
 import { makeZip } from './lib/zip.js?v=120';
